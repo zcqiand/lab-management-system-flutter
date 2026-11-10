@@ -1,4 +1,4 @@
-# 实验室管理系统 · Flutter 端
+# 建筑工程实验室管理系统 · Flutter 端
 
 建筑工程实验室管理系统的 Flutter 客户端（Android + Web）。学习路线驱动（roadmap.sh/flutter），需求与 API 基线 = `lab-management-system-shared` TypeSpec SSOT；react 仓仅为 UI/交互参照实现。
 

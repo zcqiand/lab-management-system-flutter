@@ -19,7 +19,7 @@ class LabFlutterApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authControllerProvider);
     return MaterialApp(
-      title: '实验室管理系统',
+      title: '建筑工程实验室管理系统',
       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
       home: switch (authState) {
         AuthRestoring() => const _Splash(),
