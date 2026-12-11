@@ -9,7 +9,6 @@ import 'package:lab_management_system_flutter/features/receipts/report_preview_c
 import 'package:lab_management_system_flutter/features/receipts/report_preview_page.dart';
 import 'package:lab_management_system_flutter/features/receipts/sample_ext_page.dart';
 
-import '../../support/data_entry_fixtures.dart';
 import '../../support/receipt_fixtures.dart';
 
 /// REQ-2026-016 M03.F09.I03：报告预览（数据面摘要）。

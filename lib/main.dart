@@ -5,7 +5,7 @@ import 'core/auth/auth_controller.dart';
 import 'core/auth/auth_state.dart';
 import 'core/auth/login_page.dart';
 import 'core/config/app_config.dart';
-import 'features/receipts/receipts_list_page.dart';
+import 'features/home/home_page.dart';
 
 void main() {
   AppConfig.validate(); // fail-fast：配置缺失不进 UI（suite 硬规则 §1）
@@ -26,7 +26,7 @@ class LabFlutterApp extends ConsumerWidget {
         AuthAnonymous() ||
         AuthFailed() ||
         AuthSubmitting() => const LoginPage(),
-        Authed() => const ReceiptsListPage(),
+        Authed() => const HomePage(),
       },
     );
   }

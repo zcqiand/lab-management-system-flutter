@@ -25,7 +25,7 @@ class _AuthedNamedController extends AuthController {
   AuthState build() => const Authed(userId: 'u-1', displayName: '测试用户');
 }
 
-/// 四阶段规格表（树 M03.F05-F08）：flowStatus wire 值 / 页标题 / act 端点 /
+/// 两阶段规格表（树 M03.F05/F06；F07/F08 已废弃——ADR-0059 镜像 2026-12-11）：flowStatus wire 值 / 页标题 / act 端点 /
 /// 按钮文案。实现侧查同一形状的表（lib/features/receipts/report_phase_queue_page.dart）。
 class _PhaseSpec {
   const _PhaseSpec(
@@ -61,22 +61,6 @@ const _specs = [
     '/api/receipts/approve/act',
     '批准',
     '退回审核',
-  ),
-  _PhaseSpec(
-    FlowStatus.issuance,
-    'issuance',
-    '报告发放',
-    '/api/receipts/issuance/act',
-    '发放',
-    '退回批准',
-  ),
-  _PhaseSpec(
-    FlowStatus.archived,
-    'archived',
-    '报告归档',
-    '/api/receipts/archived/act',
-    '归档完成',
-    '退回发放',
   ),
 ];
 
@@ -138,42 +122,6 @@ void main() {
     expect(find.text('报告批准'), findsOneWidget);
     expect(find.textContaining('WT-2026-001'), findsOneWidget);
   });
-
-  testWidgets('发放队列固定 flowStatus=issuance 查询 + 标题', (tester) async {
-    // fn: M03.F07.I01
-    final spec = _specs[2];
-    String? capturedFlowStatus;
-    final (dio, adapter) = receiptRig();
-    adapter.onGet('/api/receipts', (server) {
-      server.reply(200, (RequestOptions options) {
-        capturedFlowStatus = options.uri.queryParameters['flowStatus'];
-        return receiptListJson([receiptJson(id: 'r-1', flowStatus: spec.wire)]);
-      });
-    });
-    await pumpPhase(tester, dio, spec);
-    expect(capturedFlowStatus, 'issuance');
-    expect(find.text('报告发放'), findsOneWidget);
-    expect(find.textContaining('WT-2026-001'), findsOneWidget);
-  });
-
-  testWidgets('归档队列固定 flowStatus=archived 查询 + 标题', (tester) async {
-    // fn: M03.F08.I01
-    final spec = _specs[3];
-    String? capturedFlowStatus;
-    final (dio, adapter) = receiptRig();
-    adapter.onGet('/api/receipts', (server) {
-      server.reply(200, (RequestOptions options) {
-        capturedFlowStatus = options.uri.queryParameters['flowStatus'];
-        return receiptListJson([receiptJson(id: 'r-1', flowStatus: spec.wire)]);
-      });
-    });
-    await pumpPhase(tester, dio, spec);
-    expect(capturedFlowStatus, 'archived');
-    expect(find.text('报告归档'), findsOneWidget);
-    expect(find.textContaining('WT-2026-001'), findsOneWidget);
-  });
-
-  // ---- I07/I05 ×4：act submit 打到本阶段端点 + body 精确 ----
 
   testWidgets('审核勾选一行提交：POST review/act body ids/action/operator（I07 证明）', (
     tester,
@@ -246,77 +194,7 @@ void main() {
     expect(captured!.operator_, '测试用户');
   });
 
-  testWidgets('发放勾选一行提交：POST issuance/act body ids/action/operator（I05 证明）', (
-    tester,
-  ) async {
-    // fn: M03.F07.I05
-    final spec = _specs[2];
-    FlowActionRequest? captured;
-    final (dio, adapter) = receiptRig();
-    adapter.onGet('/api/receipts', (server) {
-      server.reply(
-        200,
-        receiptListJson([receiptJson(id: 'r-1', flowStatus: spec.wire)]),
-      );
-    });
-    adapter.onPost(spec.actPath, (server) {
-      server.reply(200, (RequestOptions options) {
-        captured = standardSerializers.deserializeWith(
-          FlowActionRequest.serializer,
-          options.data as Map<String, dynamic>,
-        )!;
-        return [flowActionResultJson('r-1', flowStatus: 'archived')];
-      });
-    });
-    await pumpPhase(tester, dio, spec, [
-      authControllerProvider.overrideWith(_AuthedNamedController.new),
-    ]);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, spec.submitLabel));
-    await tester.pumpAndSettle();
-    expect(captured, isNotNull);
-    expect(captured!.ids.toList(), ['r-1']);
-    expect(captured!.action, FlowAction.submit);
-    expect(captured!.operator_, '测试用户');
-  });
-
-  testWidgets('归档勾选一行提交：POST archived/act body ids/action/operator（I05 证明）', (
-    tester,
-  ) async {
-    // fn: M03.F08.I05
-    final spec = _specs[3];
-    FlowActionRequest? captured;
-    final (dio, adapter) = receiptRig();
-    adapter.onGet('/api/receipts', (server) {
-      server.reply(
-        200,
-        receiptListJson([receiptJson(id: 'r-1', flowStatus: spec.wire)]),
-      );
-    });
-    adapter.onPost(spec.actPath, (server) {
-      server.reply(200, (RequestOptions options) {
-        captured = standardSerializers.deserializeWith(
-          FlowActionRequest.serializer,
-          options.data as Map<String, dynamic>,
-        )!;
-        return [flowActionResultJson('r-1', flowStatus: 'completed')];
-      });
-    });
-    await pumpPhase(tester, dio, spec, [
-      authControllerProvider.overrideWith(_AuthedNamedController.new),
-    ]);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, spec.submitLabel));
-    await tester.pumpAndSettle();
-    expect(captured, isNotNull);
-    expect(captured!.ids.toList(), ['r-1']);
-    expect(captured!.action, FlowAction.submit);
-    expect(captured!.operator_, '测试用户');
-  });
-
-  // ---- I02 ×4：按钮半边——return 动作打到本阶段端点 ----
+  // ---- I02 ×2：按钮半边——return 动作打到本阶段端点 ----
 
   testWidgets('审核退回：按钮 return → POST review/act action=return（I02 证明）', (
     tester,
@@ -386,93 +264,6 @@ void main() {
     expect(captured!.ids.toList(), ['r-1']);
     expect(captured!.action, FlowAction.return_);
     expect(captured!.operator_, '测试用户');
-  });
-
-  testWidgets('发放退回：按钮 return → POST issuance/act action=return', (
-    tester,
-  ) async {
-    final spec = _specs[2];
-    FlowActionRequest? captured;
-    final (dio, adapter) = receiptRig();
-    adapter.onGet('/api/receipts', (server) {
-      server.reply(
-        200,
-        receiptListJson([receiptJson(id: 'r-1', flowStatus: spec.wire)]),
-      );
-    });
-    adapter.onPost(spec.actPath, (server) {
-      server.reply(200, (RequestOptions options) {
-        captured = standardSerializers.deserializeWith(
-          FlowActionRequest.serializer,
-          options.data as Map<String, dynamic>,
-        )!;
-        return [flowActionResultJson('r-1', flowStatus: 'approval')];
-      });
-    });
-    await pumpPhase(tester, dio, spec, [
-      authControllerProvider.overrideWith(_AuthedNamedController.new),
-    ]);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, spec.returnLabel));
-    await tester.pumpAndSettle();
-    expect(captured!.action, FlowAction.return_);
-  });
-
-  testWidgets('归档退回：按钮 return → POST archived/act action=return（I02 证明）', (
-    tester,
-  ) async {
-    // fn: M03.F08.I02
-    final spec = _specs[3];
-    FlowActionRequest? captured;
-    final (dio, adapter) = receiptRig();
-    adapter.onGet('/api/receipts', (server) {
-      server.reply(
-        200,
-        receiptListJson([receiptJson(id: 'r-1', flowStatus: spec.wire)]),
-      );
-    });
-    adapter.onPost(spec.actPath, (server) {
-      server.reply(200, (RequestOptions options) {
-        captured = standardSerializers.deserializeWith(
-          FlowActionRequest.serializer,
-          options.data as Map<String, dynamic>,
-        )!;
-        return [flowActionResultJson('r-1', flowStatus: 'issuance')];
-      });
-    });
-    await pumpPhase(tester, dio, spec, [
-      authControllerProvider.overrideWith(_AuthedNamedController.new),
-    ]);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, spec.returnLabel));
-    await tester.pumpAndSettle();
-    expect(captured, isNotNull);
-    expect(captured!.ids.toList(), ['r-1']);
-    expect(captured!.action, FlowAction.return_);
-    expect(captured!.operator_, '测试用户');
-  });
-
-  // ---- F07.I02：reportCode 行呈现 ----
-
-  testWidgets('发放行 reportCode 非空 → 行上呈现报告编号（F07.I02 证明）', (tester) async {
-    // fn: M03.F07.I02
-    final (dio, adapter) = receiptRig();
-    adapter.onGet('/api/receipts', (server) {
-      server.reply(
-        200,
-        receiptListJson([
-          receiptJson(
-            id: 'r-1',
-            flowStatus: 'issuance',
-            overrides: {'reportCode': 'BG-2026-007'},
-          ),
-        ]),
-      );
-    });
-    await pumpPhase(tester, dio, _specs[2]);
-    expect(find.text('BG-2026-007'), findsOneWidget);
   });
 
   // ---- 横切佐证（不挂 ID）：零勾选全禁 / 422 / acting no-op / appbar 入口 ----
@@ -584,7 +375,7 @@ void main() {
     expect(actCalls, 1);
   });
 
-  testWidgets('接样列表 appbar 四入口 → 各阶段队列页入栈（AC-6）', (tester) async {
+  testWidgets('接样列表 appbar 审核/批准两入口 → 各阶段队列页入栈（AC-6 镜像收窄）', (tester) async {
     final (dio, adapter) = receiptRig();
     // 同路径重注册是替换非排队：单 handler 按 query 分流——队列请求带 flowStatus，
     // 接样列表首载不带过滤。

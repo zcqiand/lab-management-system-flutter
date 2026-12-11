@@ -130,13 +130,13 @@ void main() {
   });
 
   test('FlowStatus 中文标签全 8 值（G-12）', () {
-    expect(flowStatusLabel(FlowStatus.receiving), '接收登记');
-    expect(flowStatusLabel(FlowStatus.taskAssignment), '任务分配');
-    expect(flowStatusLabel(FlowStatus.dataEntry), '数据录入');
-    expect(flowStatusLabel(FlowStatus.review), '审核');
-    expect(flowStatusLabel(FlowStatus.approval), '审批');
-    expect(flowStatusLabel(FlowStatus.issuance), '签发');
-    expect(flowStatusLabel(FlowStatus.archived), '归档');
-    expect(flowStatusLabel(FlowStatus.completed), '完成');
+    expect(flowStatusLabel(FlowStatus.receiving), '接样中');
+    expect(flowStatusLabel(FlowStatus.taskAssignment), '分配中');
+    expect(flowStatusLabel(FlowStatus.dataEntry), '录入中');
+    expect(flowStatusLabel(FlowStatus.review), '审核中');
+    expect(flowStatusLabel(FlowStatus.approval), '批准中');
+    expect(flowStatusLabel(FlowStatus.issuance), '发放中');
+    expect(flowStatusLabel(FlowStatus.archived), '归档中');
+    expect(flowStatusLabel(FlowStatus.completed), '已归档');
   });
 }

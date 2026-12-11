@@ -44,7 +44,7 @@ void main() {
     );
     await pumpList(tester, dio);
     expect(find.text('WT-2026-001（示例工程）'), findsOneWidget);
-    expect(find.text('xkkz · 接收登记 · 王接收'), findsOneWidget);
+    expect(find.text('xkkz · 接样中 · 王接收'), findsOneWidget);
   });
 
   testWidgets('empty 态渲染（T3a 更名：原「三态渲染」实只驱动 empty）', (tester) async {
@@ -98,7 +98,7 @@ void main() {
 
       await tester.tap(find.byType(DropdownButtonFormField<FlowStatus?>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('接收登记').last); // 菜单项（.last 跳过选中文本）
+      await tester.tap(find.text('接样中').last); // 菜单项（.last 跳过选中文本）
       await tester.pumpAndSettle();
       expect(queries.length, 4);
       expect(queries.last['flowStatus'], 'receiving');
@@ -127,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(DropdownButtonFormField<FlowStatus?>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('接收登记').last);
+    await tester.tap(find.text('接样中').last);
     await tester.pumpAndSettle();
     expect(queries.length, 3);
 

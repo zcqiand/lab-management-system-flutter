@@ -1,5 +1,23 @@
 # 更新日志
 
+## [Unreleased]
+
+- **ADR-0059 镜像批 + 界面对齐 android（2026-12-11，树废弃 `361a03b` 随批收口代码面）**：
+  - **F03 摘除**：DataEntry 四文件删除（data_entry_queue_page/queue_controller/sheet/
+    sheet_controller）+ 三测试 + data_entry_fixtures（testRecordJson/testRecordsListJson
+    迁入 receipt_fixtures——F09 报告预览仍消费）。
+  - **F07/F08 摘除**：列表 AppBar 发放/归档入口删、ReportPhaseQueuePage `_phaseUi`
+    两臂收窄、report_phase_queue_test 收窄至 F05/F06（I01/I05/I02 ×2 + 横切）。
+  - **界面五项对齐 android（2026-12-11 用户令镜像）**：flowStatusLabel 字面对齐 react
+    正典（接样中/分配中/录入中/审核中/批准中/发放中/归档中/已归档，原接收登记/任务
+    分配等旧字面退役）；新建 FAB 退役（列表只读面，表单屏保留给详情编辑）；任务分配行
+    勾选按环节禁选（非 taskAssignment 置灰）+ 行尾环节中文「· 分配中」；报告队列行
+    subtitle 加环节中文。
+  - **首页工作台化**：新增 `lib/features/home/home_page.dart`（android HomeDashboard
+    同构：顶栏+退出登录 / 资料卡（头像首字符+主名+租户 chip）/ 租户条点弹「切换租户」
+    对话框 / 2×2 入口卡 接·派·审·批）；main.dart Authed → HomePage。
+  - 门禁 L0-L5 全绿（flutter test 124 用例全过）；swift 同面摘除挂账等 Mac。
+
 ## v0.2.1 — 2026-10-11
 
 - prod 部署链启用（X08 扩展槽位，照 saas-flutter 2026-10-10 首航先例）：`https://lab-flutter.xiangru.uk`——Dockerfile（官方 tarball builder 3.47.6 + dart-define 烘焙 `https://lab-nextjs.xiangru.uk`/`lab-management` + 烘焙断言 + safe.directory 预埋）、nginx.conf、deploy/ 五件套、首条 CI（test 四门对齐 harness + tag 触发 deploy）

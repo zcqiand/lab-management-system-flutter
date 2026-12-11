@@ -55,10 +55,10 @@ void main() {
     await pumpQueue(tester, dio);
     // 已安排行：检测人员 + 计划日期上屏
     expect(find.textContaining('WT-2026-001'), findsOneWidget);
-    expect(find.text('张检测 · 2026-10-10'), findsOneWidget);
+    expect(find.text('张检测 · 2026-10-10 · 分配中'), findsOneWidget);
     // 未安排行：徽标文案
     expect(find.text('未安排'), findsOneWidget);
-    expect(find.text('待安排检测人员'), findsOneWidget);
+    expect(find.text('待安排检测人员 · 分配中'), findsOneWidget);
   });
 
   testWidgets('keyword 提交：query 携带 flowStatus=taskAssignment + keyword', (
@@ -182,6 +182,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TaskQueuePage), findsOneWidget);
     // 队列形状专属断言：已安排行的人员·日期 subtitle
-    expect(find.text('张检测 · 2026-10-10'), findsOneWidget);
+    expect(find.text('张检测 · 2026-10-10 · 分配中'), findsOneWidget);
   });
 }

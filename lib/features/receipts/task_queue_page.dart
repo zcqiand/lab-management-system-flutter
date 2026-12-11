@@ -8,6 +8,7 @@ import 'package:lab_management_system_flutter/generated/lab_shared_generated.dar
     hide AuthState;
 
 import 'receipt_detail_page.dart';
+import 'flow_status_label.dart';
 import 'task_assign_dialog.dart';
 import 'task_queue_controller.dart';
 
@@ -166,6 +167,11 @@ class _TaskQueuePageState extends ConsumerState<TaskQueuePage> {
                     itemBuilder: (context, i) {
                       final r = items[i];
                       final assigned = r.assigneeName != null;
+                      // 勾选按环节禁选（2026-12-11 android 用户裁镜像）：仅
+                      // task_assignment（分配中）行可选，其余环节置灰禁选；
+                      // 队列钉死本环节，此为呈现层防御，流转语义仍在后端裁决。
+                      final selectable =
+                          r.flowStatus == FlowStatus.taskAssignment;
                       // CheckboxListTile 无 onTap：行体点击（非勾选框）进详情，
                       // 外层 GestureDetector 承接，勾选框区域由内层自身消费。
                       return GestureDetector(
@@ -177,19 +183,19 @@ class _TaskQueuePageState extends ConsumerState<TaskQueuePage> {
                         ),
                         child: CheckboxListTile(
                           value: selectedIds.contains(r.id),
-                          onChanged: (_) => ref
-                              .read(taskQueueControllerProvider.notifier)
-                              .toggleSelect(r.id),
+                          onChanged: selectable
+                              ? (_) => ref
+                                    .read(taskQueueControllerProvider.notifier)
+                                    .toggleSelect(r.id)
+                              : null,
                           controlAffinity: ListTileControlAffinity.leading,
                           title: Text(
                             '${r.commissionCode}（${r.projectName ?? '未填项目名'}）',
                           ),
-                          // 队列行恒为 taskAssignment 阶段（服务端过滤保证），
-                          // 状态列冗余故不展示；已安排显示人员+日期，未安排徽标。
+                          // 已安排显示人员+日期，未安排徽标；行尾挂环节中文
+                          // （android 同款「分配中」，2026-12-11）。
                           subtitle: Text(
-                            assigned
-                                ? '${r.assigneeName} · ${r.plannedTestDate ?? '—'}'
-                                : '待安排检测人员',
+                            '${assigned ? '${r.assigneeName} · ${r.plannedTestDate ?? '—'}' : '待安排检测人员'} · ${flowStatusLabel(r.flowStatus)}',
                           ),
                           secondary: Row(
                             mainAxisSize: MainAxisSize.min,

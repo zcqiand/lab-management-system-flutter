@@ -9,9 +9,7 @@ import 'package:lab_management_system_flutter/generated/lab_shared_generated.dar
 import 'flow_status_label.dart';
 import '../account/account_page.dart';
 import 'receipt_detail_page.dart';
-import 'receipt_form_page.dart';
 import 'receipt_list_controller.dart';
-import 'data_entry_queue_page.dart';
 import 'report_phase_queue_page.dart';
 import 'task_queue_page.dart';
 
@@ -95,18 +93,8 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
               MaterialPageRoute<void>(builder: (_) => const TaskQueuePage()),
             ),
           ),
-          // M03.F03.I01 队列入口（流程线第三环节）。
-          IconButton(
-            tooltip: '数据录入',
-            icon: const Icon(Icons.edit_note),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => const DataEntryQueuePage(),
-              ),
-            ),
-          ),
-          // M03.F05-F08.I01 队列入口（流程线第四至七环节：审核/批准/发放/归档）。
+          // M03.F05/F06.I01 队列入口（审核/批准；F03 数据录入与 F07/F08
+          // 发放/归档入口已废弃——ADR-0059 镜像，2026-12-11）。
           IconButton(
             tooltip: '报告审核',
             icon: const Icon(Icons.fact_check_outlined),
@@ -129,28 +117,6 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
               ),
             ),
           ),
-          IconButton(
-            tooltip: '报告发放',
-            icon: const Icon(Icons.outbound),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    const ReportPhaseQueuePage(phase: FlowStatus.issuance),
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: '报告归档',
-            icon: const Icon(Icons.inventory_2_outlined),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    const ReportPhaseQueuePage(phase: FlowStatus.archived),
-              ),
-            ),
-          ),
           // 账户入口（REQ-2026-011 M00.F01）：会话渲染 + 租户切换器。
           IconButton(
             tooltip: '账户',
@@ -167,14 +133,8 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: '新建接样单',
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(builder: (_) => const ReceiptFormPage()),
-        ),
-        child: const Icon(Icons.add),
-      ),
+      // 新建 FAB 退役（2026-12-11 用户令，android 同款：列表只读面；表单屏
+      // 保留给详情编辑入口）。
       body: Column(
         children: [
           Padding(

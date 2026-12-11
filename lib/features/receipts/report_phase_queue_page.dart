@@ -8,6 +8,7 @@ import 'package:lab_management_system_flutter/generated/lab_shared_generated.dar
     hide AuthState;
 
 import 'report_phase_queue_controller.dart';
+import 'flow_status_label.dart';
 
 /// operator 解析链（F02/F03 同款）：displayName 非空优先，否则 userId；
 /// 双空 = 无操作人身份 → act 按钮全禁（ADR-0019）。
@@ -17,7 +18,8 @@ String? _resolveOperator(AuthState auth) => switch (auth) {
   _ => null,
 };
 
-/// 阶段页 UI 文案表（树 M03.F05-F08 I01/I02）：标题 + act 按钮文案。
+/// 阶段页 UI 文案表（树 M03.F05/F06 I01/I02）：标题 + act 按钮文案。
+/// F07/F08 发放/归档臂已废弃（ADR-0059 镜像，2026-12-11）。
 class _PhaseUi {
   const _PhaseUi(this.title, this.submitLabel, this.returnLabel);
   final String title;
@@ -28,14 +30,12 @@ class _PhaseUi {
 _PhaseUi _phaseUi(FlowStatus phase) => switch (phase) {
   FlowStatus.review => const _PhaseUi('报告审核', '审核通过', '退回数据录入'),
   FlowStatus.approval => const _PhaseUi('报告批准', '批准', '退回审核'),
-  FlowStatus.issuance => const _PhaseUi('报告发放', '发放', '退回批准'),
-  FlowStatus.archived => const _PhaseUi('报告归档', '归档完成', '退回发放'),
   _ => const _PhaseUi('报告流程', '提交', '退回'),
 };
 
-/// 报告阶段队列页（M03.F05-F08 I01 通用：审核/批准/发放/归档四入口共用，
-/// 按 [phase] 参数化；F03 数据录入队列同构克隆）。keyword 过滤 + 多选 act
-/// 三动作（I02 提交/退回 + I05·I07 撤回）+ 行上呈现 reportCode（F07.I02）。
+/// 报告阶段队列页（M03.F05/F06 I01 通用：审核/批准两入口共用）。keyword
+/// 过滤 + 多选 act 三动作（I02 提交/退回 + I05·I07 撤回）+ 行上呈现
+/// reportCode 与环节中文（2026-12-11 android 界面批镜像）。
 class ReportPhaseQueuePage extends ConsumerStatefulWidget {
   const ReportPhaseQueuePage({super.key, required this.phase});
 
@@ -199,7 +199,9 @@ class _ReportPhaseQueuePageState extends ConsumerState<ReportPhaseQueuePage> {
                         title: Text(
                           '${r.commissionCode}（${r.projectName ?? '未填项目名'}）',
                         ),
-                        subtitle: Text('${r.receivedBy} · ${r.commissionDate}'),
+                        subtitle: Text(
+                          '${flowStatusLabel(r.flowStatus)} · ${r.receivedBy} · ${r.commissionDate}',
+                        ),
                         // 报告编号行上呈现（F07.I02）：发放 act 语义生成后随单。
                         trailing: r.reportCode == null
                             ? null

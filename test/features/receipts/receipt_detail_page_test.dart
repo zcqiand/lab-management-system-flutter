@@ -86,8 +86,8 @@ void main() {
         )
         .dy;
     expect(submitTop, lessThan(withdrawTop));
-    // 页面副标题含操作人（接收登记 → 任务分配 · alice），用 textContaining 断言
-    expect(find.textContaining('接收登记 → 任务分配'), findsOneWidget);
+    // 页面副标题含操作人（接样中 → 分配中 · alice），用 textContaining 断言
+    expect(find.textContaining('接样中 → 分配中'), findsOneWidget);
   });
 
   testWidgets('加载失败 → 错误态 + 重试（// fn: M03.F01.I06 错误分支）', (tester) async {

@@ -128,3 +128,53 @@ Map<String, dynamic> reportNamesJson({
   final adapter = DioAdapter(dio: dio, matcher: const UrlRequestMatcher());
   return (dio, adapter);
 }
+
+// ---- 检测记录 mock 体（原 data_entry_fixtures 随 F03 摘除退役；记录展示/报告预览
+// （F09）仍在用，2026-12-11 迁入本文件）----
+
+Map<String, dynamic> testRecordJson({
+  String id = 'tr-1',
+  String sampleId = 's-1',
+  String parameterCode = 'IP-001',
+  String requirement = '≥42.5MPa',
+  String result = '44.2',
+  String? verdict = '合格',
+  String? standardCode = 'GB/T 17671',
+  Map<String, Object?> overrides = const {},
+}) => <String, dynamic>{
+  'id': id,
+  'tenantId': 't-1',
+  'sampleId': sampleId,
+  'parameterCode': parameterCode,
+  'standardCode': ?standardCode,
+  'requirementCode': null,
+  'requirement': requirement,
+  'result': result,
+  'verdict': ?verdict,
+  'createdAt': '2026-10-06 09:00:00',
+  'updatedAt': '2026-10-06 09:00:00',
+  ...overrides,
+};
+
+Map<String, dynamic> testRecordsListJson(List<Map<String, dynamic>> items) =>
+    <String, dynamic>{
+      'items': items,
+      'page': 1,
+      'pageSize': 200,
+      'total': items.length,
+    };
+
+/// 保存成功响应体（TestRecord 回读）——默认新键 create 形状。
+Map<String, dynamic> savedTestRecordJson({
+  String id = 'tr-new',
+  String sampleId = 's-1',
+  String parameterCode = 'IP-001',
+  String? verdict,
+}) => testRecordJson(
+  id: id,
+  sampleId: sampleId,
+  parameterCode: parameterCode,
+  verdict: verdict,
+  requirement: '≥42.5MPa',
+  result: '44.2',
+);
