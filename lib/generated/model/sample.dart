@@ -29,8 +29,6 @@ part 'sample.g.dart';
 /// * [supplyUnit]
 /// * [arrivalDate]
 /// * [samplingDate]
-/// * [curingCondition]
-/// * [age]
 /// * [ext]
 /// * [remark]
 /// * [createdAt]
@@ -87,12 +85,6 @@ abstract class Sample implements Built<Sample, SampleBuilder> {
 
   @BuiltValueField(wireName: r'samplingDate')
   String? get samplingDate;
-
-  @BuiltValueField(wireName: r'curingCondition')
-  String? get curingCondition;
-
-  @BuiltValueField(wireName: r'age')
-  String? get age;
 
   @BuiltValueField(wireName: r'ext')
   BuiltMap<String, String> get ext;
@@ -237,20 +229,6 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
       yield r'samplingDate';
       yield serializers.serialize(
         object.samplingDate,
-        specifiedType: const FullType(String),
-      );
-    }
-    if (object.curingCondition != null) {
-      yield r'curingCondition';
-      yield serializers.serialize(
-        object.curingCondition,
-        specifiedType: const FullType(String),
-      );
-    }
-    if (object.age != null) {
-      yield r'age';
-      yield serializers.serialize(
-        object.age,
         specifiedType: const FullType(String),
       );
     }
@@ -437,22 +415,6 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
           ) as String?;
           if (valueDes == null) continue;
           result.samplingDate = valueDes;
-          break;
-        case r'curingCondition':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(String),
-          ) as String?;
-          if (valueDes == null) continue;
-          result.curingCondition = valueDes;
-          break;
-        case r'age':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(String),
-          ) as String?;
-          if (valueDes == null) continue;
-          result.age = valueDes;
           break;
         case r'ext':
           final valueDes = serializers.deserialize(

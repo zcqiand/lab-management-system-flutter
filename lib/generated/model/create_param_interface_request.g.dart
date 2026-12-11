@@ -12,13 +12,9 @@ class _$CreateParamInterfaceRequest extends CreateParamInterfaceRequest {
   @override
   final String? name;
   @override
-  final String componentPath;
-  @override
   final String? description;
   @override
-  final bool? isOfficial;
-  @override
-  final int? sortOrder;
+  final int? version;
   @override
   final BuiltMap<String, JsonObject?>? config;
 
@@ -29,10 +25,8 @@ class _$CreateParamInterfaceRequest extends CreateParamInterfaceRequest {
   _$CreateParamInterfaceRequest._({
     required this.code,
     this.name,
-    required this.componentPath,
     this.description,
-    this.isOfficial,
-    this.sortOrder,
+    this.version,
     this.config,
   }) : super._();
   @override
@@ -50,10 +44,8 @@ class _$CreateParamInterfaceRequest extends CreateParamInterfaceRequest {
     return other is CreateParamInterfaceRequest &&
         code == other.code &&
         name == other.name &&
-        componentPath == other.componentPath &&
         description == other.description &&
-        isOfficial == other.isOfficial &&
-        sortOrder == other.sortOrder &&
+        version == other.version &&
         config == other.config;
   }
 
@@ -62,10 +54,8 @@ class _$CreateParamInterfaceRequest extends CreateParamInterfaceRequest {
     var _$hash = 0;
     _$hash = $jc(_$hash, code.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
-    _$hash = $jc(_$hash, componentPath.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
-    _$hash = $jc(_$hash, isOfficial.hashCode);
-    _$hash = $jc(_$hash, sortOrder.hashCode);
+    _$hash = $jc(_$hash, version.hashCode);
     _$hash = $jc(_$hash, config.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -76,10 +66,8 @@ class _$CreateParamInterfaceRequest extends CreateParamInterfaceRequest {
     return (newBuiltValueToStringHelper(r'CreateParamInterfaceRequest')
           ..add('code', code)
           ..add('name', name)
-          ..add('componentPath', componentPath)
           ..add('description', description)
-          ..add('isOfficial', isOfficial)
-          ..add('sortOrder', sortOrder)
+          ..add('version', version)
           ..add('config', config))
         .toString();
   }
@@ -101,22 +89,13 @@ class CreateParamInterfaceRequestBuilder
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
 
-  String? _componentPath;
-  String? get componentPath => _$this._componentPath;
-  set componentPath(String? componentPath) =>
-      _$this._componentPath = componentPath;
-
   String? _description;
   String? get description => _$this._description;
   set description(String? description) => _$this._description = description;
 
-  bool? _isOfficial;
-  bool? get isOfficial => _$this._isOfficial;
-  set isOfficial(bool? isOfficial) => _$this._isOfficial = isOfficial;
-
-  int? _sortOrder;
-  int? get sortOrder => _$this._sortOrder;
-  set sortOrder(int? sortOrder) => _$this._sortOrder = sortOrder;
+  int? _version;
+  int? get version => _$this._version;
+  set version(int? version) => _$this._version = version;
 
   MapBuilder<String, JsonObject?>? _config;
   MapBuilder<String, JsonObject?> get config =>
@@ -133,10 +112,8 @@ class CreateParamInterfaceRequestBuilder
     if ($v != null) {
       _code = $v.code;
       _name = $v.name;
-      _componentPath = $v.componentPath;
       _description = $v.description;
-      _isOfficial = $v.isOfficial;
-      _sortOrder = $v.sortOrder;
+      _version = $v.version;
       _config = $v.config?.toBuilder();
       _$v = null;
     }
@@ -168,14 +145,8 @@ class CreateParamInterfaceRequestBuilder
               'code',
             ),
             name: name,
-            componentPath: BuiltValueNullFieldError.checkNotNull(
-              componentPath,
-              r'CreateParamInterfaceRequest',
-              'componentPath',
-            ),
             description: description,
-            isOfficial: isOfficial,
-            sortOrder: sortOrder,
+            version: version,
             config: _config?.build(),
           );
     } catch (_) {

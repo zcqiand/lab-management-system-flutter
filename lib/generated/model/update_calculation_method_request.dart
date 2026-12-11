@@ -13,9 +13,7 @@ part 'update_calculation_method_request.g.dart';
 ///
 /// Properties:
 /// * [testingStandardCode]
-/// * [reportNameCode]
 /// * [algorithmType]
-/// * [specimenCount]
 /// * [formula]
 /// * [conditions]
 /// * [roundingRule]
@@ -31,15 +29,9 @@ abstract class UpdateCalculationMethodRequest
   @BuiltValueField(wireName: r'testingStandardCode')
   String? get testingStandardCode;
 
-  @BuiltValueField(wireName: r'reportNameCode')
-  String? get reportNameCode;
-
   @BuiltValueField(wireName: r'algorithmType')
   CalculationAlgorithmType? get algorithmType;
   // enum algorithmTypeEnum {  simple_avg,  compressive_strength,  flexural_strength,  steel_tensile,  formula,  manual,  auto_calc_ratio,  };
-
-  @BuiltValueField(wireName: r'specimenCount')
-  int? get specimenCount;
 
   @BuiltValueField(wireName: r'formula')
   String? get formula;
@@ -93,25 +85,11 @@ class _$UpdateCalculationMethodRequestSerializer
         specifiedType: const FullType(String),
       );
     }
-    if (object.reportNameCode != null) {
-      yield r'reportNameCode';
-      yield serializers.serialize(
-        object.reportNameCode,
-        specifiedType: const FullType(String),
-      );
-    }
     if (object.algorithmType != null) {
       yield r'algorithmType';
       yield serializers.serialize(
         object.algorithmType,
         specifiedType: const FullType(CalculationAlgorithmType),
-      );
-    }
-    if (object.specimenCount != null) {
-      yield r'specimenCount';
-      yield serializers.serialize(
-        object.specimenCount,
-        specifiedType: const FullType(int),
       );
     }
     if (object.formula != null) {
@@ -184,14 +162,6 @@ class _$UpdateCalculationMethodRequestSerializer
           if (valueDes == null) continue;
           result.testingStandardCode = valueDes;
           break;
-        case r'reportNameCode':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(String),
-          ) as String?;
-          if (valueDes == null) continue;
-          result.reportNameCode = valueDes;
-          break;
         case r'algorithmType':
           final valueDes = serializers.deserialize(
             value,
@@ -199,14 +169,6 @@ class _$UpdateCalculationMethodRequestSerializer
           ) as CalculationAlgorithmType?;
           if (valueDes == null) continue;
           result.algorithmType = valueDes;
-          break;
-        case r'specimenCount':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(int),
-          ) as int?;
-          if (valueDes == null) continue;
-          result.specimenCount = valueDes;
           break;
         case r'formula':
           final valueDes = serializers.deserialize(

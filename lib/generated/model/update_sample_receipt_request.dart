@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:lab_management_system_flutter/generated/model/retest_mode.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -38,6 +39,7 @@ part 'update_sample_receipt_request.g.dart';
 /// * [testStartDate]
 /// * [testEndDate]
 /// * [originalRecordNo]
+/// * [retestMode]
 /// * [remark]
 /// * [judgmentBasis]
 /// * [testingBasis]
@@ -123,6 +125,10 @@ abstract class UpdateSampleReceiptRequest
 
   @BuiltValueField(wireName: r'originalRecordNo')
   String? get originalRecordNo;
+
+  @BuiltValueField(wireName: r'retestMode')
+  RetestMode? get retestMode;
+  // enum retestModeEnum {  none,  double,  original,  };
 
   @BuiltValueField(wireName: r'remark')
   String? get remark;
@@ -346,6 +352,13 @@ class _$UpdateSampleReceiptRequestSerializer
       yield serializers.serialize(
         object.originalRecordNo,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.retestMode != null) {
+      yield r'retestMode';
+      yield serializers.serialize(
+        object.retestMode,
+        specifiedType: const FullType(RetestMode),
       );
     }
     if (object.remark != null) {
@@ -610,6 +623,14 @@ class _$UpdateSampleReceiptRequestSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.originalRecordNo = valueDes;
+          break;
+        case r'retestMode':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(RetestMode),
+          ) as RetestMode?;
+          if (valueDes == null) continue;
+          result.retestMode = valueDes;
           break;
         case r'remark':
           final valueDes = serializers.deserialize(

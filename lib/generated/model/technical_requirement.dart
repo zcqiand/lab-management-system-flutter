@@ -15,7 +15,6 @@ part 'technical_requirement.g.dart';
 /// TechnicalRequirement
 ///
 /// Properties:
-/// * [tenantId]
 /// * [inspectionObjectCode]
 /// * [inspectionParameterCode]
 /// * [judgmentStandardCode]
@@ -44,9 +43,6 @@ part 'technical_requirement.g.dart';
 @BuiltValue()
 abstract class TechnicalRequirement
     implements Built<TechnicalRequirement, TechnicalRequirementBuilder> {
-  @BuiltValueField(wireName: r'tenantId')
-  String get tenantId;
-
   @BuiltValueField(wireName: r'inspectionObjectCode')
   String get inspectionObjectCode;
 
@@ -64,10 +60,10 @@ abstract class TechnicalRequirement
   // enum valueTypeEnum {  numeric,  string,  range,  formula,  manual,  };
 
   @BuiltValueField(wireName: r'minValue')
-  int? get minValue;
+  num? get minValue;
 
   @BuiltValueField(wireName: r'maxValue')
-  int? get maxValue;
+  num? get maxValue;
 
   @BuiltValueField(wireName: r'targetValue')
   String? get targetValue;
@@ -155,11 +151,6 @@ class _$TechnicalRequirementSerializer
     TechnicalRequirement object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    yield r'tenantId';
-    yield serializers.serialize(
-      object.tenantId,
-      specifiedType: const FullType(String),
-    );
     yield r'inspectionObjectCode';
     yield serializers.serialize(
       object.inspectionObjectCode,
@@ -191,14 +182,14 @@ class _$TechnicalRequirementSerializer
       yield r'minValue';
       yield serializers.serialize(
         object.minValue,
-        specifiedType: const FullType(int),
+        specifiedType: const FullType(num),
       );
     }
     if (object.maxValue != null) {
       yield r'maxValue';
       yield serializers.serialize(
         object.maxValue,
-        specifiedType: const FullType(int),
+        specifiedType: const FullType(num),
       );
     }
     if (object.targetValue != null) {
@@ -342,13 +333,6 @@ class _$TechnicalRequirementSerializer
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
-        case r'tenantId':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.tenantId = valueDes;
-          break;
         case r'inspectionObjectCode':
           final valueDes = serializers.deserialize(
             value,
@@ -388,16 +372,16 @@ class _$TechnicalRequirementSerializer
         case r'minValue':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(int),
-          ) as int?;
+            specifiedType: const FullType.nullable(num),
+          ) as num?;
           if (valueDes == null) continue;
           result.minValue = valueDes;
           break;
         case r'maxValue':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(int),
-          ) as int?;
+            specifiedType: const FullType.nullable(num),
+          ) as num?;
           if (valueDes == null) continue;
           result.maxValue = valueDes;
           break;

@@ -10,13 +10,16 @@ import 'package:lab_management_system_flutter/generated/auth/basic_auth.dart';
 import 'package:lab_management_system_flutter/generated/auth/bearer_auth.dart';
 import 'package:lab_management_system_flutter/generated/auth/oauth.dart';
 import 'package:lab_management_system_flutter/generated/api/auth_api.dart';
+import 'package:lab_management_system_flutter/generated/api/calc_api.dart';
 import 'package:lab_management_system_flutter/generated/api/calculation_methods_api.dart';
 import 'package:lab_management_system_flutter/generated/api/contracts_api.dart';
 import 'package:lab_management_system_flutter/generated/api/frontend_bind_meta_api.dart';
 import 'package:lab_management_system_flutter/generated/api/inspection_catalog_api.dart';
 import 'package:lab_management_system_flutter/generated/api/inspection_dictionary_api.dart';
 import 'package:lab_management_system_flutter/generated/api/param_interfaces_api.dart';
+import 'package:lab_management_system_flutter/generated/api/print_api.dart';
 import 'package:lab_management_system_flutter/generated/api/receipts_api.dart';
+import 'package:lab_management_system_flutter/generated/api/report_name_interfaces_api.dart';
 import 'package:lab_management_system_flutter/generated/api/report_names_api.dart';
 import 'package:lab_management_system_flutter/generated/api/samples_api.dart';
 import 'package:lab_management_system_flutter/generated/api/summary_api.dart';
@@ -145,6 +148,12 @@ class LabSharedGenerated {
     return AuthApi(dio, serializers);
   }
 
+  /// Get CalcApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CalcApi getCalcApi() {
+    return CalcApi(dio, serializers);
+  }
+
   /// Get CalculationMethodsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   CalculationMethodsApi getCalculationMethodsApi() {
@@ -181,10 +190,22 @@ class LabSharedGenerated {
     return ParamInterfacesApi(dio, serializers);
   }
 
+  /// Get PrintApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  PrintApi getPrintApi() {
+    return PrintApi(dio, serializers);
+  }
+
   /// Get ReceiptsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   ReceiptsApi getReceiptsApi() {
     return ReceiptsApi(dio, serializers);
+  }
+
+  /// Get ReportNameInterfacesApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ReportNameInterfacesApi getReportNameInterfacesApi() {
+    return ReportNameInterfacesApi(dio, serializers);
   }
 
   /// Get ReportNamesApi instance, base route and serializer can be overridden by a given but be careful,

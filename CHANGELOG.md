@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- **techreq decimal 契约批（2026-12-11，shared cd8938c 人批甲案同批）**：
+  - 生成区 regen 对齐 shared cd8938c：TechnicalRequirement/Create/Update
+    minValue/maxValue int32→decimal → dart `int?`→`num?`（built_value 映射；live
+    rules 386/1581 行小数限值 0.4/1.2/4.3 解码即炸根因，android T7 live 首航实锤，
+    人批记录见 suite ADR 流水）。
+  - **extFields 退役补课**（本仓 gen 陈旧，regen 一并吃进 2026-12-01 退役）：生成面
+    ExtFieldDef 三模型退役 → app 面本地件 `lib/features/receipts/ext_field_def.dart`
+    （react ExtFieldDefLike / android core ExtFieldDef 本地件同姿势）；live 装载 defs
+    恒空显式空态（SampleExtController.load / ReportPreviewController._gateFields），
+    补录门恒无门；页面 switch 改普通 enum 穷举（未知值 fail-fast 分支随退役退出）。
+  - 测试随批改写：sample_ext_page_test 注入面化（controller state 注入，android VM
+    缝注入同构；「source=receipt 滤掉」随 wire 滤逻辑退役移除）、report_preview_test
+    补录门两测改钉恒无门、receipt_fixtures_test 改钉 legacy extFields JSON 键解码
+    忽略；flutter test 123 全绿 + analyze 0 issue + dart format 净。
+  - **注**：本仓 gen-shared 陈旧度高（extFieldDef 族等 2026-12-01 面一并补齐），与
+    android T7 live 实修批同源。
 - **ADR-0059 镜像批 + 界面对齐 android（2026-12-11，树废弃 `361a03b` 随批收口代码面）**：
   - **F03 摘除**：DataEntry 四文件删除（data_entry_queue_page/queue_controller/sheet/
     sheet_controller）+ 三测试 + data_entry_fixtures（testRecordJson/testRecordsListJson

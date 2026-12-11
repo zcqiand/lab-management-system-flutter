@@ -3,8 +3,6 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:lab_management_system_flutter/generated/model/ext_field_def.dart';
-import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -18,7 +16,6 @@ part 'inspection_report_name.g.dart';
 /// * [fullName]
 /// * [templatePath]
 /// * [summaryName]
-/// * [extFields]
 /// * [description]
 /// * [sortOrder]
 /// * [createdAt]
@@ -40,9 +37,6 @@ abstract class InspectionReportName
 
   @BuiltValueField(wireName: r'summaryName')
   String? get summaryName;
-
-  @BuiltValueField(wireName: r'extFields')
-  BuiltList<ExtFieldDef>? get extFields;
 
   @BuiltValueField(wireName: r'description')
   String? get description;
@@ -114,13 +108,6 @@ class _$InspectionReportNameSerializer
       yield serializers.serialize(
         object.summaryName,
         specifiedType: const FullType(String),
-      );
-    }
-    if (object.extFields != null) {
-      yield r'extFields';
-      yield serializers.serialize(
-        object.extFields,
-        specifiedType: const FullType(BuiltList, [FullType(ExtFieldDef)]),
       );
     }
     if (object.description != null) {
@@ -209,16 +196,6 @@ class _$InspectionReportNameSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.summaryName = valueDes;
-          break;
-        case r'extFields':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(BuiltList, [
-              FullType(ExtFieldDef),
-            ]),
-          ) as BuiltList<ExtFieldDef>?;
-          if (valueDes == null) continue;
-          result.extFields.replace(valueDes);
           break;
         case r'description':
           final valueDes = serializers.deserialize(

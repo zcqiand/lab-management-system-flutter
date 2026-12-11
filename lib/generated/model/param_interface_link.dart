@@ -3,8 +3,6 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:built_collection/built_collection.dart';
-import 'package:built_value/json_object.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -16,7 +14,7 @@ part 'param_interface_link.g.dart';
 /// * [inspectionParameterCode]
 /// * [paramInterfaceCode]
 /// * [reportNameCode]
-/// * [config]
+/// * [inspectionStandardCode] - 绑定的检测依据 code，可空=不限依据。
 @BuiltValue()
 abstract class ParamInterfaceLink
     implements Built<ParamInterfaceLink, ParamInterfaceLinkBuilder> {
@@ -29,8 +27,9 @@ abstract class ParamInterfaceLink
   @BuiltValueField(wireName: r'reportNameCode')
   String? get reportNameCode;
 
-  @BuiltValueField(wireName: r'config')
-  BuiltMap<String, JsonObject?>? get config;
+  /// 绑定的检测依据 code，可空=不限依据。
+  @BuiltValueField(wireName: r'inspectionStandardCode')
+  String? get inspectionStandardCode;
 
   ParamInterfaceLink._();
 
@@ -75,14 +74,11 @@ class _$ParamInterfaceLinkSerializer
         specifiedType: const FullType(String),
       );
     }
-    if (object.config != null) {
-      yield r'config';
+    if (object.inspectionStandardCode != null) {
+      yield r'inspectionStandardCode';
       yield serializers.serialize(
-        object.config,
-        specifiedType: const FullType(BuiltMap, [
-          FullType(String),
-          FullType.nullable(JsonObject),
-        ]),
+        object.inspectionStandardCode,
+        specifiedType: const FullType(String),
       );
     }
   }
@@ -134,16 +130,13 @@ class _$ParamInterfaceLinkSerializer
           if (valueDes == null) continue;
           result.reportNameCode = valueDes;
           break;
-        case r'config':
+        case r'inspectionStandardCode':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(BuiltMap, [
-              FullType(String),
-              FullType.nullable(JsonObject),
-            ]),
-          ) as BuiltMap<String, JsonObject?>?;
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
           if (valueDes == null) continue;
-          result.config.replace(valueDes);
+          result.inspectionStandardCode = valueDes;
           break;
         default:
           unhandled.add(key);

@@ -60,6 +60,8 @@ class _$UpdateSampleReceiptRequest extends UpdateSampleReceiptRequest {
   @override
   final String? originalRecordNo;
   @override
+  final RetestMode? retestMode;
+  @override
   final String? remark;
   @override
   final BuiltList<String>? judgmentBasis;
@@ -99,6 +101,7 @@ class _$UpdateSampleReceiptRequest extends UpdateSampleReceiptRequest {
     this.testStartDate,
     this.testEndDate,
     this.originalRecordNo,
+    this.retestMode,
     this.remark,
     this.judgmentBasis,
     this.testingBasis,
@@ -143,6 +146,7 @@ class _$UpdateSampleReceiptRequest extends UpdateSampleReceiptRequest {
         testStartDate == other.testStartDate &&
         testEndDate == other.testEndDate &&
         originalRecordNo == other.originalRecordNo &&
+        retestMode == other.retestMode &&
         remark == other.remark &&
         judgmentBasis == other.judgmentBasis &&
         testingBasis == other.testingBasis &&
@@ -178,6 +182,7 @@ class _$UpdateSampleReceiptRequest extends UpdateSampleReceiptRequest {
     _$hash = $jc(_$hash, testStartDate.hashCode);
     _$hash = $jc(_$hash, testEndDate.hashCode);
     _$hash = $jc(_$hash, originalRecordNo.hashCode);
+    _$hash = $jc(_$hash, retestMode.hashCode);
     _$hash = $jc(_$hash, remark.hashCode);
     _$hash = $jc(_$hash, judgmentBasis.hashCode);
     _$hash = $jc(_$hash, testingBasis.hashCode);
@@ -215,6 +220,7 @@ class _$UpdateSampleReceiptRequest extends UpdateSampleReceiptRequest {
           ..add('testStartDate', testStartDate)
           ..add('testEndDate', testEndDate)
           ..add('originalRecordNo', originalRecordNo)
+          ..add('retestMode', retestMode)
           ..add('remark', remark)
           ..add('judgmentBasis', judgmentBasis)
           ..add('testingBasis', testingBasis)
@@ -344,6 +350,10 @@ class UpdateSampleReceiptRequestBuilder
   set originalRecordNo(String? originalRecordNo) =>
       _$this._originalRecordNo = originalRecordNo;
 
+  RetestMode? _retestMode;
+  RetestMode? get retestMode => _$this._retestMode;
+  set retestMode(RetestMode? retestMode) => _$this._retestMode = retestMode;
+
   String? _remark;
   String? get remark => _$this._remark;
   set remark(String? remark) => _$this._remark = remark;
@@ -399,6 +409,7 @@ class UpdateSampleReceiptRequestBuilder
       _testStartDate = $v.testStartDate;
       _testEndDate = $v.testEndDate;
       _originalRecordNo = $v.originalRecordNo;
+      _retestMode = $v.retestMode;
       _remark = $v.remark;
       _judgmentBasis = $v.judgmentBasis?.toBuilder();
       _testingBasis = $v.testingBasis?.toBuilder();
@@ -453,6 +464,7 @@ class UpdateSampleReceiptRequestBuilder
             testStartDate: testStartDate,
             testEndDate: testEndDate,
             originalRecordNo: originalRecordNo,
+            retestMode: retestMode,
             remark: remark,
             judgmentBasis: _judgmentBasis?.build(),
             testingBasis: _testingBasis?.build(),

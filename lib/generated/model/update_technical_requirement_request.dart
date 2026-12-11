@@ -50,10 +50,10 @@ abstract class UpdateTechnicalRequirementRequest
   // enum valueTypeEnum {  numeric,  string,  range,  formula,  manual,  };
 
   @BuiltValueField(wireName: r'minValue')
-  int? get minValue;
+  num? get minValue;
 
   @BuiltValueField(wireName: r'maxValue')
-  int? get maxValue;
+  num? get maxValue;
 
   @BuiltValueField(wireName: r'targetValue')
   String? get targetValue;
@@ -154,14 +154,14 @@ class _$UpdateTechnicalRequirementRequestSerializer
       yield r'minValue';
       yield serializers.serialize(
         object.minValue,
-        specifiedType: const FullType(int),
+        specifiedType: const FullType(num),
       );
     }
     if (object.maxValue != null) {
       yield r'maxValue';
       yield serializers.serialize(
         object.maxValue,
-        specifiedType: const FullType(int),
+        specifiedType: const FullType(num),
       );
     }
     if (object.targetValue != null) {
@@ -322,16 +322,16 @@ class _$UpdateTechnicalRequirementRequestSerializer
         case r'minValue':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(int),
-          ) as int?;
+            specifiedType: const FullType.nullable(num),
+          ) as num?;
           if (valueDes == null) continue;
           result.minValue = valueDes;
           break;
         case r'maxValue':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(int),
-          ) as int?;
+            specifiedType: const FullType.nullable(num),
+          ) as num?;
           if (valueDes == null) continue;
           result.maxValue = valueDes;
           break;

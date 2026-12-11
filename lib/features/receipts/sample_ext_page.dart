@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
 
+import 'ext_field_def.dart';
 import 'receipt_detail_controller.dart';
 import 'sample_ext_controller.dart';
 
@@ -117,8 +118,8 @@ class _SampleExtPageState extends ConsumerState<SampleExtPage> {
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      // ExtFieldDefType 是 EnumClass 非 sealed：编译器不认穷举，未知值
-      // fail-fast（ReceiptResult._resultLabel 同款）。
+      // ExtFieldDefType 本地件是普通 enum：穷举封闭（退役 generated EnumClass
+      // 时代的未知值 fail-fast 分支随之退出，ext_field_def.dart 在案）。
       child: switch (d.type) {
         ExtFieldDefType.text => TextFormField(
           key: ValueKey('ext-${d.key}'),
@@ -173,7 +174,6 @@ class _SampleExtPageState extends ConsumerState<SampleExtPage> {
               ? '必填'
               : null,
         ),
-        _ => throw ArgumentError('未知 ExtFieldDefType: ${d.type.name}'),
       },
     );
   }

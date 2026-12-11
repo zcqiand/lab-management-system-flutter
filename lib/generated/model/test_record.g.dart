@@ -18,7 +18,7 @@ class _$TestRecord extends TestRecord {
   @override
   final String? standardCode;
   @override
-  final String? requirementCode;
+  final BuiltMap<String, JsonObject?> ext;
   @override
   final String requirement;
   @override
@@ -39,7 +39,7 @@ class _$TestRecord extends TestRecord {
     required this.sampleId,
     required this.parameterCode,
     this.standardCode,
-    this.requirementCode,
+    required this.ext,
     required this.requirement,
     required this.result,
     this.verdict,
@@ -62,7 +62,7 @@ class _$TestRecord extends TestRecord {
         sampleId == other.sampleId &&
         parameterCode == other.parameterCode &&
         standardCode == other.standardCode &&
-        requirementCode == other.requirementCode &&
+        ext == other.ext &&
         requirement == other.requirement &&
         result == other.result &&
         verdict == other.verdict &&
@@ -78,7 +78,7 @@ class _$TestRecord extends TestRecord {
     _$hash = $jc(_$hash, sampleId.hashCode);
     _$hash = $jc(_$hash, parameterCode.hashCode);
     _$hash = $jc(_$hash, standardCode.hashCode);
-    _$hash = $jc(_$hash, requirementCode.hashCode);
+    _$hash = $jc(_$hash, ext.hashCode);
     _$hash = $jc(_$hash, requirement.hashCode);
     _$hash = $jc(_$hash, result.hashCode);
     _$hash = $jc(_$hash, verdict.hashCode);
@@ -96,7 +96,7 @@ class _$TestRecord extends TestRecord {
           ..add('sampleId', sampleId)
           ..add('parameterCode', parameterCode)
           ..add('standardCode', standardCode)
-          ..add('requirementCode', requirementCode)
+          ..add('ext', ext)
           ..add('requirement', requirement)
           ..add('result', result)
           ..add('verdict', verdict)
@@ -130,10 +130,10 @@ class TestRecordBuilder implements Builder<TestRecord, TestRecordBuilder> {
   String? get standardCode => _$this._standardCode;
   set standardCode(String? standardCode) => _$this._standardCode = standardCode;
 
-  String? _requirementCode;
-  String? get requirementCode => _$this._requirementCode;
-  set requirementCode(String? requirementCode) =>
-      _$this._requirementCode = requirementCode;
+  MapBuilder<String, JsonObject?>? _ext;
+  MapBuilder<String, JsonObject?> get ext =>
+      _$this._ext ??= MapBuilder<String, JsonObject?>();
+  set ext(MapBuilder<String, JsonObject?>? ext) => _$this._ext = ext;
 
   String? _requirement;
   String? get requirement => _$this._requirement;
@@ -167,7 +167,7 @@ class TestRecordBuilder implements Builder<TestRecord, TestRecordBuilder> {
       _sampleId = $v.sampleId;
       _parameterCode = $v.parameterCode;
       _standardCode = $v.standardCode;
-      _requirementCode = $v.requirementCode;
+      _ext = $v.ext.toBuilder();
       _requirement = $v.requirement;
       _result = $v.result;
       _verdict = $v.verdict;
@@ -192,49 +192,65 @@ class TestRecordBuilder implements Builder<TestRecord, TestRecordBuilder> {
   TestRecord build() => _build();
 
   _$TestRecord _build() {
-    final _$result =
-        _$v ??
-        _$TestRecord._(
-          id: BuiltValueNullFieldError.checkNotNull(id, r'TestRecord', 'id'),
-          tenantId: BuiltValueNullFieldError.checkNotNull(
-            tenantId,
-            r'TestRecord',
-            'tenantId',
-          ),
-          sampleId: BuiltValueNullFieldError.checkNotNull(
-            sampleId,
-            r'TestRecord',
-            'sampleId',
-          ),
-          parameterCode: BuiltValueNullFieldError.checkNotNull(
-            parameterCode,
-            r'TestRecord',
-            'parameterCode',
-          ),
-          standardCode: standardCode,
-          requirementCode: requirementCode,
-          requirement: BuiltValueNullFieldError.checkNotNull(
-            requirement,
-            r'TestRecord',
-            'requirement',
-          ),
-          result: BuiltValueNullFieldError.checkNotNull(
-            result,
-            r'TestRecord',
-            'result',
-          ),
-          verdict: verdict,
-          createdAt: BuiltValueNullFieldError.checkNotNull(
-            createdAt,
-            r'TestRecord',
-            'createdAt',
-          ),
-          updatedAt: BuiltValueNullFieldError.checkNotNull(
-            updatedAt,
-            r'TestRecord',
-            'updatedAt',
-          ),
+    _$TestRecord _$result;
+    try {
+      _$result =
+          _$v ??
+          _$TestRecord._(
+            id: BuiltValueNullFieldError.checkNotNull(id, r'TestRecord', 'id'),
+            tenantId: BuiltValueNullFieldError.checkNotNull(
+              tenantId,
+              r'TestRecord',
+              'tenantId',
+            ),
+            sampleId: BuiltValueNullFieldError.checkNotNull(
+              sampleId,
+              r'TestRecord',
+              'sampleId',
+            ),
+            parameterCode: BuiltValueNullFieldError.checkNotNull(
+              parameterCode,
+              r'TestRecord',
+              'parameterCode',
+            ),
+            standardCode: standardCode,
+            ext: ext.build(),
+            requirement: BuiltValueNullFieldError.checkNotNull(
+              requirement,
+              r'TestRecord',
+              'requirement',
+            ),
+            result: BuiltValueNullFieldError.checkNotNull(
+              result,
+              r'TestRecord',
+              'result',
+            ),
+            verdict: verdict,
+            createdAt: BuiltValueNullFieldError.checkNotNull(
+              createdAt,
+              r'TestRecord',
+              'createdAt',
+            ),
+            updatedAt: BuiltValueNullFieldError.checkNotNull(
+              updatedAt,
+              r'TestRecord',
+              'updatedAt',
+            ),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'ext';
+        ext.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'TestRecord',
+          _$failedField,
+          e.toString(),
         );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

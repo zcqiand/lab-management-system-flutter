@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
 
+import 'ext_field_def.dart';
 import 'receipt_providers.dart';
 
 /// const 基构造：sealed 穷举 switch 需要（SampleExtState 同款）。
@@ -115,12 +116,9 @@ class ReportPreviewController extends Notifier<ReportPreviewState> {
       }
     }
     if (matched == null) return const <ExtFieldDef>[];
-    final usable =
-        matched.extFields
-            ?.where((d) => d.source_ != ExtFieldDefSource.receipt)
-            .toList() ??
-        const <ExtFieldDef>[];
-    return usable.where((d) => (first.ext[d.key] ?? '').isEmpty).toList();
+    // extFields 恒空：生成契约 InspectionReportName 已退役 ext_fields（2026-12-01
+    // 用户裁定）→ 补录门恒无门（ext_field_def.dart KDoc / SampleExtController.load 同构）。
+    return const <ExtFieldDef>[];
   }
 }
 

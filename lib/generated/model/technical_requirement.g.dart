@@ -8,8 +8,6 @@ part of 'technical_requirement.dart';
 
 class _$TechnicalRequirement extends TechnicalRequirement {
   @override
-  final String tenantId;
-  @override
   final String inspectionObjectCode;
   @override
   final String inspectionParameterCode;
@@ -20,9 +18,9 @@ class _$TechnicalRequirement extends TechnicalRequirement {
   @override
   final RequirementValueType valueType;
   @override
-  final int? minValue;
+  final num? minValue;
   @override
-  final int? maxValue;
+  final num? maxValue;
   @override
   final String? targetValue;
   @override
@@ -65,7 +63,6 @@ class _$TechnicalRequirement extends TechnicalRequirement {
   ]) => (TechnicalRequirementBuilder()..update(updates))._build();
 
   _$TechnicalRequirement._({
-    required this.tenantId,
     required this.inspectionObjectCode,
     required this.inspectionParameterCode,
     required this.judgmentStandardCode,
@@ -105,7 +102,6 @@ class _$TechnicalRequirement extends TechnicalRequirement {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is TechnicalRequirement &&
-        tenantId == other.tenantId &&
         inspectionObjectCode == other.inspectionObjectCode &&
         inspectionParameterCode == other.inspectionParameterCode &&
         judgmentStandardCode == other.judgmentStandardCode &&
@@ -136,7 +132,6 @@ class _$TechnicalRequirement extends TechnicalRequirement {
   @override
   int get hashCode {
     var _$hash = 0;
-    _$hash = $jc(_$hash, tenantId.hashCode);
     _$hash = $jc(_$hash, inspectionObjectCode.hashCode);
     _$hash = $jc(_$hash, inspectionParameterCode.hashCode);
     _$hash = $jc(_$hash, judgmentStandardCode.hashCode);
@@ -169,7 +164,6 @@ class _$TechnicalRequirement extends TechnicalRequirement {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'TechnicalRequirement')
-          ..add('tenantId', tenantId)
           ..add('inspectionObjectCode', inspectionObjectCode)
           ..add('inspectionParameterCode', inspectionParameterCode)
           ..add('judgmentStandardCode', judgmentStandardCode)
@@ -203,10 +197,6 @@ class TechnicalRequirementBuilder
     implements Builder<TechnicalRequirement, TechnicalRequirementBuilder> {
   _$TechnicalRequirement? _$v;
 
-  String? _tenantId;
-  String? get tenantId => _$this._tenantId;
-  set tenantId(String? tenantId) => _$this._tenantId = tenantId;
-
   String? _inspectionObjectCode;
   String? get inspectionObjectCode => _$this._inspectionObjectCode;
   set inspectionObjectCode(String? inspectionObjectCode) =>
@@ -231,13 +221,13 @@ class TechnicalRequirementBuilder
   set valueType(RequirementValueType? valueType) =>
       _$this._valueType = valueType;
 
-  int? _minValue;
-  int? get minValue => _$this._minValue;
-  set minValue(int? minValue) => _$this._minValue = minValue;
+  num? _minValue;
+  num? get minValue => _$this._minValue;
+  set minValue(num? minValue) => _$this._minValue = minValue;
 
-  int? _maxValue;
-  int? get maxValue => _$this._maxValue;
-  set maxValue(int? maxValue) => _$this._maxValue = maxValue;
+  num? _maxValue;
+  num? get maxValue => _$this._maxValue;
+  set maxValue(num? maxValue) => _$this._maxValue = maxValue;
 
   String? _targetValue;
   String? get targetValue => _$this._targetValue;
@@ -322,7 +312,6 @@ class TechnicalRequirementBuilder
   TechnicalRequirementBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
-      _tenantId = $v.tenantId;
       _inspectionObjectCode = $v.inspectionObjectCode;
       _inspectionParameterCode = $v.inspectionParameterCode;
       _judgmentStandardCode = $v.judgmentStandardCode;
@@ -370,11 +359,6 @@ class TechnicalRequirementBuilder
     final _$result =
         _$v ??
         _$TechnicalRequirement._(
-          tenantId: BuiltValueNullFieldError.checkNotNull(
-            tenantId,
-            r'TechnicalRequirement',
-            'tenantId',
-          ),
           inspectionObjectCode: BuiltValueNullFieldError.checkNotNull(
             inspectionObjectCode,
             r'TechnicalRequirement',

@@ -33,6 +33,11 @@ Serializers _$serializers =
           ..add(BackendFeatures.serializer)
           ..add(BackendId.serializer)
           ..add(BackendRegistry.serializer)
+          ..add(CalcError.serializer)
+          ..add(CalcErrorCodeEnum.serializer)
+          ..add(CalcEvaluateRequest.serializer)
+          ..add(CalcEvaluationResult.serializer)
+          ..add(CalcSampleContext.serializer)
           ..add(CalculationAlgorithmType.serializer)
           ..add(CalculationMethod.serializer)
           ..add(CatalogListBrands200Response.serializer)
@@ -51,6 +56,7 @@ Serializers _$serializers =
           ..add(CreateInspectionSpecialtyRequest.serializer)
           ..add(CreateInspectionStandardRequest.serializer)
           ..add(CreateParamInterfaceRequest.serializer)
+          ..add(CreateReportNameInterfaceRequest.serializer)
           ..add(CreateSampleReceiptRequest.serializer)
           ..add(CreateSampleRequest.serializer)
           ..add(CreateTechnicalRequirementRequest.serializer)
@@ -63,9 +69,6 @@ Serializers _$serializers =
           ..add(DashboardStatsReportCountByStatus.serializer)
           ..add(DashboardStatsReportOutputByStatus.serializer)
           ..add(ErrorResponse.serializer)
-          ..add(ExtFieldDef.serializer)
-          ..add(ExtFieldDefSource.serializer)
-          ..add(ExtFieldDefType.serializer)
           ..add(FlowAction.serializer)
           ..add(FlowActionRequest.serializer)
           ..add(FlowActionResult.serializer)
@@ -119,10 +122,33 @@ Serializers _$serializers =
           ..add(ParamInterfacesListParamInterfaces200Response.serializer)
           ..add(ParamInterfacesUnlinkParamInterfaceRequest.serializer)
           ..add(PermissionSet.serializer)
+          ..add(PrintFieldSchemaMismatchError.serializer)
+          ..add(PrintFieldSchemaMismatchErrorCodeEnum.serializer)
+          ..add(PrintForbiddenError.serializer)
+          ..add(PrintForbiddenErrorCodeEnum.serializer)
+          ..add(PrintRenderRequest.serializer)
+          ..add(PrintRenderRequestFieldsValue.serializer)
+          ..add(PrintRenderRequestFieldsValueAnyOfInner.serializer)
+          ..add(PrintTemplateManifestItem.serializer)
+          ..add(PrintTemplateNotFoundError.serializer)
+          ..add(PrintTemplateNotFoundErrorCodeEnum.serializer)
+          ..add(PrintTemplateSchema.serializer)
+          ..add(PrintUnauthorizedError.serializer)
+          ..add(PrintUnauthorizedErrorCodeEnum.serializer)
           ..add(QualificationLevel.serializer)
           ..add(ReceiptResult.serializer)
           ..add(ReceiptsListReceipts200Response.serializer)
           ..add(RefreshTokenRequest.serializer)
+          ..add(ReportNameInterface.serializer)
+          ..add(ReportNameInterfaceLink.serializer)
+          ..add(
+            ReportNameInterfacesListReportNameInterfaceLinks200Response
+                .serializer,
+          )
+          ..add(
+            ReportNameInterfacesListReportNameInterfaces200Response.serializer,
+          )
+          ..add(ReportNameInterfacesUnlinkReportNameInterfaceRequest.serializer)
           ..add(ReportNameParameterLink.serializer)
           ..add(ReportNameStandardLink.serializer)
           ..add(ReportNamesListObjectReportNameLinks200Response.serializer)
@@ -136,6 +162,7 @@ Serializers _$serializers =
           ..add(RequirementJudgmentMode.serializer)
           ..add(RequirementValueType.serializer)
           ..add(RequirementVerificationStatus.serializer)
+          ..add(RetestMode.serializer)
           ..add(Sample.serializer)
           ..add(SampleReceipt.serializer)
           ..add(SamplesListSamples200Response.serializer)
@@ -164,6 +191,7 @@ Serializers _$serializers =
           ..add(UpdateInspectionSpecialtyRequest.serializer)
           ..add(UpdateInspectionStandardRequest.serializer)
           ..add(UpdateParamInterfaceRequest.serializer)
+          ..add(UpdateReportNameInterfaceRequest.serializer)
           ..add(UpdateSampleExtRequest.serializer)
           ..add(UpdateSampleReceiptRequest.serializer)
           ..add(UpdateSampleRequest.serializer)
@@ -174,20 +202,17 @@ Serializers _$serializers =
             () => ListBuilder<BackendConfig>(),
           )
           ..addBuilderFactory(
+            const FullType(BuiltList, const [
+              const FullType(BuiltMap, const [
+                const FullType(String),
+                const FullType(double),
+              ]),
+            ]),
+            () => ListBuilder<BuiltMap<String, double>>(),
+          )
+          ..addBuilderFactory(
             const FullType(BuiltList, const [const FullType(Contract)]),
             () => ListBuilder<Contract>(),
-          )
-          ..addBuilderFactory(
-            const FullType(BuiltList, const [const FullType(ExtFieldDef)]),
-            () => ListBuilder<ExtFieldDef>(),
-          )
-          ..addBuilderFactory(
-            const FullType(BuiltList, const [const FullType(ExtFieldDef)]),
-            () => ListBuilder<ExtFieldDef>(),
-          )
-          ..addBuilderFactory(
-            const FullType(BuiltList, const [const FullType(ExtFieldDef)]),
-            () => ListBuilder<ExtFieldDef>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, const [const FullType(InspectionBrand)]),
@@ -276,6 +301,18 @@ Serializers _$serializers =
               const FullType(ParamInterfaceLink),
             ]),
             () => ListBuilder<ParamInterfaceLink>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [
+              const FullType(ReportNameInterface),
+            ]),
+            () => ListBuilder<ReportNameInterface>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [
+              const FullType(ReportNameInterfaceLink),
+            ]),
+            () => ListBuilder<ReportNameInterfaceLink>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, const [
@@ -370,14 +407,6 @@ Serializers _$serializers =
             () => ListBuilder<String>(),
           )
           ..addBuilderFactory(
-            const FullType(BuiltList, const [const FullType(String)]),
-            () => ListBuilder<String>(),
-          )
-          ..addBuilderFactory(
-            const FullType(BuiltList, const [const FullType(String)]),
-            () => ListBuilder<String>(),
-          )
-          ..addBuilderFactory(
             const FullType(BuiltList, const [const FullType(FlowHistoryEntry)]),
             () => ListBuilder<FlowHistoryEntry>(),
           )
@@ -399,11 +428,19 @@ Serializers _$serializers =
             () => ListBuilder<TestRecord>(),
           )
           ..addBuilderFactory(
+            const FullType(BuiltList, const [const FullType.nullable(double)]),
+            () => ListBuilder<double?>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [const FullType(CalcError)]),
+            () => ListBuilder<CalcError>(),
+          )
+          ..addBuilderFactory(
             const FullType(BuiltMap, const [
               const FullType(String),
-              const FullType(String),
+              const FullType(PrintRenderRequestFieldsValue),
             ]),
-            () => MapBuilder<String, String>(),
+            () => MapBuilder<String, PrintRenderRequestFieldsValue>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltMap, const [
@@ -425,6 +462,48 @@ Serializers _$serializers =
               const FullType(String),
             ]),
             () => MapBuilder<String, String>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltMap, const [
+              const FullType(String),
+              const FullType(String),
+            ]),
+            () => MapBuilder<String, String>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltMap, const [
+              const FullType(String),
+              const FullType.nullable(JsonObject),
+            ]),
+            () => MapBuilder<String, JsonObject?>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltMap, const [
+              const FullType(String),
+              const FullType.nullable(JsonObject),
+            ]),
+            () => MapBuilder<String, JsonObject?>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltMap, const [
+              const FullType(String),
+              const FullType.nullable(JsonObject),
+            ]),
+            () => MapBuilder<String, JsonObject?>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltMap, const [
+              const FullType(String),
+              const FullType.nullable(JsonObject),
+            ]),
+            () => MapBuilder<String, JsonObject?>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltMap, const [
+              const FullType(String),
+              const FullType.nullable(JsonObject),
+            ]),
+            () => MapBuilder<String, JsonObject?>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltMap, const [

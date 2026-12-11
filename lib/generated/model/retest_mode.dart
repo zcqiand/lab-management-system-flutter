@@ -7,21 +7,22 @@ import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'ext_field_def_source.g.dart';
+part 'retest_mode.g.dart';
 
-class ExtFieldDefSource extends EnumClass {
-  @BuiltValueEnumConst(wireName: r'sample')
-  static const ExtFieldDefSource sample = _$sample;
-  @BuiltValueEnumConst(wireName: r'receipt')
-  static const ExtFieldDefSource receipt = _$receipt;
+class RetestMode extends EnumClass {
+  @BuiltValueEnumConst(wireName: r'none')
+  static const RetestMode none = _$none;
+  @BuiltValueEnumConst(wireName: r'double')
+  static const RetestMode double_ = _$double_;
+  @BuiltValueEnumConst(wireName: r'original')
+  static const RetestMode original = _$original;
 
-  static Serializer<ExtFieldDefSource> get serializer =>
-      _$extFieldDefSourceSerializer;
+  static Serializer<RetestMode> get serializer => _$retestModeSerializer;
 
-  const ExtFieldDefSource._(String name) : super(name);
+  const RetestMode._(String name) : super(name);
 
-  static BuiltSet<ExtFieldDefSource> get values => _$values;
-  static ExtFieldDefSource valueOf(String name) => _$valueOf(name);
+  static BuiltSet<RetestMode> get values => _$values;
+  static RetestMode valueOf(String name) => _$valueOf(name);
 }
 
 /// Optionally, enum_class can generate a mixin to go with your enum for use

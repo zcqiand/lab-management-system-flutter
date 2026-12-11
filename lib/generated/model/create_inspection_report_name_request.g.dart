@@ -19,8 +19,6 @@ class _$CreateInspectionReportNameRequest
   @override
   final String? summaryName;
   @override
-  final BuiltList<ExtFieldDef>? extFields;
-  @override
   final String? description;
   @override
   final int? sortOrder;
@@ -35,7 +33,6 @@ class _$CreateInspectionReportNameRequest
     this.fullName,
     this.templatePath,
     this.summaryName,
-    this.extFields,
     this.description,
     this.sortOrder,
   }) : super._();
@@ -57,7 +54,6 @@ class _$CreateInspectionReportNameRequest
         fullName == other.fullName &&
         templatePath == other.templatePath &&
         summaryName == other.summaryName &&
-        extFields == other.extFields &&
         description == other.description &&
         sortOrder == other.sortOrder;
   }
@@ -70,7 +66,6 @@ class _$CreateInspectionReportNameRequest
     _$hash = $jc(_$hash, fullName.hashCode);
     _$hash = $jc(_$hash, templatePath.hashCode);
     _$hash = $jc(_$hash, summaryName.hashCode);
-    _$hash = $jc(_$hash, extFields.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
     _$hash = $jc(_$hash, sortOrder.hashCode);
     _$hash = $jf(_$hash);
@@ -85,7 +80,6 @@ class _$CreateInspectionReportNameRequest
           ..add('fullName', fullName)
           ..add('templatePath', templatePath)
           ..add('summaryName', summaryName)
-          ..add('extFields', extFields)
           ..add('description', description)
           ..add('sortOrder', sortOrder))
         .toString();
@@ -120,12 +114,6 @@ class CreateInspectionReportNameRequestBuilder
   String? get summaryName => _$this._summaryName;
   set summaryName(String? summaryName) => _$this._summaryName = summaryName;
 
-  ListBuilder<ExtFieldDef>? _extFields;
-  ListBuilder<ExtFieldDef> get extFields =>
-      _$this._extFields ??= ListBuilder<ExtFieldDef>();
-  set extFields(ListBuilder<ExtFieldDef>? extFields) =>
-      _$this._extFields = extFields;
-
   String? _description;
   String? get description => _$this._description;
   set description(String? description) => _$this._description = description;
@@ -146,7 +134,6 @@ class CreateInspectionReportNameRequestBuilder
       _fullName = $v.fullName;
       _templatePath = $v.templatePath;
       _summaryName = $v.summaryName;
-      _extFields = $v.extFields?.toBuilder();
       _description = $v.description;
       _sortOrder = $v.sortOrder;
       _$v = null;
@@ -170,42 +157,25 @@ class CreateInspectionReportNameRequestBuilder
   CreateInspectionReportNameRequest build() => _build();
 
   _$CreateInspectionReportNameRequest _build() {
-    _$CreateInspectionReportNameRequest _$result;
-    try {
-      _$result =
-          _$v ??
-          _$CreateInspectionReportNameRequest._(
-            code: BuiltValueNullFieldError.checkNotNull(
-              code,
-              r'CreateInspectionReportNameRequest',
-              'code',
-            ),
-            name: BuiltValueNullFieldError.checkNotNull(
-              name,
-              r'CreateInspectionReportNameRequest',
-              'name',
-            ),
-            fullName: fullName,
-            templatePath: templatePath,
-            summaryName: summaryName,
-            extFields: _extFields?.build(),
-            description: description,
-            sortOrder: sortOrder,
-          );
-    } catch (_) {
-      late String _$failedField;
-      try {
-        _$failedField = 'extFields';
-        _extFields?.build();
-      } catch (e) {
-        throw BuiltValueNestedFieldError(
-          r'CreateInspectionReportNameRequest',
-          _$failedField,
-          e.toString(),
+    final _$result =
+        _$v ??
+        _$CreateInspectionReportNameRequest._(
+          code: BuiltValueNullFieldError.checkNotNull(
+            code,
+            r'CreateInspectionReportNameRequest',
+            'code',
+          ),
+          name: BuiltValueNullFieldError.checkNotNull(
+            name,
+            r'CreateInspectionReportNameRequest',
+            'name',
+          ),
+          fullName: fullName,
+          templatePath: templatePath,
+          summaryName: summaryName,
+          description: description,
+          sortOrder: sortOrder,
         );
-      }
-      rethrow;
-    }
     replace(_$result);
     return _$result;
   }

@@ -46,9 +46,10 @@ void main() {
     expect(resp.total, 2);
   });
 
-  test('reportNamesJson 解码：extFields 四型定义', () {
-    // reportNamesJson 产出列表包装（{items,...}），与 receiptListJson 同构：
-    // 先过包装 serializer，再取 items.single 断言 extFields。
+  test('reportNamesJson 解码：extFields 契约退役→legacy 键被忽略（显式空态）', () {
+    // extFields 已随 2026-12-01 用户裁定从生成契约退役（生成模型无此字段）——
+    // fixture 仍携带 legacy extFields 键（对齐 wire 容差），解码须忽略不炸，
+    // items 正常落地（ext_field_def.dart KDoc / SampleExtController.load 注记在案）。
     final resp = standardSerializers.deserializeWith(
       ReportNamesListReportNames200Response.serializer,
       reportNamesJson(
@@ -64,8 +65,7 @@ void main() {
       ),
     )!;
     final name = resp.items.single;
-    expect(name.extFields!.length, 2);
-    expect(name.extFields![0].type, ExtFieldDefType.text);
-    expect(name.extFields![1].required_, isFalse);
+    expect(name.code, 'xkkz');
+    expect(name.name, '普通混凝土试块');
   });
 }

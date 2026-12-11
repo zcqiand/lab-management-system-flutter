@@ -31,6 +31,10 @@ import 'package:lab_management_system_flutter/generated/model/backend_config.dar
 import 'package:lab_management_system_flutter/generated/model/backend_features.dart';
 import 'package:lab_management_system_flutter/generated/model/backend_id.dart';
 import 'package:lab_management_system_flutter/generated/model/backend_registry.dart';
+import 'package:lab_management_system_flutter/generated/model/calc_error.dart';
+import 'package:lab_management_system_flutter/generated/model/calc_evaluate_request.dart';
+import 'package:lab_management_system_flutter/generated/model/calc_evaluation_result.dart';
+import 'package:lab_management_system_flutter/generated/model/calc_sample_context.dart';
 import 'package:lab_management_system_flutter/generated/model/calculation_algorithm_type.dart';
 import 'package:lab_management_system_flutter/generated/model/calculation_method.dart';
 import 'package:lab_management_system_flutter/generated/model/catalog_list_brands200_response.dart';
@@ -49,6 +53,7 @@ import 'package:lab_management_system_flutter/generated/model/create_inspection_
 import 'package:lab_management_system_flutter/generated/model/create_inspection_specialty_request.dart';
 import 'package:lab_management_system_flutter/generated/model/create_inspection_standard_request.dart';
 import 'package:lab_management_system_flutter/generated/model/create_param_interface_request.dart';
+import 'package:lab_management_system_flutter/generated/model/create_report_name_interface_request.dart';
 import 'package:lab_management_system_flutter/generated/model/create_sample_receipt_request.dart';
 import 'package:lab_management_system_flutter/generated/model/create_sample_request.dart';
 import 'package:lab_management_system_flutter/generated/model/create_technical_requirement_request.dart';
@@ -61,9 +66,6 @@ import 'package:lab_management_system_flutter/generated/model/dashboard_stats_qu
 import 'package:lab_management_system_flutter/generated/model/dashboard_stats_report_count_by_status.dart';
 import 'package:lab_management_system_flutter/generated/model/dashboard_stats_report_output_by_status.dart';
 import 'package:lab_management_system_flutter/generated/model/error_response.dart';
-import 'package:lab_management_system_flutter/generated/model/ext_field_def.dart';
-import 'package:lab_management_system_flutter/generated/model/ext_field_def_source.dart';
-import 'package:lab_management_system_flutter/generated/model/ext_field_def_type.dart';
 import 'package:lab_management_system_flutter/generated/model/flow_action.dart';
 import 'package:lab_management_system_flutter/generated/model/flow_action_request.dart';
 import 'package:lab_management_system_flutter/generated/model/flow_action_result.dart';
@@ -108,10 +110,24 @@ import 'package:lab_management_system_flutter/generated/model/param_interfaces_l
 import 'package:lab_management_system_flutter/generated/model/param_interfaces_list_param_interfaces200_response.dart';
 import 'package:lab_management_system_flutter/generated/model/param_interfaces_unlink_param_interface_request.dart';
 import 'package:lab_management_system_flutter/generated/model/permission_set.dart';
+import 'package:lab_management_system_flutter/generated/model/print_field_schema_mismatch_error.dart';
+import 'package:lab_management_system_flutter/generated/model/print_forbidden_error.dart';
+import 'package:lab_management_system_flutter/generated/model/print_render_request.dart';
+import 'package:lab_management_system_flutter/generated/model/print_render_request_fields_value.dart';
+import 'package:lab_management_system_flutter/generated/model/print_render_request_fields_value_any_of_inner.dart';
+import 'package:lab_management_system_flutter/generated/model/print_template_manifest_item.dart';
+import 'package:lab_management_system_flutter/generated/model/print_template_not_found_error.dart';
+import 'package:lab_management_system_flutter/generated/model/print_template_schema.dart';
+import 'package:lab_management_system_flutter/generated/model/print_unauthorized_error.dart';
 import 'package:lab_management_system_flutter/generated/model/qualification_level.dart';
 import 'package:lab_management_system_flutter/generated/model/receipt_result.dart';
 import 'package:lab_management_system_flutter/generated/model/receipts_list_receipts200_response.dart';
 import 'package:lab_management_system_flutter/generated/model/refresh_token_request.dart';
+import 'package:lab_management_system_flutter/generated/model/report_name_interface.dart';
+import 'package:lab_management_system_flutter/generated/model/report_name_interface_link.dart';
+import 'package:lab_management_system_flutter/generated/model/report_name_interfaces_list_report_name_interface_links200_response.dart';
+import 'package:lab_management_system_flutter/generated/model/report_name_interfaces_list_report_name_interfaces200_response.dart';
+import 'package:lab_management_system_flutter/generated/model/report_name_interfaces_unlink_report_name_interface_request.dart';
 import 'package:lab_management_system_flutter/generated/model/report_name_parameter_link.dart';
 import 'package:lab_management_system_flutter/generated/model/report_name_standard_link.dart';
 import 'package:lab_management_system_flutter/generated/model/report_names_list_object_report_name_links200_response.dart';
@@ -125,6 +141,7 @@ import 'package:lab_management_system_flutter/generated/model/requirement_compar
 import 'package:lab_management_system_flutter/generated/model/requirement_judgment_mode.dart';
 import 'package:lab_management_system_flutter/generated/model/requirement_value_type.dart';
 import 'package:lab_management_system_flutter/generated/model/requirement_verification_status.dart';
+import 'package:lab_management_system_flutter/generated/model/retest_mode.dart';
 import 'package:lab_management_system_flutter/generated/model/sample.dart';
 import 'package:lab_management_system_flutter/generated/model/sample_receipt.dart';
 import 'package:lab_management_system_flutter/generated/model/samples_list_samples200_response.dart';
@@ -149,6 +166,7 @@ import 'package:lab_management_system_flutter/generated/model/update_inspection_
 import 'package:lab_management_system_flutter/generated/model/update_inspection_specialty_request.dart';
 import 'package:lab_management_system_flutter/generated/model/update_inspection_standard_request.dart';
 import 'package:lab_management_system_flutter/generated/model/update_param_interface_request.dart';
+import 'package:lab_management_system_flutter/generated/model/update_report_name_interface_request.dart';
 import 'package:lab_management_system_flutter/generated/model/update_sample_ext_request.dart';
 import 'package:lab_management_system_flutter/generated/model/update_sample_receipt_request.dart';
 import 'package:lab_management_system_flutter/generated/model/update_sample_request.dart';
@@ -175,6 +193,10 @@ part 'serializers.g.dart';
   BackendFeatures,
   BackendId,
   BackendRegistry,
+  CalcError,
+  CalcEvaluateRequest,
+  CalcEvaluationResult,
+  CalcSampleContext,
   CalculationAlgorithmType,
   CalculationMethod,
   CatalogListBrands200Response,
@@ -193,6 +215,7 @@ part 'serializers.g.dart';
   CreateInspectionSpecialtyRequest,
   CreateInspectionStandardRequest,
   CreateParamInterfaceRequest,
+  CreateReportNameInterfaceRequest,
   CreateSampleReceiptRequest,
   CreateSampleRequest,
   CreateTechnicalRequirementRequest,
@@ -205,9 +228,6 @@ part 'serializers.g.dart';
   DashboardStatsReportCountByStatus,
   DashboardStatsReportOutputByStatus,
   ErrorResponse,
-  ExtFieldDef,
-  ExtFieldDefSource,
-  ExtFieldDefType,
   FlowAction,
   FlowActionRequest,
   FlowActionResult,
@@ -252,10 +272,24 @@ part 'serializers.g.dart';
   ParamInterfacesListParamInterfaces200Response,
   ParamInterfacesUnlinkParamInterfaceRequest,
   PermissionSet,
+  PrintFieldSchemaMismatchError,
+  PrintForbiddenError,
+  PrintRenderRequest,
+  PrintRenderRequestFieldsValue,
+  PrintRenderRequestFieldsValueAnyOfInner,
+  PrintTemplateManifestItem,
+  PrintTemplateNotFoundError,
+  PrintTemplateSchema,
+  PrintUnauthorizedError,
   QualificationLevel,
   ReceiptResult,
   ReceiptsListReceipts200Response,
   RefreshTokenRequest,
+  ReportNameInterface,
+  ReportNameInterfaceLink,
+  ReportNameInterfacesListReportNameInterfaceLinks200Response,
+  ReportNameInterfacesListReportNameInterfaces200Response,
+  ReportNameInterfacesUnlinkReportNameInterfaceRequest,
   ReportNameParameterLink,
   ReportNameStandardLink,
   ReportNamesListObjectReportNameLinks200Response,
@@ -269,6 +303,7 @@ part 'serializers.g.dart';
   RequirementJudgmentMode,
   RequirementValueType,
   RequirementVerificationStatus,
+  RetestMode,
   Sample,
   SampleReceipt,
   SamplesListSamples200Response,
@@ -293,6 +328,7 @@ part 'serializers.g.dart';
   UpdateInspectionSpecialtyRequest,
   UpdateInspectionStandardRequest,
   UpdateParamInterfaceRequest,
+  UpdateReportNameInterfaceRequest,
   UpdateSampleExtRequest,
   UpdateSampleReceiptRequest,
   UpdateSampleRequest,
@@ -304,6 +340,17 @@ Serializers serializers =
           ..addBuilderFactory(
             const FullType(BuiltMap, [FullType(String), FullType(String)]),
             () => MapBuilder<String, String>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltMap, [
+              FullType(String),
+              FullType(PrintRenderRequestFieldsValue),
+            ]),
+            () => MapBuilder<String, PrintRenderRequestFieldsValue>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, [FullType.nullable(double)]),
+            () => ListBuilder<double>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, [FullType(ParamInterface)]),
@@ -326,12 +373,22 @@ Serializers serializers =
             () => ListBuilder<Sample>(),
           )
           ..addBuilderFactory(
+            const FullType(BuiltList, [FullType(PrintTemplateManifestItem)]),
+            () => ListBuilder<PrintTemplateManifestItem>(),
+          )
+          ..addBuilderFactory(
             const FullType(BuiltList, [FullType(MyTenant)]),
             () => ListBuilder<MyTenant>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, [FullType(FlowActionResult)]),
             () => ListBuilder<FlowActionResult>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, [
+              FullType(BuiltMap, [FullType(String), FullType(double)]),
+            ]),
+            () => ListBuilder<BuiltMap<String, double>>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, [FullType(InspectionParameter)]),
@@ -362,6 +419,10 @@ Serializers serializers =
             () => ListBuilder<SampleReceipt>(),
           )
           ..addBuilderFactory(
+            const FullType(BuiltMap, [FullType(String), FullType(double)]),
+            () => MapBuilder<String, double>(),
+          )
+          ..addBuilderFactory(
             const FullType(BuiltList, [FullType(SummaryColumn)]),
             () => ListBuilder<SummaryColumn>(),
           )
@@ -390,12 +451,20 @@ Serializers serializers =
             () => ListBuilder<InspectionReportName>(),
           )
           ..addBuilderFactory(
+            const FullType(BuiltList, [FullType(CalcError)]),
+            () => ListBuilder<CalcError>(),
+          )
+          ..addBuilderFactory(
             const FullType(BuiltList, [FullType(InspectionGrade)]),
             () => ListBuilder<InspectionGrade>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, [FullType(InspectionModel)]),
             () => ListBuilder<InspectionModel>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, [FullType(ReportNameInterfaceLink)]),
+            () => ListBuilder<ReportNameInterfaceLink>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, [FullType(InspectionObject)]),
@@ -410,10 +479,6 @@ Serializers serializers =
             () => ListBuilder<MenuNode>(),
           )
           ..addBuilderFactory(
-            const FullType(BuiltList, [FullType(ExtFieldDef)]),
-            () => ListBuilder<ExtFieldDef>(),
-          )
-          ..addBuilderFactory(
             const FullType(BuiltList, [FullType(FlowHistoryEntry)]),
             () => ListBuilder<FlowHistoryEntry>(),
           )
@@ -422,6 +487,10 @@ Serializers serializers =
               FullType(BuiltMap, [FullType(String), FullType(String)]),
             ]),
             () => ListBuilder<BuiltMap<String, String>>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, [FullType(ReportNameInterface)]),
+            () => ListBuilder<ReportNameInterface>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, [FullType(SpecialtyObjectLink)]),

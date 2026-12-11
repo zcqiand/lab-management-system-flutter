@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
 
+import 'ext_field_def.dart';
 import 'receipt_providers.dart';
 
 /// const 基构造：sealed 穷举 switch 需要（ReceiptDetailState 同款）。
@@ -73,18 +74,14 @@ class SampleExtController extends Notifier<SampleExtState> {
       );
       if (!ref.mounted) return;
       final names = resp.data?.items ?? BuiltList<InspectionReportName>();
-      final defs =
-          names
-              .firstWhere(
-                (n) => n.code == categoryCode,
-                orElse: () => throw const SampleExtDefNotFound(),
-              )
-              .extFields
-              ?.where((d) => d.source_ != ExtFieldDefSource.receipt)
-              .toList() ??
-          const <ExtFieldDef>[];
+      names.firstWhere(
+        (n) => n.code == categoryCode,
+        orElse: () => throw const SampleExtDefNotFound(),
+      );
+      // extFields 恒空：生成契约 InspectionReportName 已退役 ext_fields（2026-12-01
+      // 用户裁定），live 后端不返回 → 补录门显式空态（ext_field_def.dart KDoc 在案）。
       state = SampleExtReady(
-        defs: BuiltList<ExtFieldDef>(defs),
+        defs: BuiltList<ExtFieldDef>(const <ExtFieldDef>[]),
         originalExt: sample.ext,
       );
     } on SampleExtDefNotFound {

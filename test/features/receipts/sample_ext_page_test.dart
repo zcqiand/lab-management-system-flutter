@@ -1,3 +1,4 @@
+import 'package:built_collection/built_collection.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
+import 'package:lab_management_system_flutter/features/receipts/ext_field_def.dart';
+import 'package:lab_management_system_flutter/features/receipts/sample_ext_controller.dart';
 import 'package:lab_management_system_flutter/features/receipts/sample_ext_page.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
@@ -22,18 +25,39 @@ void main() {
   var putCalls = 0;
   UpdateSampleExtRequest? putBody;
 
+  late ProviderContainer container;
+  late Sample sampleUsed;
+
   Future<void> pumpExt(WidgetTester tester, {Sample? sample}) async {
+    sampleUsed = sample ?? sampleWithExt;
+    container = ProviderContainer(
+      overrides: [dioProvider.overrideWithValue(dio)],
+    );
+    addTearDown(container.dispose);
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [dioProvider.overrideWithValue(dio)],
+      UncontrolledProviderScope(
+        container: container,
         child: MaterialApp(
           home: SampleExtPage(
-            sample: sample ?? sampleWithExt,
+            sample: sampleUsed,
             categoryCode: 'xkkz',
           ),
         ),
       ),
     );
+  }
+
+  /// 契约退役注入面（2026-12-11 techreq 批随批改写）：extFields 已随 2026-12-01
+  /// 用户裁定从生成契约退役——live 装载 defs 恒空（SampleExtController.load 注记
+  /// 在案），非空 defs 经 controller state 注入（android VM 缝注入同构，
+  /// ext_field_def.dart KDoc 在案）。须在 pumpExt+pumpAndSettle（wire 恒空装载落
+  /// Ready）之后调。
+  Future<void> injectDefs(WidgetTester tester, List<ExtFieldDef> defs) async {
+    container.read(sampleExtControllerProvider.notifier).state = SampleExtReady(
+      defs: BuiltList<ExtFieldDef>(defs),
+      originalExt: sampleUsed.ext,
+    );
+    await tester.pumpAndSettle();
   }
 
   setUp(() {
@@ -77,12 +101,38 @@ void main() {
     });
   });
 
-  testWidgets('四型控件渲染 + source=receipt 定义被滤掉（// fn: M03.F01.I07）', (
+  testWidgets('四型控件渲染（注入面；source=receipt 滤逻辑随 wire 退役退出）', (
     tester,
   ) async {
     // fn: M03.F01.I07
+    // extFields 退役（2026-12-01 裁定）后 live 恒空——四型渲染经注入面钉；
+    // 原「source=receipt 定义被滤掉」随 wire 滤逻辑一并退出（filters 在
+    // 退役投影处消失，本地件保留 source_ 形状，ext_field_def.dart KDoc）。
     await pumpExt(tester);
     await tester.pumpAndSettle();
+    await injectDefs(tester, [
+      const ExtFieldDef(
+        key: 'slump',
+        label: '坍落度',
+        type: ExtFieldDefType.text,
+      ),
+      const ExtFieldDef(
+        key: 'usage',
+        label: '用量',
+        type: ExtFieldDefType.number,
+      ),
+      const ExtFieldDef(
+        key: 'madeDate',
+        label: '制作日期',
+        type: ExtFieldDefType.date,
+      ),
+      ExtFieldDef(
+        key: 'strength',
+        label: '强度等级',
+        type: ExtFieldDefType.select,
+        options: BuiltList(const ['C30', 'C35']),
+      ),
+    ]);
     expect(find.text('坍落度'), findsOneWidget);
     expect(find.text('用量'), findsOneWidget);
     expect(find.text('制作日期'), findsOneWidget);
@@ -110,6 +160,14 @@ void main() {
     });
     await pumpExt(tester);
     await tester.pumpAndSettle();
+    await injectDefs(tester, [
+      const ExtFieldDef(
+        key: 'slump',
+        label: '坍落度',
+        type: ExtFieldDefType.text,
+        required_: true,
+      ),
+    ]);
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(putCalls, 0);
@@ -132,6 +190,13 @@ void main() {
     });
     await pumpExt(tester);
     await tester.pumpAndSettle();
+    await injectDefs(tester, [
+      const ExtFieldDef(
+        key: 'slump',
+        label: '坍落度',
+        type: ExtFieldDefType.text,
+      ),
+    ]);
     await tester.enterText(find.widgetWithText(TextFormField, '坍落度'), '188');
     await tester.tap(find.byType(FilledButton));
     await tester.pump(); // 保存发出
@@ -145,43 +210,17 @@ void main() {
     await tester.pumpAndSettle(); // SnackBar 动画/dismiss 计时走完
   });
 
-  testWidgets('source=receipt 的 ext 定义被排除（// fn: M03.F01.I07）', (tester) async {
-    // fn: M03.F01.I07
-    // T8-1 回归钉：补录页只认样品侧定义——source=receipt 滤掉、source=null
-    // 与 sample 保留（swift REQ-2026-008 同构）。
-    adapter.onGet('/api/report-names', (server) {
-      server.reply(
-        200,
-        reportNamesJson(
-          extFieldDefs: [
-            extFieldDefJson(key: 'slump', label: '坍落度', type: 'text'),
-            extFieldDefJson(
-              key: 'receiptOnly',
-              label: '登记侧字段',
-              type: 'text',
-              source: 'receipt',
-            ),
-            extFieldDefJson(
-              key: 'sampleOnly',
-              label: '样品侧字段',
-              type: 'text',
-              source: 'sample',
-            ),
-          ],
-        ),
-      );
-    });
-    await pumpExt(tester);
-    await tester.pumpAndSettle();
-    expect(find.text('坍落度'), findsOneWidget); // source=null 保留
-    expect(find.text('样品侧字段'), findsOneWidget); // source=sample 保留
-    expect(find.text('登记侧字段'), findsNothing); // source=receipt 排除
-  });
-
   testWidgets('保存合并：现有 key 全保留 + 非空覆盖（// fn: M03.F01.I07）', (tester) async {
     // fn: M03.F01.I07
     await pumpExt(tester);
     await tester.pumpAndSettle();
+    await injectDefs(tester, [
+      const ExtFieldDef(
+        key: 'slump',
+        label: '坍落度',
+        type: ExtFieldDefType.text,
+      ),
+    ]);
     await tester.enterText(find.widgetWithText(TextFormField, '坍落度'), '180');
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
@@ -200,6 +239,13 @@ void main() {
     )!;
     await pumpExt(tester, sample: sampleWithSlump);
     await tester.pumpAndSettle();
+    await injectDefs(tester, [
+      const ExtFieldDef(
+        key: 'slump',
+        label: '坍落度',
+        type: ExtFieldDefType.text,
+      ),
+    ]);
     await tester.enterText(find.widgetWithText(TextFormField, '坍落度'), '');
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();

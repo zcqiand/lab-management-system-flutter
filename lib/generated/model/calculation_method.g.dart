@@ -14,11 +14,7 @@ class _$CalculationMethod extends CalculationMethod {
   @override
   final String? testingStandardCode;
   @override
-  final String? reportNameCode;
-  @override
   final CalculationAlgorithmType algorithmType;
-  @override
-  final int specimenCount;
   @override
   final String? formula;
   @override
@@ -42,9 +38,7 @@ class _$CalculationMethod extends CalculationMethod {
     required this.inspectionObjectCode,
     required this.inspectionParameterCode,
     this.testingStandardCode,
-    this.reportNameCode,
     required this.algorithmType,
-    required this.specimenCount,
     this.formula,
     this.conditions,
     this.roundingRule,
@@ -68,9 +62,7 @@ class _$CalculationMethod extends CalculationMethod {
         inspectionObjectCode == other.inspectionObjectCode &&
         inspectionParameterCode == other.inspectionParameterCode &&
         testingStandardCode == other.testingStandardCode &&
-        reportNameCode == other.reportNameCode &&
         algorithmType == other.algorithmType &&
-        specimenCount == other.specimenCount &&
         formula == other.formula &&
         conditions == other.conditions &&
         roundingRule == other.roundingRule &&
@@ -86,9 +78,7 @@ class _$CalculationMethod extends CalculationMethod {
     _$hash = $jc(_$hash, inspectionObjectCode.hashCode);
     _$hash = $jc(_$hash, inspectionParameterCode.hashCode);
     _$hash = $jc(_$hash, testingStandardCode.hashCode);
-    _$hash = $jc(_$hash, reportNameCode.hashCode);
     _$hash = $jc(_$hash, algorithmType.hashCode);
-    _$hash = $jc(_$hash, specimenCount.hashCode);
     _$hash = $jc(_$hash, formula.hashCode);
     _$hash = $jc(_$hash, conditions.hashCode);
     _$hash = $jc(_$hash, roundingRule.hashCode);
@@ -106,9 +96,7 @@ class _$CalculationMethod extends CalculationMethod {
           ..add('inspectionObjectCode', inspectionObjectCode)
           ..add('inspectionParameterCode', inspectionParameterCode)
           ..add('testingStandardCode', testingStandardCode)
-          ..add('reportNameCode', reportNameCode)
           ..add('algorithmType', algorithmType)
-          ..add('specimenCount', specimenCount)
           ..add('formula', formula)
           ..add('conditions', conditions)
           ..add('roundingRule', roundingRule)
@@ -139,20 +127,10 @@ class CalculationMethodBuilder
   set testingStandardCode(String? testingStandardCode) =>
       _$this._testingStandardCode = testingStandardCode;
 
-  String? _reportNameCode;
-  String? get reportNameCode => _$this._reportNameCode;
-  set reportNameCode(String? reportNameCode) =>
-      _$this._reportNameCode = reportNameCode;
-
   CalculationAlgorithmType? _algorithmType;
   CalculationAlgorithmType? get algorithmType => _$this._algorithmType;
   set algorithmType(CalculationAlgorithmType? algorithmType) =>
       _$this._algorithmType = algorithmType;
-
-  int? _specimenCount;
-  int? get specimenCount => _$this._specimenCount;
-  set specimenCount(int? specimenCount) =>
-      _$this._specimenCount = specimenCount;
 
   String? _formula;
   String? get formula => _$this._formula;
@@ -192,9 +170,7 @@ class CalculationMethodBuilder
       _inspectionObjectCode = $v.inspectionObjectCode;
       _inspectionParameterCode = $v.inspectionParameterCode;
       _testingStandardCode = $v.testingStandardCode;
-      _reportNameCode = $v.reportNameCode;
       _algorithmType = $v.algorithmType;
-      _specimenCount = $v.specimenCount;
       _formula = $v.formula;
       _conditions = $v.conditions;
       _roundingRule = $v.roundingRule;
@@ -235,16 +211,10 @@ class CalculationMethodBuilder
             'inspectionParameterCode',
           ),
           testingStandardCode: testingStandardCode,
-          reportNameCode: reportNameCode,
           algorithmType: BuiltValueNullFieldError.checkNotNull(
             algorithmType,
             r'CalculationMethod',
             'algorithmType',
-          ),
-          specimenCount: BuiltValueNullFieldError.checkNotNull(
-            specimenCount,
-            r'CalculationMethod',
-            'specimenCount',
           ),
           formula: formula,
           conditions: conditions,

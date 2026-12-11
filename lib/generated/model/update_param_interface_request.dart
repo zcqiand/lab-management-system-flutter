@@ -14,10 +14,8 @@ part 'update_param_interface_request.g.dart';
 ///
 /// Properties:
 /// * [name]
-/// * [componentPath]
 /// * [description]
-/// * [isOfficial]
-/// * [sortOrder]
+/// * [version]
 /// * [config]
 @BuiltValue()
 abstract class UpdateParamInterfaceRequest
@@ -26,17 +24,11 @@ abstract class UpdateParamInterfaceRequest
   @BuiltValueField(wireName: r'name')
   String? get name;
 
-  @BuiltValueField(wireName: r'componentPath')
-  String? get componentPath;
-
   @BuiltValueField(wireName: r'description')
   String? get description;
 
-  @BuiltValueField(wireName: r'isOfficial')
-  bool? get isOfficial;
-
-  @BuiltValueField(wireName: r'sortOrder')
-  int? get sortOrder;
+  @BuiltValueField(wireName: r'version')
+  int? get version;
 
   @BuiltValueField(wireName: r'config')
   BuiltMap<String, JsonObject?>? get config;
@@ -78,13 +70,6 @@ class _$UpdateParamInterfaceRequestSerializer
         specifiedType: const FullType(String),
       );
     }
-    if (object.componentPath != null) {
-      yield r'componentPath';
-      yield serializers.serialize(
-        object.componentPath,
-        specifiedType: const FullType(String),
-      );
-    }
     if (object.description != null) {
       yield r'description';
       yield serializers.serialize(
@@ -92,17 +77,10 @@ class _$UpdateParamInterfaceRequestSerializer
         specifiedType: const FullType(String),
       );
     }
-    if (object.isOfficial != null) {
-      yield r'isOfficial';
+    if (object.version != null) {
+      yield r'version';
       yield serializers.serialize(
-        object.isOfficial,
-        specifiedType: const FullType(bool),
-      );
-    }
-    if (object.sortOrder != null) {
-      yield r'sortOrder';
-      yield serializers.serialize(
-        object.sortOrder,
+        object.version,
         specifiedType: const FullType(int),
       );
     }
@@ -151,14 +129,6 @@ class _$UpdateParamInterfaceRequestSerializer
           if (valueDes == null) continue;
           result.name = valueDes;
           break;
-        case r'componentPath':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(String),
-          ) as String?;
-          if (valueDes == null) continue;
-          result.componentPath = valueDes;
-          break;
         case r'description':
           final valueDes = serializers.deserialize(
             value,
@@ -167,21 +137,13 @@ class _$UpdateParamInterfaceRequestSerializer
           if (valueDes == null) continue;
           result.description = valueDes;
           break;
-        case r'isOfficial':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(bool),
-          ) as bool?;
-          if (valueDes == null) continue;
-          result.isOfficial = valueDes;
-          break;
-        case r'sortOrder':
+        case r'version':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType.nullable(int),
           ) as int?;
           if (valueDes == null) continue;
-          result.sortOrder = valueDes;
+          result.version = valueDes;
           break;
         case r'config':
           final valueDes = serializers.deserialize(

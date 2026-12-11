@@ -3,7 +3,6 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:built_collection/built_collection.dart';
 import 'package:lab_management_system_flutter/generated/model/inspection_parameter_source_type.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -15,10 +14,6 @@ part 'create_inspection_parameter_request.g.dart';
 /// Properties:
 /// * [code]
 /// * [name]
-/// * [rawName]
-/// * [canonicalName]
-/// * [methodText]
-/// * [aliases]
 /// * [unit]
 /// * [sourceType]
 /// * [sortOrder]
@@ -34,18 +29,6 @@ abstract class CreateInspectionParameterRequest
 
   @BuiltValueField(wireName: r'name')
   String get name;
-
-  @BuiltValueField(wireName: r'rawName')
-  String get rawName;
-
-  @BuiltValueField(wireName: r'canonicalName')
-  String get canonicalName;
-
-  @BuiltValueField(wireName: r'methodText')
-  String? get methodText;
-
-  @BuiltValueField(wireName: r'aliases')
-  BuiltList<String>? get aliases;
 
   @BuiltValueField(wireName: r'unit')
   String? get unit;
@@ -97,30 +80,6 @@ class _$CreateInspectionParameterRequestSerializer
       object.name,
       specifiedType: const FullType(String),
     );
-    yield r'rawName';
-    yield serializers.serialize(
-      object.rawName,
-      specifiedType: const FullType(String),
-    );
-    yield r'canonicalName';
-    yield serializers.serialize(
-      object.canonicalName,
-      specifiedType: const FullType(String),
-    );
-    if (object.methodText != null) {
-      yield r'methodText';
-      yield serializers.serialize(
-        object.methodText,
-        specifiedType: const FullType(String),
-      );
-    }
-    if (object.aliases != null) {
-      yield r'aliases';
-      yield serializers.serialize(
-        object.aliases,
-        specifiedType: const FullType(BuiltList, [FullType(String)]),
-      );
-    }
     if (object.unit != null) {
       yield r'unit';
       yield serializers.serialize(
@@ -182,38 +141,6 @@ class _$CreateInspectionParameterRequestSerializer
             specifiedType: const FullType(String),
           ) as String;
           result.name = valueDes;
-          break;
-        case r'rawName':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.rawName = valueDes;
-          break;
-        case r'canonicalName':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.canonicalName = valueDes;
-          break;
-        case r'methodText':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(String),
-          ) as String?;
-          if (valueDes == null) continue;
-          result.methodText = valueDes;
-          break;
-        case r'aliases':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(BuiltList, [
-              FullType(String),
-            ]),
-          ) as BuiltList<String>?;
-          if (valueDes == null) continue;
-          result.aliases.replace(valueDes);
           break;
         case r'unit':
           final valueDes = serializers.deserialize(

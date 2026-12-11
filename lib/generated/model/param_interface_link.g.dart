@@ -14,7 +14,7 @@ class _$ParamInterfaceLink extends ParamInterfaceLink {
   @override
   final String? reportNameCode;
   @override
-  final BuiltMap<String, JsonObject?>? config;
+  final String? inspectionStandardCode;
 
   factory _$ParamInterfaceLink([
     void Function(ParamInterfaceLinkBuilder)? updates,
@@ -24,7 +24,7 @@ class _$ParamInterfaceLink extends ParamInterfaceLink {
     required this.inspectionParameterCode,
     required this.paramInterfaceCode,
     this.reportNameCode,
-    this.config,
+    this.inspectionStandardCode,
   }) : super._();
   @override
   ParamInterfaceLink rebuild(
@@ -42,7 +42,7 @@ class _$ParamInterfaceLink extends ParamInterfaceLink {
         inspectionParameterCode == other.inspectionParameterCode &&
         paramInterfaceCode == other.paramInterfaceCode &&
         reportNameCode == other.reportNameCode &&
-        config == other.config;
+        inspectionStandardCode == other.inspectionStandardCode;
   }
 
   @override
@@ -51,7 +51,7 @@ class _$ParamInterfaceLink extends ParamInterfaceLink {
     _$hash = $jc(_$hash, inspectionParameterCode.hashCode);
     _$hash = $jc(_$hash, paramInterfaceCode.hashCode);
     _$hash = $jc(_$hash, reportNameCode.hashCode);
-    _$hash = $jc(_$hash, config.hashCode);
+    _$hash = $jc(_$hash, inspectionStandardCode.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -62,7 +62,7 @@ class _$ParamInterfaceLink extends ParamInterfaceLink {
           ..add('inspectionParameterCode', inspectionParameterCode)
           ..add('paramInterfaceCode', paramInterfaceCode)
           ..add('reportNameCode', reportNameCode)
-          ..add('config', config))
+          ..add('inspectionStandardCode', inspectionStandardCode))
         .toString();
   }
 }
@@ -86,11 +86,10 @@ class ParamInterfaceLinkBuilder
   set reportNameCode(String? reportNameCode) =>
       _$this._reportNameCode = reportNameCode;
 
-  MapBuilder<String, JsonObject?>? _config;
-  MapBuilder<String, JsonObject?> get config =>
-      _$this._config ??= MapBuilder<String, JsonObject?>();
-  set config(MapBuilder<String, JsonObject?>? config) =>
-      _$this._config = config;
+  String? _inspectionStandardCode;
+  String? get inspectionStandardCode => _$this._inspectionStandardCode;
+  set inspectionStandardCode(String? inspectionStandardCode) =>
+      _$this._inspectionStandardCode = inspectionStandardCode;
 
   ParamInterfaceLinkBuilder() {
     ParamInterfaceLink._defaults(this);
@@ -102,7 +101,7 @@ class ParamInterfaceLinkBuilder
       _inspectionParameterCode = $v.inspectionParameterCode;
       _paramInterfaceCode = $v.paramInterfaceCode;
       _reportNameCode = $v.reportNameCode;
-      _config = $v.config?.toBuilder();
+      _inspectionStandardCode = $v.inspectionStandardCode;
       _$v = null;
     }
     return this;
@@ -122,38 +121,22 @@ class ParamInterfaceLinkBuilder
   ParamInterfaceLink build() => _build();
 
   _$ParamInterfaceLink _build() {
-    _$ParamInterfaceLink _$result;
-    try {
-      _$result =
-          _$v ??
-          _$ParamInterfaceLink._(
-            inspectionParameterCode: BuiltValueNullFieldError.checkNotNull(
-              inspectionParameterCode,
-              r'ParamInterfaceLink',
-              'inspectionParameterCode',
-            ),
-            paramInterfaceCode: BuiltValueNullFieldError.checkNotNull(
-              paramInterfaceCode,
-              r'ParamInterfaceLink',
-              'paramInterfaceCode',
-            ),
-            reportNameCode: reportNameCode,
-            config: _config?.build(),
-          );
-    } catch (_) {
-      late String _$failedField;
-      try {
-        _$failedField = 'config';
-        _config?.build();
-      } catch (e) {
-        throw BuiltValueNestedFieldError(
-          r'ParamInterfaceLink',
-          _$failedField,
-          e.toString(),
+    final _$result =
+        _$v ??
+        _$ParamInterfaceLink._(
+          inspectionParameterCode: BuiltValueNullFieldError.checkNotNull(
+            inspectionParameterCode,
+            r'ParamInterfaceLink',
+            'inspectionParameterCode',
+          ),
+          paramInterfaceCode: BuiltValueNullFieldError.checkNotNull(
+            paramInterfaceCode,
+            r'ParamInterfaceLink',
+            'paramInterfaceCode',
+          ),
+          reportNameCode: reportNameCode,
+          inspectionStandardCode: inspectionStandardCode,
         );
-      }
-      rethrow;
-    }
     replace(_$result);
     return _$result;
   }

@@ -42,10 +42,6 @@ class _$Sample extends Sample {
   @override
   final String? samplingDate;
   @override
-  final String? curingCondition;
-  @override
-  final String? age;
-  @override
   final BuiltMap<String, String> ext;
   @override
   final String? remark;
@@ -75,8 +71,6 @@ class _$Sample extends Sample {
     this.supplyUnit,
     this.arrivalDate,
     this.samplingDate,
-    this.curingCondition,
-    this.age,
     required this.ext,
     this.remark,
     required this.createdAt,
@@ -110,8 +104,6 @@ class _$Sample extends Sample {
         supplyUnit == other.supplyUnit &&
         arrivalDate == other.arrivalDate &&
         samplingDate == other.samplingDate &&
-        curingCondition == other.curingCondition &&
-        age == other.age &&
         ext == other.ext &&
         remark == other.remark &&
         createdAt == other.createdAt &&
@@ -138,8 +130,6 @@ class _$Sample extends Sample {
     _$hash = $jc(_$hash, supplyUnit.hashCode);
     _$hash = $jc(_$hash, arrivalDate.hashCode);
     _$hash = $jc(_$hash, samplingDate.hashCode);
-    _$hash = $jc(_$hash, curingCondition.hashCode);
-    _$hash = $jc(_$hash, age.hashCode);
     _$hash = $jc(_$hash, ext.hashCode);
     _$hash = $jc(_$hash, remark.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
@@ -168,8 +158,6 @@ class _$Sample extends Sample {
           ..add('supplyUnit', supplyUnit)
           ..add('arrivalDate', arrivalDate)
           ..add('samplingDate', samplingDate)
-          ..add('curingCondition', curingCondition)
-          ..add('age', age)
           ..add('ext', ext)
           ..add('remark', remark)
           ..add('createdAt', createdAt)
@@ -253,15 +241,6 @@ class SampleBuilder implements Builder<Sample, SampleBuilder> {
   String? get samplingDate => _$this._samplingDate;
   set samplingDate(String? samplingDate) => _$this._samplingDate = samplingDate;
 
-  String? _curingCondition;
-  String? get curingCondition => _$this._curingCondition;
-  set curingCondition(String? curingCondition) =>
-      _$this._curingCondition = curingCondition;
-
-  String? _age;
-  String? get age => _$this._age;
-  set age(String? age) => _$this._age = age;
-
   MapBuilder<String, String>? _ext;
   MapBuilder<String, String> get ext =>
       _$this._ext ??= MapBuilder<String, String>();
@@ -303,8 +282,6 @@ class SampleBuilder implements Builder<Sample, SampleBuilder> {
       _supplyUnit = $v.supplyUnit;
       _arrivalDate = $v.arrivalDate;
       _samplingDate = $v.samplingDate;
-      _curingCondition = $v.curingCondition;
-      _age = $v.age;
       _ext = $v.ext.toBuilder();
       _remark = $v.remark;
       _createdAt = $v.createdAt;
@@ -362,8 +339,6 @@ class SampleBuilder implements Builder<Sample, SampleBuilder> {
             supplyUnit: supplyUnit,
             arrivalDate: arrivalDate,
             samplingDate: samplingDate,
-            curingCondition: curingCondition,
-            age: age,
             ext: ext.build(),
             remark: remark,
             createdAt: BuiltValueNullFieldError.checkNotNull(

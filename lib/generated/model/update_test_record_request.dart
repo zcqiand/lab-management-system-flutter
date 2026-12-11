@@ -3,6 +3,8 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
+import 'package:built_value/json_object.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -14,7 +16,7 @@ part 'update_test_record_request.g.dart';
 /// * [sampleId]
 /// * [parameterCode]
 /// * [standardCode]
-/// * [requirementCode]
+/// * [ext]
 /// * [requirement]
 /// * [result]
 /// * [verdict]
@@ -30,8 +32,8 @@ abstract class UpdateTestRecordRequest
   @BuiltValueField(wireName: r'standardCode')
   String? get standardCode;
 
-  @BuiltValueField(wireName: r'requirementCode')
-  String? get requirementCode;
+  @BuiltValueField(wireName: r'ext')
+  BuiltMap<String, JsonObject?>? get ext;
 
   @BuiltValueField(wireName: r'requirement')
   String? get requirement;
@@ -93,11 +95,14 @@ class _$UpdateTestRecordRequestSerializer
         specifiedType: const FullType(String),
       );
     }
-    if (object.requirementCode != null) {
-      yield r'requirementCode';
+    if (object.ext != null) {
+      yield r'ext';
       yield serializers.serialize(
-        object.requirementCode,
-        specifiedType: const FullType(String),
+        object.ext,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType.nullable(JsonObject),
+        ]),
       );
     }
     if (object.requirement != null) {
@@ -172,13 +177,16 @@ class _$UpdateTestRecordRequestSerializer
           if (valueDes == null) continue;
           result.standardCode = valueDes;
           break;
-        case r'requirementCode':
+        case r'ext':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(String),
-          ) as String?;
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType.nullable(JsonObject),
+            ]),
+          ) as BuiltMap<String, JsonObject?>?;
           if (valueDes == null) continue;
-          result.requirementCode = valueDes;
+          result.ext.replace(valueDes);
           break;
         case r'requirement':
           final valueDes = serializers.deserialize(

@@ -3,6 +3,8 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
+import 'package:built_value/json_object.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -16,7 +18,7 @@ part 'test_record.g.dart';
 /// * [sampleId]
 /// * [parameterCode]
 /// * [standardCode]
-/// * [requirementCode]
+/// * [ext] - 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。
 /// * [requirement]
 /// * [result]
 /// * [verdict]
@@ -39,8 +41,9 @@ abstract class TestRecord implements Built<TestRecord, TestRecordBuilder> {
   @BuiltValueField(wireName: r'standardCode')
   String? get standardCode;
 
-  @BuiltValueField(wireName: r'requirementCode')
-  String? get requirementCode;
+  /// 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。
+  @BuiltValueField(wireName: r'ext')
+  BuiltMap<String, JsonObject?> get ext;
 
   @BuiltValueField(wireName: r'requirement')
   String get requirement;
@@ -107,13 +110,14 @@ class _$TestRecordSerializer implements PrimitiveSerializer<TestRecord> {
         specifiedType: const FullType(String),
       );
     }
-    if (object.requirementCode != null) {
-      yield r'requirementCode';
-      yield serializers.serialize(
-        object.requirementCode,
-        specifiedType: const FullType(String),
-      );
-    }
+    yield r'ext';
+    yield serializers.serialize(
+      object.ext,
+      specifiedType: const FullType(BuiltMap, [
+        FullType(String),
+        FullType.nullable(JsonObject),
+      ]),
+    );
     yield r'requirement';
     yield serializers.serialize(
       object.requirement,
@@ -204,13 +208,15 @@ class _$TestRecordSerializer implements PrimitiveSerializer<TestRecord> {
           if (valueDes == null) continue;
           result.standardCode = valueDes;
           break;
-        case r'requirementCode':
+        case r'ext':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(String),
-          ) as String?;
-          if (valueDes == null) continue;
-          result.requirementCode = valueDes;
+            specifiedType: const FullType(BuiltMap, [
+              FullType(String),
+              FullType.nullable(JsonObject),
+            ]),
+          ) as BuiltMap<String, JsonObject?>;
+          result.ext.replace(valueDes);
           break;
         case r'requirement':
           final valueDes = serializers.deserialize(

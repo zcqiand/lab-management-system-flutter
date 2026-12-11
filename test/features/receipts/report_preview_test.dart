@@ -7,7 +7,6 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/report_preview_controller.dart';
 import 'package:lab_management_system_flutter/features/receipts/report_preview_page.dart';
-import 'package:lab_management_system_flutter/features/receipts/sample_ext_page.dart';
 
 import '../../support/receipt_fixtures.dart';
 
@@ -139,14 +138,16 @@ void main() {
     expect(ready.gateFormFields, isEmpty);
   });
 
-  test('门判定：缺 key 出补录字段清单（receipt 源滤掉）', () async {
+  test('门判定：extFields 契约退役→恒无门（legacy JSON 键被忽略，显式空态）', () async {
+    // extFields 已随 2026-12-01 用户裁定退役（生成契约无此字段，live 后端不
+    // 返回）——补录门恒无门，legacy extFields JSON 键被解码忽略不炸
+    // （ext_field_def.dart KDoc / ReportPreviewController._gateFields 注记在案）。
     final (container, _) = gateRig();
     addTearDown(container.dispose);
     await loadPreview(container);
     final s = container.read(reportPreviewControllerProvider);
     final ready = s as ReportPreviewReady;
-    expect(ready.gateFormFields.map((d) => d.key), ['slump']);
-    expect(ready.gateFormFields.map((d) => d.key), isNot(contains('srcOnly')));
+    expect(ready.gateFormFields, isEmpty);
   });
 
   test('装载失败：整体清空进错误态（不留半写）', () async {
@@ -192,15 +193,14 @@ void main() {
     expect(find.text('—'), findsOneWidget); // tr-2 verdict null
   });
 
-  testWidgets('补录门：缺 key 先出补录不渲染预览', (tester) async {
+  testWidgets('补录门：extFields 契约退役→恒无门，预览列表直接渲染', (tester) async {
+    // extFields 已随 2026-12-01 用户裁定退役（live 恒空恒无门）——原「缺 key
+    // 出补录门」路径退出，预览列表直出（_gateFields 注记在案）。
     final (container, _) = gateRig();
     addTearDown(container.dispose);
     await pumpPreview(tester, container.read(dioProvider));
-    expect(find.text('去补录'), findsOneWidget);
-    expect(find.byType(ListTile), findsNothing); // 预览列表不渲染
-    await tester.tap(find.text('去补录'));
-    await tester.pumpAndSettle();
-    expect(find.byType(SampleExtPage), findsOneWidget); // 复用已上线补录页
+    expect(find.text('去补录'), findsNothing);
+    expect(find.text('样品 S-001'), findsOneWidget); // 预览列表直接渲染
   });
 
   testWidgets('错误态可重试：重试重发请求', (tester) async {

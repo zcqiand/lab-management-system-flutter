@@ -19,9 +19,9 @@ class _$CreateTechnicalRequirementRequest
   @override
   final RequirementValueType? valueType;
   @override
-  final int? minValue;
+  final num? minValue;
   @override
-  final int? maxValue;
+  final num? maxValue;
   @override
   final String? targetValue;
   @override
@@ -214,13 +214,13 @@ class CreateTechnicalRequirementRequestBuilder
   set valueType(RequirementValueType? valueType) =>
       _$this._valueType = valueType;
 
-  int? _minValue;
-  int? get minValue => _$this._minValue;
-  set minValue(int? minValue) => _$this._minValue = minValue;
+  num? _minValue;
+  num? get minValue => _$this._minValue;
+  set minValue(num? minValue) => _$this._minValue = minValue;
 
-  int? _maxValue;
-  int? get maxValue => _$this._maxValue;
-  set maxValue(int? maxValue) => _$this._maxValue = maxValue;
+  num? _maxValue;
+  num? get maxValue => _$this._maxValue;
+  set maxValue(num? maxValue) => _$this._maxValue = maxValue;
 
   String? _targetValue;
   String? get targetValue => _$this._targetValue;

@@ -12,13 +12,9 @@ class _$ParamInterface extends ParamInterface {
   @override
   final String? name;
   @override
-  final String componentPath;
-  @override
   final String? description;
   @override
-  final bool? isOfficial;
-  @override
-  final int sortOrder;
+  final int version;
   @override
   final BuiltMap<String, JsonObject?>? config;
   @override
@@ -32,10 +28,8 @@ class _$ParamInterface extends ParamInterface {
   _$ParamInterface._({
     required this.code,
     this.name,
-    required this.componentPath,
     this.description,
-    this.isOfficial,
-    required this.sortOrder,
+    required this.version,
     this.config,
     required this.createdAt,
     required this.updatedAt,
@@ -53,10 +47,8 @@ class _$ParamInterface extends ParamInterface {
     return other is ParamInterface &&
         code == other.code &&
         name == other.name &&
-        componentPath == other.componentPath &&
         description == other.description &&
-        isOfficial == other.isOfficial &&
-        sortOrder == other.sortOrder &&
+        version == other.version &&
         config == other.config &&
         createdAt == other.createdAt &&
         updatedAt == other.updatedAt;
@@ -67,10 +59,8 @@ class _$ParamInterface extends ParamInterface {
     var _$hash = 0;
     _$hash = $jc(_$hash, code.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
-    _$hash = $jc(_$hash, componentPath.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
-    _$hash = $jc(_$hash, isOfficial.hashCode);
-    _$hash = $jc(_$hash, sortOrder.hashCode);
+    _$hash = $jc(_$hash, version.hashCode);
     _$hash = $jc(_$hash, config.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, updatedAt.hashCode);
@@ -83,10 +73,8 @@ class _$ParamInterface extends ParamInterface {
     return (newBuiltValueToStringHelper(r'ParamInterface')
           ..add('code', code)
           ..add('name', name)
-          ..add('componentPath', componentPath)
           ..add('description', description)
-          ..add('isOfficial', isOfficial)
-          ..add('sortOrder', sortOrder)
+          ..add('version', version)
           ..add('config', config)
           ..add('createdAt', createdAt)
           ..add('updatedAt', updatedAt))
@@ -106,22 +94,13 @@ class ParamInterfaceBuilder
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
 
-  String? _componentPath;
-  String? get componentPath => _$this._componentPath;
-  set componentPath(String? componentPath) =>
-      _$this._componentPath = componentPath;
-
   String? _description;
   String? get description => _$this._description;
   set description(String? description) => _$this._description = description;
 
-  bool? _isOfficial;
-  bool? get isOfficial => _$this._isOfficial;
-  set isOfficial(bool? isOfficial) => _$this._isOfficial = isOfficial;
-
-  int? _sortOrder;
-  int? get sortOrder => _$this._sortOrder;
-  set sortOrder(int? sortOrder) => _$this._sortOrder = sortOrder;
+  int? _version;
+  int? get version => _$this._version;
+  set version(int? version) => _$this._version = version;
 
   MapBuilder<String, JsonObject?>? _config;
   MapBuilder<String, JsonObject?> get config =>
@@ -146,10 +125,8 @@ class ParamInterfaceBuilder
     if ($v != null) {
       _code = $v.code;
       _name = $v.name;
-      _componentPath = $v.componentPath;
       _description = $v.description;
-      _isOfficial = $v.isOfficial;
-      _sortOrder = $v.sortOrder;
+      _version = $v.version;
       _config = $v.config?.toBuilder();
       _createdAt = $v.createdAt;
       _updatedAt = $v.updatedAt;
@@ -183,17 +160,11 @@ class ParamInterfaceBuilder
               'code',
             ),
             name: name,
-            componentPath: BuiltValueNullFieldError.checkNotNull(
-              componentPath,
-              r'ParamInterface',
-              'componentPath',
-            ),
             description: description,
-            isOfficial: isOfficial,
-            sortOrder: BuiltValueNullFieldError.checkNotNull(
-              sortOrder,
+            version: BuiltValueNullFieldError.checkNotNull(
+              version,
               r'ParamInterface',
-              'sortOrder',
+              'version',
             ),
             config: _config?.build(),
             createdAt: BuiltValueNullFieldError.checkNotNull(
