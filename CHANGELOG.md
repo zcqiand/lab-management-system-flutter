@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- **CI 格式门修复（2026-12-12）**：`test/features/receipts/sample_ext_page_test.dart`
+  未过 `dart format --set-exit-if-changed`（661eedc 随批漏格式化，CI run
+  48928595606 L1 红）；`dart format` 落格式，gate 复跑 exit 0。
 - **techreq decimal 契约批（2026-12-11，shared cd8938c 人批甲案同批）**：
   - 生成区 regen 对齐 shared cd8938c：TechnicalRequirement/Create/Update
     minValue/maxValue int32→decimal → dart `int?`→`num?`（built_value 映射；live

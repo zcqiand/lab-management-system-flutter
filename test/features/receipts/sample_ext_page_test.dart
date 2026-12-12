@@ -38,10 +38,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          home: SampleExtPage(
-            sample: sampleUsed,
-            categoryCode: 'xkkz',
-          ),
+          home: SampleExtPage(sample: sampleUsed, categoryCode: 'xkkz'),
         ),
       ),
     );
@@ -101,9 +98,7 @@ void main() {
     });
   });
 
-  testWidgets('四型控件渲染（注入面；source=receipt 滤逻辑随 wire 退役退出）', (
-    tester,
-  ) async {
+  testWidgets('四型控件渲染（注入面；source=receipt 滤逻辑随 wire 退役退出）', (tester) async {
     // fn: M03.F01.I07
     // extFields 退役（2026-12-01 裁定）后 live 恒空——四型渲染经注入面钉；
     // 原「source=receipt 定义被滤掉」随 wire 滤逻辑一并退出（filters 在
@@ -111,11 +106,7 @@ void main() {
     await pumpExt(tester);
     await tester.pumpAndSettle();
     await injectDefs(tester, [
-      const ExtFieldDef(
-        key: 'slump',
-        label: '坍落度',
-        type: ExtFieldDefType.text,
-      ),
+      const ExtFieldDef(key: 'slump', label: '坍落度', type: ExtFieldDefType.text),
       const ExtFieldDef(
         key: 'usage',
         label: '用量',
@@ -191,11 +182,7 @@ void main() {
     await pumpExt(tester);
     await tester.pumpAndSettle();
     await injectDefs(tester, [
-      const ExtFieldDef(
-        key: 'slump',
-        label: '坍落度',
-        type: ExtFieldDefType.text,
-      ),
+      const ExtFieldDef(key: 'slump', label: '坍落度', type: ExtFieldDefType.text),
     ]);
     await tester.enterText(find.widgetWithText(TextFormField, '坍落度'), '188');
     await tester.tap(find.byType(FilledButton));
@@ -215,11 +202,7 @@ void main() {
     await pumpExt(tester);
     await tester.pumpAndSettle();
     await injectDefs(tester, [
-      const ExtFieldDef(
-        key: 'slump',
-        label: '坍落度',
-        type: ExtFieldDefType.text,
-      ),
+      const ExtFieldDef(key: 'slump', label: '坍落度', type: ExtFieldDefType.text),
     ]);
     await tester.enterText(find.widgetWithText(TextFormField, '坍落度'), '180');
     await tester.tap(find.byType(FilledButton));
@@ -240,11 +223,7 @@ void main() {
     await pumpExt(tester, sample: sampleWithSlump);
     await tester.pumpAndSettle();
     await injectDefs(tester, [
-      const ExtFieldDef(
-        key: 'slump',
-        label: '坍落度',
-        type: ExtFieldDefType.text,
-      ),
+      const ExtFieldDef(key: 'slump', label: '坍落度', type: ExtFieldDefType.text),
     ]);
     await tester.enterText(find.widgetWithText(TextFormField, '坍落度'), '');
     await tester.tap(find.byType(FilledButton));
