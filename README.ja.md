@@ -1,6 +1,6 @@
 # 建築工事ラボ管理システム · Flutter クライアント
 
-[简体中文](README.md) | [繁體中文](README.zh-TW.md) | [English](README.en.md) | 日本語
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | 日本語
 
 建築工事ラボ管理システムの Flutter クライアント（Android + Web）。ラーニングロードマップ（roadmap.sh/flutter）駆動。要件と API 基準 = `lab-management-system-shared` の TypeSpec SSOT。react リポジトリは UI/インタラクションの参照実装にすぎません。
 

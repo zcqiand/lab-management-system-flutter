@@ -1,90 +1,90 @@
-# 建筑工程实验室管理系统 · Flutter 端
+# Construction Engineering Laboratory Management System · Flutter Client
 
-简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
-建筑工程实验室管理系统的 Flutter 客户端（Android + Web）。学习路线驱动（roadmap.sh/flutter），需求与 API 基线 = `lab-management-system-shared` TypeSpec SSOT；react 仓仅为 UI/交互参照实现。
+The Flutter client (Android + Web) of the Construction Engineering Laboratory Management System. Driven by a learning roadmap (roadmap.sh/flutter); the requirements and API baseline = the `lab-management-system-shared` TypeSpec SSOT; the react repo exists only as a UI/interaction reference implementation.
 
-API 面只认 `lab-management-system-shared` TypeSpec 生成物（openapi.yaml → dart-dio client），后端可在 nextjs / springboot / aspnetcore 之间切换。
+The API surface recognizes only artifacts generated from the `lab-management-system-shared` TypeSpec (openapi.yaml → dart-dio client); the backend can be swapped among nextjs / springboot / aspnetcore.
 
-## 快速开始
+## Quick Start
 
 ```bash
-# 0) 中国镜像（PowerShell，用户级 env）
+# 0) China mirrors (PowerShell, user-level env)
 [Environment]::SetEnvironmentVariable('PUB_HOSTED_URL','https://pub.flutter-io.cn','User')
 [Environment]::SetEnvironmentVariable('FLUTTER_STORAGE_BASE_URL','https://storage.flutter-io.cn','User')
 
-# 1) 装 Flutter SDK 3.47.6 stable（官方 zip：
+# 1) Install Flutter SDK 3.47.6 stable (official zip:
 #    https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.47.6-stable.zip
-#    解压到无空格路径如 %LOCALAPPDATA%\flutter，PATH 加 flutter\bin）
+#    extract to a space-free path such as %LOCALAPPDATA%\flutter, and add flutter\bin to PATH)
 flutter doctor
 
-# 2) 平台目录（一次；pubspec 不会被覆盖，git diff review；fresh clone 本仓后即在仓库根，无需 cd）
+# 2) Platform directories (once; pubspec will not be overwritten, review via git diff; after a fresh clone of this repo you are already at the repo root, no cd needed)
 flutter create --platforms=android,web --project-name lab_management_system_flutter .
 
-# 3) 依赖
+# 3) Dependencies
 flutter pub get
 
-# 4) 跑起来（web dev 端口钉死 5208——随机端口进不了 CORS 白名单）
+# 4) Run (web dev port pinned to 5208 — random ports are rejected by the CORS whitelist)
 flutter run -d chrome --web-port 5208 --dart-define=API_BASE_URL=http://localhost:5201
 
-# 5) 生成客户端（需 Node+Java+Dart）
+# 5) Generate the client (requires Node + Java + Dart)
 bash scripts/gen-shared.sh
 ```
 
-> Phase 1 起登录走原生通道 `POST /api/auth/native-login`（家族 spec §7 的 `/auth/login` 系浏览器表单端点，勘误见已批 spec §1.3）。
-> token 存储走 `TokenStore` 缝：Android Keystore 级 / **Web 端 localStorage 级**
-> （flutter_secure_storage web 实现，与 react 参照同级，联调正式凭据前知悉）。
+> From Phase 1 onward, login goes through the native channel `POST /api/auth/native-login` (the `/auth/login` family in the family spec §7 are browser form endpoints; see the approved spec §1.3 erratum).
+> Token storage goes through the `TokenStore` seam: Android Keystore level / **Web localStorage level**
+> (the flutter_secure_storage web implementation, same level as the react reference — be aware of this before wiring in real credentials).
 
-## 功能特性
+## Features
 
-镜像 lab-swift 树 M00/M01/M03 mirror 范围。M01 认证切片 Phase 1 落地：原生登录（native-login，无 clientId）+ 401 缝 + 登出，**开发中**；M00/M03 与 M01 其余行仍规划（学习路线分期：Phase 1 认证 → Phase 2 接收登记 → Phase 3 SSO 跳板）。
+Mirrors the M00/M01/M03 mirror scope of the lab-swift tree. The M01 auth slice landed in Phase 1: native login (native-login, no clientId) + 401 seam + logout, **in development**; M00/M03 and the remaining M01 rows are still planned (learning roadmap phasing: Phase 1 auth → Phase 2 receipt intake → Phase 3 SSO springboard).
 
-## 技术栈
+## Tech Stack
 
-| 技术 | 版本 |
+| Technology | Version |
 | :--- | :--- |
 | Flutter | 3.47.6 stable |
 | Dart | 3.13.5 |
-| 状态管理 | flutter_riverpod 3.4.3 |
-| 网络 | dio 5.11.1 |
+| State management | flutter_riverpod 3.4.3 |
+| Networking | dio 5.11.1 |
 | codegen | openapi-generator 7.25.0 dart-dio |
-| 目标平台 | Android + Web（iOS 缓做） |
+| Target platforms | Android + Web (iOS deferred) |
 
-> 依赖版本与 `version-lock.json` 的 `version_lock` 一致，不引入 lock 外的库。
+> Dependency versions match the `version_lock` in `version-lock.json`; do not introduce libraries outside the lock.
 
-## 需求基线
+## Requirements Baseline
 
-- **需求与 API 基线 = `lab-management-system-shared` TypeSpec SSOT**：行为规格读 `tsp/*.tsp`，API client 只用 shared 仓 `generated/openapi/openapi.yaml` 生成的 dart-dio 代码（禁手写接口层，suite 硬规则 §4）。
-- 范围：M00 概要/M01/M03（与 lab-swift 同源裁剪）；M/F 编号沿用 react 仓功能树（同 shared BASE 双账本），便于跨仓对照。
-- UI/交互参照：`../lab-management-system-react`（参照实现，非基线）。
+- **Requirements and API baseline = the `lab-management-system-shared` TypeSpec SSOT**: read the behavior spec from `tsp/*.tsp`; the API client uses only dart-dio code generated from the shared repo's `generated/openapi/openapi.yaml` (hand-written interface layers are forbidden, suite hard rule §4).
+- Scope: M00 overview / M01 / M03 (trimmed from the same source as lab-swift); M/F numbering follows the react repo's function tree (same shared BASE double ledger) for easy cross-repo comparison.
+- UI/interaction reference: `../lab-management-system-react` (reference implementation, not the baseline).
 
-## 生产部署
+## Production Deployment
 
-- prod 地址：`https://lab-flutter.xiangru.uk`（静态 SPA 容器：容器内 :80 → VPS `127.0.0.1:5208`，nginx 反代；形态照 saas-flutter 先例）
-- 部署 = 打 tag 走 CI：`git tag v<X.Y.Z>-<YYYYMMDD> && git push origin <tag>`（全量回归绿后打，tag 铁律）
-- 所需 GitHub Secrets（5 个，值与家族同源）：`DOCKER_USERNAME` / `DOCKER_PASSWORD` / `VPS_HOST` / `VPS_USER` / `VPS_SSH_KEY`
-- prod 配置烘焙在 Dockerfile（`--dart-define`：API_BASE_URL=`https://lab-nextjs.xiangru.uk`、SAAS_CLIENT_ID=`lab-management`），无 runtime env；回滚 = VPS 重跑 deploy 脚本带旧 tag
-- SSO 按钮依赖 saas IdP 侧 lab-management 的 redirect 白名单注册（REQ-2026-015 挂账前置项），原生登录不受影响
+- prod address: `https://lab-flutter.xiangru.uk` (static SPA container: in-container :80 → VPS `127.0.0.1:5208`, nginx reverse proxy; modeled on the saas-flutter precedent)
+- Deployment = cut a tag and let CI run: `git tag v<X.Y.Z>-<YYYYMMDD> && git push origin <tag>` (cut only after the full regression is green — the tag iron rule)
+- Required GitHub Secrets (5, values same-source as the family): `DOCKER_USERNAME` / `DOCKER_PASSWORD` / `VPS_HOST` / `VPS_USER` / `VPS_SSH_KEY`
+- prod config is baked into the Dockerfile (`--dart-define`: API_BASE_URL=`https://lab-nextjs.xiangru.uk`, SAAS_CLIENT_ID=`lab-management`); no runtime env; rollback = re-run the deploy script on the VPS with the old tag
+- The SSO button depends on the lab-management redirect whitelist registration on the saas IdP side (REQ-2026-015 outstanding prerequisite); native login is unaffected
 
-## 配套书籍及章节映射
+## Companion Books and Chapter Mapping
 
-> 同一案例仓后续接入其他书籍时，在此节下新增书籍小节。
+> When other books adopt this case repo later, add a new book subsection under this section.
 
-### 书一《Flutter 从入门到项目实践》（卷四）
+### Book 1 "Flutter: From Basics to Real-World Projects" (Volume 4)
 
-- 书稿定位：xr-know-019，第 24、25、26、27 章正文代码块挂本仓 `source=` 锚点
-- 配套版本：`v0.2.1-20261011`（registry 冻结 tag，代码以此为准）
+- Book positioning: xr-know-019; the body code blocks of chapters 24, 25, 26, and 27 are anchored to this repo via `source=`
+- Companion version: `v0.2.1-20261011` (registry-frozen tag; the code defers to it)
 
-| 章 | 章题 | 对应源文件 |
+| Chapter | Chapter Title | Source Files |
 | :--- | :--- | :--- |
-| 24 | 案例一：项目立项与架构设计 | `lib/core/auth/login_page.dart` + `lib/features/receipts/receipts_list_page.dart` |
-| 25 | 案例一：接样单业务 CRUD | `lib/features/receipts/receipts_list_page.dart` |
-| 26 | 案例一：流程引擎七阶段 | `lib/features/receipts/task_queue_page.dart` + `lib/features/receipts/task_assign_dialog.dart` + `lib/features/receipts/data_entry_queue_page.dart` + `lib/features/receipts/data_entry_sheet.dart` + `lib/features/receipts/report_phase_queue_page.dart` |
-| 27 | 案例一：测试与交付 | — |
+| 24 | Case 1: Project Initiation and Architecture Design | `lib/core/auth/login_page.dart` + `lib/features/receipts/receipts_list_page.dart` |
+| 25 | Case 1: Receipt Business CRUD | `lib/features/receipts/receipts_list_page.dart` |
+| 26 | Case 1: The Seven-Stage Workflow Engine | `lib/features/receipts/task_queue_page.dart` + `lib/features/receipts/task_assign_dialog.dart` + `lib/features/receipts/data_entry_queue_page.dart` + `lib/features/receipts/data_entry_sheet.dart` + `lib/features/receipts/report_phase_queue_page.dart` |
+| 27 | Case 1: Testing and Delivery | — |
 
-## 快速链接
+## Quick Links
 
-- [CLAUDE.md](CLAUDE.md) — 开发约定与编码规范
-- [功能规格.md](docs/functions/function-tree.md) — 功能名称、描述与验收标准
-- [未来开发计划](PLAN.md) — 待办与迭代方向
-- [更新日志](CHANGELOG.md) — 版本变更记录
+- [CLAUDE.md](CLAUDE.md) — development conventions and coding standards
+- [Function Spec](docs/functions/function-tree.md) — function names, descriptions, and acceptance criteria
+- [Future Development Plan](PLAN.md) — to-dos and iteration direction
+- [Changelog](CHANGELOG.md) — version change history
