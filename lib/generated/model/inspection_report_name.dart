@@ -8,45 +8,54 @@ import 'package:built_value/serializer.dart';
 
 part 'inspection_report_name.g.dart';
 
-/// InspectionReportName
+/// 报告名称（检测报告模板的字典条目，接样单 categoryCode 引用）
 ///
 /// Properties:
-/// * [code]
-/// * [name]
-/// * [fullName]
-/// * [templatePath]
-/// * [summaryName]
-/// * [description]
-/// * [sortOrder]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [code] - 报告名称 code（主键）
+/// * [name] - 报告名称简称
+/// * [fullName] - 报告全称
+/// * [templatePath] - 报告模板路径
+/// * [summaryName] - 汇总表用名称
+/// * [description] - 描述
+/// * [sortOrder] - 排序号
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class InspectionReportName
     implements Built<InspectionReportName, InspectionReportNameBuilder> {
+  /// 报告名称 code（主键）
   @BuiltValueField(wireName: r'code')
   String get code;
 
+  /// 报告名称简称
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  /// 报告全称
   @BuiltValueField(wireName: r'fullName')
   String? get fullName;
 
+  /// 报告模板路径
   @BuiltValueField(wireName: r'templatePath')
   String? get templatePath;
 
+  /// 汇总表用名称
   @BuiltValueField(wireName: r'summaryName')
   String? get summaryName;
 
+  /// 描述
   @BuiltValueField(wireName: r'description')
   String? get description;
 
+  /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
   int get sortOrder;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

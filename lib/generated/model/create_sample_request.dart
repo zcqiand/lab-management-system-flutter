@@ -9,7 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'create_sample_request.g.dart';
 
-/// CreateSampleRequest
+/// 创建样品请求（字段语义同 Sample 实体）
 ///
 /// Properties:
 /// * [receiptId]

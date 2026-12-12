@@ -12,7 +12,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_technical_requirement_request.g.dart';
 
-/// UpdateTechnicalRequirementRequest
+/// 更新技术要求请求（复合主键三键定位、不可改；仅传字段更新）
 ///
 /// Properties:
 /// * [conditions]

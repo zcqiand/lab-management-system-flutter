@@ -10,25 +10,28 @@ import 'package:built_value/serializer.dart';
 
 part 'param_interface.g.dart';
 
-/// ParamInterface
+/// 参数界面（检测参数的动态采集表单定义，schema 驱动）
 ///
 /// Properties:
-/// * [code]
-/// * [name]
-/// * [description]
+/// * [code] - 界面 code（主键）界面 code（主键）
+/// * [name] - 界面名称
+/// * [description] - 描述
 /// * [version] - 表单结构版本，结构迭代升级用，服务端管理，缺省 1。
 /// * [config] - 表单结构定义（Schema）：{ title?, fields[], computed?, params? }。
-/// * [createdAt]
-/// * [updatedAt]
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class ParamInterface
     implements Built<ParamInterface, ParamInterfaceBuilder> {
+  /// 界面 code（主键）界面 code（主键）
   @BuiltValueField(wireName: r'code')
   String get code;
 
+  /// 界面名称
   @BuiltValueField(wireName: r'name')
   String? get name;
 
+  /// 描述
   @BuiltValueField(wireName: r'description')
   String? get description;
 
@@ -40,9 +43,11 @@ abstract class ParamInterface
   @BuiltValueField(wireName: r'config')
   BuiltMap<String, JsonObject?>? get config;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

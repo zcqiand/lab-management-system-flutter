@@ -8,41 +8,49 @@ import 'package:built_value/serializer.dart';
 
 part 'inspection_spec.g.dart';
 
-/// InspectionSpec
+/// 规格码表（M04 四码表之一）
 ///
 /// Properties:
-/// * [code]
-/// * [tenantId]
-/// * [inspectionObjectCode]
-/// * [name]
-/// * [remark]
-/// * [sortOrder]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [code] - 规格 code（主键）
+/// * [tenantId] - 租户 ID
+/// * [inspectionObjectCode] - 归属检测对象 code（逻辑 FK → inspection_objects，不强制）
+/// * [name] - 规格名称
+/// * [remark] - 备注
+/// * [sortOrder] - 排序号
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class InspectionSpec
     implements Built<InspectionSpec, InspectionSpecBuilder> {
+  /// 规格 code（主键）
   @BuiltValueField(wireName: r'code')
   String get code;
 
+  /// 租户 ID
   @BuiltValueField(wireName: r'tenantId')
   String get tenantId;
 
+  /// 归属检测对象 code（逻辑 FK → inspection_objects，不强制）
   @BuiltValueField(wireName: r'inspectionObjectCode')
   String? get inspectionObjectCode;
 
+  /// 规格名称
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
 
+  /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
   int get sortOrder;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

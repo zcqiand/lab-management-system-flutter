@@ -9,7 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_inspection_standard_request.g.dart';
 
-/// UpdateInspectionStandardRequest
+/// 更新检测标准请求（仅传字段更新；code 主键不可改）
 ///
 /// Properties:
 /// * [name]

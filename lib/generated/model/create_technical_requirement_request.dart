@@ -12,7 +12,7 @@ import 'package:built_value/serializer.dart';
 
 part 'create_technical_requirement_request.g.dart';
 
-/// CreateTechnicalRequirementRequest
+/// 创建技术要求请求（复合主键三键必填；字段语义同实体）
 ///
 /// Properties:
 /// * [inspectionObjectCode]

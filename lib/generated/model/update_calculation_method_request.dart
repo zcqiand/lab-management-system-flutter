@@ -9,7 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_calculation_method_request.g.dart';
 
-/// UpdateCalculationMethodRequest
+/// 更新计算方法请求（主键两键不可改；仅传字段更新）
 ///
 /// Properties:
 /// * [testingStandardCode]

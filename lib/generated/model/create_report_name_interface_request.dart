@@ -10,7 +10,7 @@ import 'package:built_value/serializer.dart';
 
 part 'create_report_name_interface_request.g.dart';
 
-/// CreateReportNameInterfaceRequest
+/// 创建报告名称界面请求（字段语义同 ReportNameInterface 实体）
 ///
 /// Properties:
 /// * [code]

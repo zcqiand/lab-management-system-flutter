@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'inspection_parameter_source_type.g.dart';
 
+/// 检测参数来源类型
 class InspectionParameterSourceType extends EnumClass {
   @BuiltValueEnumConst(wireName: r'official')
   static const InspectionParameterSourceType official = _$official;

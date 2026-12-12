@@ -9,30 +9,35 @@ import 'package:built_value/serializer.dart';
 
 part 'object_parameter_link.g.dart';
 
-/// ObjectParameterLink
+/// 项目↔参数关联行（携带资质等级与出处页码）
 ///
 /// Properties:
-/// * [inspectionObjectCode]
-/// * [inspectionParameterCode]
-/// * [qualificationLevel]
-/// * [sourcePage]
-/// * [remark]
+/// * [inspectionObjectCode] - 检测项目 code
+/// * [inspectionParameterCode] - 检测参数 code
+/// * [qualificationLevel] - 资质能力等级
+/// * [sourcePage] - 标准原文出处页码
+/// * [remark] - 备注
 @BuiltValue()
 abstract class ObjectParameterLink
     implements Built<ObjectParameterLink, ObjectParameterLinkBuilder> {
+  /// 检测项目 code
   @BuiltValueField(wireName: r'inspectionObjectCode')
   String get inspectionObjectCode;
 
+  /// 检测参数 code
   @BuiltValueField(wireName: r'inspectionParameterCode')
   String get inspectionParameterCode;
 
+  /// 资质能力等级
   @BuiltValueField(wireName: r'qualificationLevel')
   QualificationLevel get qualificationLevel;
   // enum qualificationLevelEnum {  QUALIFIED,  RESTRICTED,  };
 
+  /// 标准原文出处页码
   @BuiltValueField(wireName: r'sourcePage')
   int? get sourcePage;
 
+  /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
 

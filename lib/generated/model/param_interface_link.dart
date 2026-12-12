@@ -8,22 +8,25 @@ import 'package:built_value/serializer.dart';
 
 part 'param_interface_link.g.dart';
 
-/// ParamInterfaceLink
+/// 参数↔界面关联行（可选挂报告名称与检测依据）
 ///
 /// Properties:
-/// * [inspectionParameterCode]
-/// * [paramInterfaceCode]
-/// * [reportNameCode]
+/// * [inspectionParameterCode] - 检测参数 code
+/// * [paramInterfaceCode] - 参数界面 code
+/// * [reportNameCode] - 关联报告名称 code（可空）
 /// * [inspectionStandardCode] - 绑定的检测依据 code，可空=不限依据。
 @BuiltValue()
 abstract class ParamInterfaceLink
     implements Built<ParamInterfaceLink, ParamInterfaceLinkBuilder> {
+  /// 检测参数 code
   @BuiltValueField(wireName: r'inspectionParameterCode')
   String get inspectionParameterCode;
 
+  /// 参数界面 code
   @BuiltValueField(wireName: r'paramInterfaceCode')
   String get paramInterfaceCode;
 
+  /// 关联报告名称 code（可空）
   @BuiltValueField(wireName: r'reportNameCode')
   String? get reportNameCode;
 

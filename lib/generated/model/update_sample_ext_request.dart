@@ -9,7 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_sample_ext_request.g.dart';
 
-/// UpdateSampleExtRequest
+/// 样品扩展属性整体替换请求（PUT 语义：整体覆盖，非合并）
 ///
 /// Properties:
 /// * [ext]

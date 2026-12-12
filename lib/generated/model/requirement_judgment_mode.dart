@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'requirement_judgment_mode.g.dart';
 
+/// 判定模式
 class RequirementJudgmentMode extends EnumClass {
   @BuiltValueEnumConst(wireName: r'automatic')
   static const RequirementJudgmentMode automatic = _$automatic;

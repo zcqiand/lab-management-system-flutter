@@ -10,34 +10,39 @@ import 'package:built_value/serializer.dart';
 
 part 'test_record.g.dart';
 
-/// TestRecord
+/// 检测记录（样品 × 检测参数一条实测记录，动态表单采集原值落 ext）
 ///
 /// Properties:
-/// * [id]
-/// * [tenantId]
-/// * [sampleId]
-/// * [parameterCode]
-/// * [standardCode]
+/// * [id] - 记录 ID
+/// * [tenantId] - 租户 ID
+/// * [sampleId] - 所属样品 ID（逻辑 FK → samples）
+/// * [parameterCode] - 检测参数 code（逻辑引用 M06，不强制）
+/// * [standardCode] - 检测依据标准 code（逻辑引用 M06，不强制）
 /// * [ext] - 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。
-/// * [requirement]
-/// * [result]
-/// * [verdict]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [requirement] - 技术要求快照（录入时点的要求文案，报告/列表直读）
+/// * [result] - 实测结果快照
+/// * [verdict] - 判定结论快照（自动/人工判定产物）
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class TestRecord implements Built<TestRecord, TestRecordBuilder> {
+  /// 记录 ID
   @BuiltValueField(wireName: r'id')
   String get id;
 
+  /// 租户 ID
   @BuiltValueField(wireName: r'tenantId')
   String get tenantId;
 
+  /// 所属样品 ID（逻辑 FK → samples）
   @BuiltValueField(wireName: r'sampleId')
   String get sampleId;
 
+  /// 检测参数 code（逻辑引用 M06，不强制）
   @BuiltValueField(wireName: r'parameterCode')
   String get parameterCode;
 
+  /// 检测依据标准 code（逻辑引用 M06，不强制）
   @BuiltValueField(wireName: r'standardCode')
   String? get standardCode;
 
@@ -45,18 +50,23 @@ abstract class TestRecord implements Built<TestRecord, TestRecordBuilder> {
   @BuiltValueField(wireName: r'ext')
   BuiltMap<String, JsonObject?> get ext;
 
+  /// 技术要求快照（录入时点的要求文案，报告/列表直读）
   @BuiltValueField(wireName: r'requirement')
   String get requirement;
 
+  /// 实测结果快照
   @BuiltValueField(wireName: r'result')
   String get result;
 
+  /// 判定结论快照（自动/人工判定产物）
   @BuiltValueField(wireName: r'verdict')
   String? get verdict;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

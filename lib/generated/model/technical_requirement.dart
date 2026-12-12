@@ -12,113 +12,138 @@ import 'package:built_value/serializer.dart';
 
 part 'technical_requirement.g.dart';
 
-/// TechnicalRequirement
+/// 技术要求（检测对象×参数×判定标准三元组的限值定义，复合主键）
 ///
 /// Properties:
-/// * [inspectionObjectCode]
-/// * [inspectionParameterCode]
-/// * [judgmentStandardCode]
-/// * [conditions]
-/// * [valueType]
-/// * [minValue]
-/// * [maxValue]
-/// * [targetValue]
-/// * [expression]
-/// * [unit]
-/// * [comparison]
-/// * [judgmentMode]
-/// * [verificationStatus]
-/// * [clause]
-/// * [sourcePage]
-/// * [sourceHash]
-/// * [brand]
-/// * [model]
-/// * [grade]
-/// * [spec]
-/// * [sieve]
-/// * [remark]
-/// * [sortOrder]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [inspectionObjectCode] - 检测对象 code（复合主键之一）
+/// * [inspectionParameterCode] - 检测参数 code（复合主键之一）
+/// * [judgmentStandardCode] - 判定依据标准 code（复合主键之一）
+/// * [conditions] - 适用条件（条件表达式，命中才适用本要求）
+/// * [valueType] - 值类型
+/// * [minValue] - 限值下界（numeric/range 用；小数精度见 DB 列定义）
+/// * [maxValue] - 限值上界（numeric/range 用）
+/// * [targetValue] - 目标值（string 型要求的目标文案）
+/// * [expression] - 求值表达式（formula 型）
+/// * [unit] - 计量单位
+/// * [comparison] - 判定比较符
+/// * [judgmentMode] - 判定模式
+/// * [verificationStatus] - 核验状态
+/// * [clause] - 标准原文条款号（溯源）
+/// * [sourcePage] - 标准原文出处页码（溯源）
+/// * [sourceHash] - 来源语料哈希（导入版本比对）
+/// * [brand] - 适用品牌（逻辑引用 M04 品牌码表；空=不限）
+/// * [model] - 适用型号（逻辑引用 M04 型号码表；空=不限）
+/// * [grade] - 适用等级（逻辑引用 M04 等级码表；空=不限）
+/// * [spec] - 适用规格（逻辑引用 M04 规格码表；空=不限）
+/// * [sieve] - 筛孔/筛径等附加维度（如砂筛析）
+/// * [remark] - 备注
+/// * [sortOrder] - 排序号
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class TechnicalRequirement
     implements Built<TechnicalRequirement, TechnicalRequirementBuilder> {
+  /// 检测对象 code（复合主键之一）
   @BuiltValueField(wireName: r'inspectionObjectCode')
   String get inspectionObjectCode;
 
+  /// 检测参数 code（复合主键之一）
   @BuiltValueField(wireName: r'inspectionParameterCode')
   String get inspectionParameterCode;
 
+  /// 判定依据标准 code（复合主键之一）
   @BuiltValueField(wireName: r'judgmentStandardCode')
   String get judgmentStandardCode;
 
+  /// 适用条件（条件表达式，命中才适用本要求）
   @BuiltValueField(wireName: r'conditions')
   String? get conditions;
 
+  /// 值类型
   @BuiltValueField(wireName: r'valueType')
   RequirementValueType get valueType;
   // enum valueTypeEnum {  numeric,  string,  range,  formula,  manual,  };
 
+  /// 限值下界（numeric/range 用；小数精度见 DB 列定义）
   @BuiltValueField(wireName: r'minValue')
   num? get minValue;
 
+  /// 限值上界（numeric/range 用）
   @BuiltValueField(wireName: r'maxValue')
   num? get maxValue;
 
+  /// 目标值（string 型要求的目标文案）
   @BuiltValueField(wireName: r'targetValue')
   String? get targetValue;
 
+  /// 求值表达式（formula 型）
   @BuiltValueField(wireName: r'expression')
   String? get expression;
 
+  /// 计量单位
   @BuiltValueField(wireName: r'unit')
   String? get unit;
 
+  /// 判定比较符
   @BuiltValueField(wireName: r'comparison')
   RequirementComparison get comparison;
   // enum comparisonEnum {  ≥,  ≤,  =,  range,  eq,  };
 
+  /// 判定模式
   @BuiltValueField(wireName: r'judgmentMode')
   RequirementJudgmentMode get judgmentMode;
   // enum judgmentModeEnum {  automatic,  manual,  };
 
+  /// 核验状态
   @BuiltValueField(wireName: r'verificationStatus')
   RequirementVerificationStatus get verificationStatus;
   // enum verificationStatusEnum {  draft,  reviewed,  verified,  rejected,  };
 
+  /// 标准原文条款号（溯源）
   @BuiltValueField(wireName: r'clause')
   String? get clause;
 
+  /// 标准原文出处页码（溯源）
   @BuiltValueField(wireName: r'sourcePage')
   int? get sourcePage;
 
+  /// 来源语料哈希（导入版本比对）
   @BuiltValueField(wireName: r'sourceHash')
   String? get sourceHash;
 
+  /// 适用品牌（逻辑引用 M04 品牌码表；空=不限）
   @BuiltValueField(wireName: r'brand')
   String? get brand;
 
+  /// 适用型号（逻辑引用 M04 型号码表；空=不限）
   @BuiltValueField(wireName: r'model')
   String? get model;
 
+  /// 适用等级（逻辑引用 M04 等级码表；空=不限）
   @BuiltValueField(wireName: r'grade')
   String? get grade;
 
+  /// 适用规格（逻辑引用 M04 规格码表；空=不限）
   @BuiltValueField(wireName: r'spec')
   String? get spec;
 
+  /// 筛孔/筛径等附加维度（如砂筛析）
   @BuiltValueField(wireName: r'sieve')
   String? get sieve;
 
+  /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
 
+  /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
   int get sortOrder;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

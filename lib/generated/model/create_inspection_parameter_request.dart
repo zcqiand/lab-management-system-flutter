@@ -9,7 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'create_inspection_parameter_request.g.dart';
 
-/// CreateInspectionParameterRequest
+/// 创建检测参数请求（字段语义同 InspectionParameter 实体）
 ///
 /// Properties:
 /// * [code]

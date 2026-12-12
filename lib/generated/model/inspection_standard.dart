@@ -9,46 +9,55 @@ import 'package:built_value/serializer.dart';
 
 part 'inspection_standard.g.dart';
 
-/// InspectionStandard
+/// 检测标准（试验方法/判定依据的标准条目，语料导入与手工维护双入口）
 ///
 /// Properties:
-/// * [code]
-/// * [name]
-/// * [version]
-/// * [status]
-/// * [sourceDocumentId]
-/// * [sourceHash]
-/// * [sortOrder]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [code] - 标准 code（主键）
+/// * [name] - 标准名称（含编号，如 GB/T 50081-2019）
+/// * [version] - 版本号
+/// * [status] - 标准状态
+/// * [sourceDocumentId] - 来源语料文档 ID（语料导入溯源；手工建为空）
+/// * [sourceHash] - 来源语料哈希（导入版本比对）
+/// * [sortOrder] - 排序号
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class InspectionStandard
     implements Built<InspectionStandard, InspectionStandardBuilder> {
+  /// 标准 code（主键）
   @BuiltValueField(wireName: r'code')
   String get code;
 
+  /// 标准名称（含编号，如 GB/T 50081-2019）
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  /// 版本号
   @BuiltValueField(wireName: r'version')
   String? get version;
 
+  /// 标准状态
   @BuiltValueField(wireName: r'status')
   InspectionStandardStatus get status;
   // enum statusEnum {  active,  superseded,  draft,  };
 
+  /// 来源语料文档 ID（语料导入溯源；手工建为空）
   @BuiltValueField(wireName: r'sourceDocumentId')
   String? get sourceDocumentId;
 
+  /// 来源语料哈希（导入版本比对）
   @BuiltValueField(wireName: r'sourceHash')
   String? get sourceHash;
 
+  /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
   int get sortOrder;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

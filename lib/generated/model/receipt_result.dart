@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'receipt_result.g.dart';
 
+/// 接样单检测结果
 class ReceiptResult extends EnumClass {
   @BuiltValueEnumConst(wireName: r'pass')
   static const ReceiptResult pass = _$pass;

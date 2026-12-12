@@ -8,41 +8,49 @@ import 'package:built_value/serializer.dart';
 
 part 'inspection_specialty.g.dart';
 
-/// InspectionSpecialty
+/// 检测专项（能力字典顶层分类）
 ///
 /// Properties:
-/// * [code]
-/// * [officialNo]
-/// * [name]
-/// * [isOfficial]
-/// * [enabled]
-/// * [sortOrder]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [code] - 专项 code（主键）
+/// * [officialNo] - 官方编号（资质认定证书附表编号等）
+/// * [name] - 专项名称
+/// * [isOfficial] - 是否官方专项
+/// * [enabled] - 是否启用
+/// * [sortOrder] - 排序号
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class InspectionSpecialty
     implements Built<InspectionSpecialty, InspectionSpecialtyBuilder> {
+  /// 专项 code（主键）
   @BuiltValueField(wireName: r'code')
   String get code;
 
+  /// 官方编号（资质认定证书附表编号等）
   @BuiltValueField(wireName: r'officialNo')
   String get officialNo;
 
+  /// 专项名称
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  /// 是否官方专项
   @BuiltValueField(wireName: r'isOfficial')
   bool get isOfficial;
 
+  /// 是否启用
   @BuiltValueField(wireName: r'enabled')
   bool get enabled;
 
+  /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
   int get sortOrder;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'flow_action.g.dart';
 
+/// 流程动作
 class FlowAction extends EnumClass {
   @BuiltValueEnumConst(wireName: r'submit')
   static const FlowAction submit = _$submit;

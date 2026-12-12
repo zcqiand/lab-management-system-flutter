@@ -10,7 +10,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_param_interface_request.g.dart';
 
-/// UpdateParamInterfaceRequest
+/// 更新参数界面请求（仅传字段更新；code 主键不可改）
 ///
 /// Properties:
 /// * [name]

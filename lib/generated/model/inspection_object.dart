@@ -8,53 +8,64 @@ import 'package:built_value/serializer.dart';
 
 part 'inspection_object.g.dart';
 
-/// InspectionObject
+/// 检测项目（挂在专项下，来源标准原文的项目条目）
 ///
 /// Properties:
-/// * [code]
-/// * [inspectionSpecialtyCode]
-/// * [sourceProjectNo]
-/// * [sourceProjectName]
-/// * [name]
-/// * [isOptionalForQualification]
-/// * [isOfficial]
-/// * [enabled]
-/// * [sortOrder]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [code] - 项目 code（主键）
+/// * [inspectionSpecialtyCode] - 所属检测专项 code（逻辑 FK → inspection_specialties）
+/// * [sourceProjectNo] - 来源项目编号（标准原文条目号）
+/// * [sourceProjectName] - 来源项目名称（标准原文条目名）
+/// * [name] - 项目名称
+/// * [isOptionalForQualification] - 是否资质可选项目
+/// * [isOfficial] - 是否官方项目
+/// * [enabled] - 是否启用
+/// * [sortOrder] - 排序号
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class InspectionObject
     implements Built<InspectionObject, InspectionObjectBuilder> {
+  /// 项目 code（主键）
   @BuiltValueField(wireName: r'code')
   String get code;
 
+  /// 所属检测专项 code（逻辑 FK → inspection_specialties）
   @BuiltValueField(wireName: r'inspectionSpecialtyCode')
   String get inspectionSpecialtyCode;
 
+  /// 来源项目编号（标准原文条目号）
   @BuiltValueField(wireName: r'sourceProjectNo')
   String get sourceProjectNo;
 
+  /// 来源项目名称（标准原文条目名）
   @BuiltValueField(wireName: r'sourceProjectName')
   String get sourceProjectName;
 
+  /// 项目名称
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  /// 是否资质可选项目
   @BuiltValueField(wireName: r'isOptionalForQualification')
   bool get isOptionalForQualification;
 
+  /// 是否官方项目
   @BuiltValueField(wireName: r'isOfficial')
   bool get isOfficial;
 
+  /// 是否启用
   @BuiltValueField(wireName: r'enabled')
   bool get enabled;
 
+  /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
   int get sortOrder;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

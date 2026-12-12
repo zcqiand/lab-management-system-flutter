@@ -8,7 +8,7 @@ import 'package:built_value/serializer.dart';
 
 part 'create_inspection_specialty_request.g.dart';
 
-/// CreateInspectionSpecialtyRequest
+/// 创建检测专项请求（字段语义同 InspectionSpecialty 实体）
 ///
 /// Properties:
 /// * [code]

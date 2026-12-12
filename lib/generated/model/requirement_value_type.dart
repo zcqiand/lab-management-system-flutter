@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'requirement_value_type.g.dart';
 
+/// 技术要求值类型
 class RequirementValueType extends EnumClass {
   @BuiltValueEnumConst(wireName: r'numeric')
   static const RequirementValueType numeric = _$numeric;

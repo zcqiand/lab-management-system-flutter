@@ -13,196 +13,242 @@ import 'package:built_value/serializer.dart';
 
 part 'sample_receipt.g.dart';
 
-/// SampleReceipt
+/// 接样单（M03 流程主实体，试验流程 8 阶段状态机 + 报告字段并入）
 ///
 /// Properties:
-/// * [id]
-/// * [tenantId]
-/// * [contractId]
-/// * [commissionCode]
-/// * [commissionDate]
-/// * [commissionRegisterCode]
-/// * [commissionRegisterDate]
-/// * [categoryCode]
-/// * [projectName]
-/// * [clientUnit]
-/// * [buildingUnit]
-/// * [supervisorUnit]
-/// * [constructionUnit]
-/// * [witnessUnit]
-/// * [samplingLocation]
-/// * [witness]
-/// * [witnessPhone]
-/// * [inspector]
-/// * [inspectorPhone]
-/// * [receivedBy]
-/// * [sampleSource]
-/// * [testCategory]
-/// * [testEnvironment]
-/// * [mainEquipment]
-/// * [testOperator]
-/// * [testStartDate]
-/// * [testEndDate]
-/// * [originalRecordNo]
-/// * [retestMode]
-/// * [remark]
-/// * [judgmentBasis]
-/// * [testingBasis]
-/// * [testParameters]
-/// * [flowStatus]
-/// * [flowHistory]
-/// * [lastSubmittedBy]
-/// * [assigneeId]
-/// * [assigneeName]
-/// * [plannedTestDate]
-/// * [reportCode]
-/// * [reportDate]
-/// * [conclusion]
-/// * [result]
-/// * [issuedAt]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [id] - 接样单 ID
+/// * [tenantId] - 租户 ID
+/// * [contractId] - 所属合同 ID（逻辑 FK → contracts）
+/// * [commissionCode] - 委托编号
+/// * [commissionDate] - 委托日期
+/// * [commissionRegisterCode] - 委托登记编号
+/// * [commissionRegisterDate] - 委托登记日期
+/// * [categoryCode] - 检测类别 code（逻辑引用 M06 报告名称，不强制）
+/// * [projectName] - 工程名称
+/// * [clientUnit] - 委托单位
+/// * [buildingUnit] - 建设单位
+/// * [supervisorUnit] - 监理单位
+/// * [constructionUnit] - 施工单位
+/// * [witnessUnit] - 见证单位
+/// * [samplingLocation] - 取样地点
+/// * [witness] - 见证人
+/// * [witnessPhone] - 见证人电话
+/// * [inspector] - 取样人
+/// * [inspectorPhone] - 取样人电话
+/// * [receivedBy] - 接样人
+/// * [sampleSource] - 样品来源
+/// * [testCategory] - 检测类别（业务分类文案）
+/// * [testEnvironment] - 检测环境
+/// * [mainEquipment] - 主要设备
+/// * [testOperator] - 检测人员
+/// * [testStartDate] - 检测开始日期
+/// * [testEndDate] - 检测结束日期
+/// * [originalRecordNo] - 原始记录编号
+/// * [retestMode] - 复验方式
+/// * [remark] - 备注
+/// * [judgmentBasis] - 判定依据标准 code 数组
+/// * [testingBasis] - 检测依据标准 code 数组
+/// * [testParameters] - 检测参数 code 数组
+/// * [flowStatus] - 试验流程状态（8 阶段状态机）
+/// * [flowHistory] - 流程历史（动作流水，append-only）
+/// * [lastSubmittedBy] - 最近一次提交人
+/// * [assigneeId] - 检测任务负责人 ID
+/// * [assigneeName] - 检测任务负责人姓名
+/// * [plannedTestDate] - 计划检测日期
+/// * [reportCode] - 报告编号
+/// * [reportDate] - 报告日期
+/// * [conclusion] - 报告结论
+/// * [result] - 检测结果（通过/不通过/未评定）
+/// * [issuedAt] - 报告签发时间
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class SampleReceipt
     implements Built<SampleReceipt, SampleReceiptBuilder> {
+  /// 接样单 ID
   @BuiltValueField(wireName: r'id')
   String get id;
 
+  /// 租户 ID
   @BuiltValueField(wireName: r'tenantId')
   String get tenantId;
 
+  /// 所属合同 ID（逻辑 FK → contracts）
   @BuiltValueField(wireName: r'contractId')
   String get contractId;
 
+  /// 委托编号
   @BuiltValueField(wireName: r'commissionCode')
   String get commissionCode;
 
+  /// 委托日期
   @BuiltValueField(wireName: r'commissionDate')
   String get commissionDate;
 
+  /// 委托登记编号
   @BuiltValueField(wireName: r'commissionRegisterCode')
   String? get commissionRegisterCode;
 
+  /// 委托登记日期
   @BuiltValueField(wireName: r'commissionRegisterDate')
   String? get commissionRegisterDate;
 
+  /// 检测类别 code（逻辑引用 M06 报告名称，不强制）
   @BuiltValueField(wireName: r'categoryCode')
   String get categoryCode;
 
+  /// 工程名称
   @BuiltValueField(wireName: r'projectName')
   String? get projectName;
 
+  /// 委托单位
   @BuiltValueField(wireName: r'clientUnit')
   String? get clientUnit;
 
+  /// 建设单位
   @BuiltValueField(wireName: r'buildingUnit')
   String? get buildingUnit;
 
+  /// 监理单位
   @BuiltValueField(wireName: r'supervisorUnit')
   String? get supervisorUnit;
 
+  /// 施工单位
   @BuiltValueField(wireName: r'constructionUnit')
   String? get constructionUnit;
 
+  /// 见证单位
   @BuiltValueField(wireName: r'witnessUnit')
   String? get witnessUnit;
 
+  /// 取样地点
   @BuiltValueField(wireName: r'samplingLocation')
   String? get samplingLocation;
 
+  /// 见证人
   @BuiltValueField(wireName: r'witness')
   String? get witness;
 
+  /// 见证人电话
   @BuiltValueField(wireName: r'witnessPhone')
   String? get witnessPhone;
 
+  /// 取样人
   @BuiltValueField(wireName: r'inspector')
   String? get inspector;
 
+  /// 取样人电话
   @BuiltValueField(wireName: r'inspectorPhone')
   String? get inspectorPhone;
 
+  /// 接样人
   @BuiltValueField(wireName: r'receivedBy')
   String get receivedBy;
 
+  /// 样品来源
   @BuiltValueField(wireName: r'sampleSource')
   String get sampleSource;
 
+  /// 检测类别（业务分类文案）
   @BuiltValueField(wireName: r'testCategory')
   String get testCategory;
 
+  /// 检测环境
   @BuiltValueField(wireName: r'testEnvironment')
   String? get testEnvironment;
 
+  /// 主要设备
   @BuiltValueField(wireName: r'mainEquipment')
   String? get mainEquipment;
 
+  /// 检测人员
   @BuiltValueField(wireName: r'testOperator')
   String? get testOperator;
 
+  /// 检测开始日期
   @BuiltValueField(wireName: r'testStartDate')
   String? get testStartDate;
 
+  /// 检测结束日期
   @BuiltValueField(wireName: r'testEndDate')
   String? get testEndDate;
 
+  /// 原始记录编号
   @BuiltValueField(wireName: r'originalRecordNo')
   String? get originalRecordNo;
 
+  /// 复验方式
   @BuiltValueField(wireName: r'retestMode')
   RetestMode? get retestMode;
   // enum retestModeEnum {  none,  double,  original,  };
 
+  /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
 
+  /// 判定依据标准 code 数组
   @BuiltValueField(wireName: r'judgmentBasis')
   BuiltList<String>? get judgmentBasis;
 
+  /// 检测依据标准 code 数组
   @BuiltValueField(wireName: r'testingBasis')
   BuiltList<String>? get testingBasis;
 
+  /// 检测参数 code 数组
   @BuiltValueField(wireName: r'testParameters')
   BuiltList<String>? get testParameters;
 
+  /// 试验流程状态（8 阶段状态机）
   @BuiltValueField(wireName: r'flowStatus')
   FlowStatus get flowStatus;
   // enum flowStatusEnum {  receiving,  task_assignment,  data_entry,  review,  approval,  issuance,  archived,  completed,  };
 
+  /// 流程历史（动作流水，append-only）
   @BuiltValueField(wireName: r'flowHistory')
   BuiltList<FlowHistoryEntry> get flowHistory;
 
+  /// 最近一次提交人
   @BuiltValueField(wireName: r'lastSubmittedBy')
   String? get lastSubmittedBy;
 
+  /// 检测任务负责人 ID
   @BuiltValueField(wireName: r'assigneeId')
   String? get assigneeId;
 
+  /// 检测任务负责人姓名
   @BuiltValueField(wireName: r'assigneeName')
   String? get assigneeName;
 
+  /// 计划检测日期
   @BuiltValueField(wireName: r'plannedTestDate')
   String? get plannedTestDate;
 
+  /// 报告编号
   @BuiltValueField(wireName: r'reportCode')
   String? get reportCode;
 
+  /// 报告日期
   @BuiltValueField(wireName: r'reportDate')
   String? get reportDate;
 
+  /// 报告结论
   @BuiltValueField(wireName: r'conclusion')
   String? get conclusion;
 
+  /// 检测结果（通过/不通过/未评定）
   @BuiltValueField(wireName: r'result')
   ReceiptResult? get result;
   // enum resultEnum {  pass,  fail,  ,  };
 
+  /// 报告签发时间
   @BuiltValueField(wireName: r'issuedAt')
   String? get issuedAt;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

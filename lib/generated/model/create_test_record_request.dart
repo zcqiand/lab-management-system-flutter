@@ -10,7 +10,7 @@ import 'package:built_value/serializer.dart';
 
 part 'create_test_record_request.g.dart';
 
-/// CreateTestRecordRequest
+/// 创建检测记录请求（字段语义同 TestRecord 实体）
 ///
 /// Properties:
 /// * [sampleId]

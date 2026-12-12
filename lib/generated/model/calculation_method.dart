@@ -9,54 +9,65 @@ import 'package:built_value/serializer.dart';
 
 part 'calculation_method.g.dart';
 
-/// CalculationMethod
+/// 检测对象 × 检测参数的计算方法（复合主键 inspectionObjectCode + inspectionParameterCode）
 ///
 /// Properties:
-/// * [inspectionObjectCode]
-/// * [inspectionParameterCode]
-/// * [testingStandardCode]
-/// * [algorithmType]
-/// * [formula]
-/// * [conditions]
-/// * [roundingRule]
-/// * [remark]
-/// * [sortOrder]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [inspectionObjectCode] - 检测对象 code（复合主键之一）
+/// * [inspectionParameterCode] - 检测参数 code（复合主键之一）
+/// * [testingStandardCode] - 检测依据标准 code（选行键之一，可空）
+/// * [algorithmType] - 算法类型
+/// * [formula] - 公式表达式（algorithmType=formula 时使用）
+/// * [conditions] - 适用条件（判定该计算方法是否命中的守卫表达式）
+/// * [roundingRule] - 修约规则（展示/判定前的数值修约口径）
+/// * [remark] - 备注
+/// * [sortOrder] - 排序号
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class CalculationMethod
     implements Built<CalculationMethod, CalculationMethodBuilder> {
+  /// 检测对象 code（复合主键之一）
   @BuiltValueField(wireName: r'inspectionObjectCode')
   String get inspectionObjectCode;
 
+  /// 检测参数 code（复合主键之一）
   @BuiltValueField(wireName: r'inspectionParameterCode')
   String get inspectionParameterCode;
 
+  /// 检测依据标准 code（选行键之一，可空）
   @BuiltValueField(wireName: r'testingStandardCode')
   String? get testingStandardCode;
 
+  /// 算法类型
   @BuiltValueField(wireName: r'algorithmType')
   CalculationAlgorithmType get algorithmType;
   // enum algorithmTypeEnum {  simple_avg,  compressive_strength,  flexural_strength,  steel_tensile,  formula,  manual,  auto_calc_ratio,  };
 
+  /// 公式表达式（algorithmType=formula 时使用）
   @BuiltValueField(wireName: r'formula')
   String? get formula;
 
+  /// 适用条件（判定该计算方法是否命中的守卫表达式）
   @BuiltValueField(wireName: r'conditions')
   String? get conditions;
 
+  /// 修约规则（展示/判定前的数值修约口径）
   @BuiltValueField(wireName: r'roundingRule')
   String? get roundingRule;
 
+  /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
 
+  /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
   int get sortOrder;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'retest_mode.g.dart';
 
+/// 复验方式
 class RetestMode extends EnumClass {
   @BuiltValueEnumConst(wireName: r'none')
   static const RetestMode none = _$none;

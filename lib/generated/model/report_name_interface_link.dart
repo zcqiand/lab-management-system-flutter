@@ -8,17 +8,19 @@ import 'package:built_value/serializer.dart';
 
 part 'report_name_interface_link.g.dart';
 
-/// ReportNameInterfaceLink
+/// 报告名称↔界面关联行
 ///
 /// Properties:
-/// * [reportNameCode]
-/// * [reportNameInterfaceCode]
+/// * [reportNameCode] - 报告名称 code
+/// * [reportNameInterfaceCode] - 报告名称界面 code
 @BuiltValue()
 abstract class ReportNameInterfaceLink
     implements Built<ReportNameInterfaceLink, ReportNameInterfaceLinkBuilder> {
+  /// 报告名称 code
   @BuiltValueField(wireName: r'reportNameCode')
   String get reportNameCode;
 
+  /// 报告名称界面 code
   @BuiltValueField(wireName: r'reportNameInterfaceCode')
   String get reportNameInterfaceCode;
 

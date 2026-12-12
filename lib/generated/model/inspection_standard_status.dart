@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'inspection_standard_status.g.dart';
 
+/// 检测标准状态
 class InspectionStandardStatus extends EnumClass {
   @BuiltValueEnumConst(wireName: r'active')
   static const InspectionStandardStatus active = _$active;

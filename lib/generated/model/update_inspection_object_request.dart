@@ -8,7 +8,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_inspection_object_request.g.dart';
 
-/// UpdateInspectionObjectRequest
+/// 更新检测项目请求（仅传字段更新；code 主键不可改）
 ///
 /// Properties:
 /// * [inspectionSpecialtyCode]

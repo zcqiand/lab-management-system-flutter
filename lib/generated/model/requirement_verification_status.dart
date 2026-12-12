@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'requirement_verification_status.g.dart';
 
+/// 技术要求核验状态
 class RequirementVerificationStatus extends EnumClass {
   @BuiltValueEnumConst(wireName: r'draft')
   static const RequirementVerificationStatus draft = _$draft;

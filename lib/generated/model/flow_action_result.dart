@@ -9,25 +9,29 @@ import 'package:built_value/serializer.dart';
 
 part 'flow_action_result.g.dart';
 
-/// FlowActionResult
+/// 流程批量动作逐单结果
 ///
 /// Properties:
-/// * [id]
-/// * [ok]
-/// * [message]
-/// * [flowStatus]
+/// * [id] - 接样单 ID
+/// * [ok] - 本单动作是否成功
+/// * [message] - 失败原因（ok=false 时给出）
+/// * [flowStatus] - 动作后的流程状态
 @BuiltValue()
 abstract class FlowActionResult
     implements Built<FlowActionResult, FlowActionResultBuilder> {
+  /// 接样单 ID
   @BuiltValueField(wireName: r'id')
   String get id;
 
+  /// 本单动作是否成功
   @BuiltValueField(wireName: r'ok')
   bool get ok;
 
+  /// 失败原因（ok=false 时给出）
   @BuiltValueField(wireName: r'message')
   String? get message;
 
+  /// 动作后的流程状态
   @BuiltValueField(wireName: r'flowStatus')
   FlowStatus? get flowStatus;
   // enum flowStatusEnum {  receiving,  task_assignment,  data_entry,  review,  approval,  issuance,  archived,  completed,  };

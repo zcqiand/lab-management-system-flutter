@@ -9,7 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_contract_request.g.dart';
 
-/// UpdateContractRequest
+/// 更新合同请求（仅传字段更新，未传字段保持不变）
 ///
 /// Properties:
 /// * [contractCode]

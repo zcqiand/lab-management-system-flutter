@@ -8,21 +8,24 @@ import 'package:built_value/serializer.dart';
 
 part 'specialty_object_link.g.dart';
 
-/// SpecialtyObjectLink
+/// 专项↔项目关联行
 ///
 /// Properties:
-/// * [inspectionSpecialtyCode]
-/// * [inspectionObjectCode]
-/// * [remark]
+/// * [inspectionSpecialtyCode] - 检测专项 code
+/// * [inspectionObjectCode] - 检测项目 code
+/// * [remark] - 备注
 @BuiltValue()
 abstract class SpecialtyObjectLink
     implements Built<SpecialtyObjectLink, SpecialtyObjectLinkBuilder> {
+  /// 检测专项 code
   @BuiltValueField(wireName: r'inspectionSpecialtyCode')
   String get inspectionSpecialtyCode;
 
+  /// 检测项目 code
   @BuiltValueField(wireName: r'inspectionObjectCode')
   String get inspectionObjectCode;
 
+  /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
 

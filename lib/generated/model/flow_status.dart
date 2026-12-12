@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'flow_status.g.dart';
 
+/// 试验流程 8 阶段状态
 class FlowStatus extends EnumClass {
   @BuiltValueEnumConst(wireName: r'receiving')
   static const FlowStatus receiving = _$receiving;

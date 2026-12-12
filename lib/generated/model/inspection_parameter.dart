@@ -9,38 +9,45 @@ import 'package:built_value/serializer.dart';
 
 part 'inspection_parameter.g.dart';
 
-/// InspectionParameter
+/// 检测参数（最小检测粒度，计算方法/技术要求/检测记录的挂靠点）
 ///
 /// Properties:
-/// * [code]
-/// * [name]
-/// * [unit]
-/// * [sourceType]
-/// * [sortOrder]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [code] - 参数 code（主键）
+/// * [name] - 参数名称
+/// * [unit] - 计量单位
+/// * [sourceType] - 来源类型（官方/自建）
+/// * [sortOrder] - 排序号
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class InspectionParameter
     implements Built<InspectionParameter, InspectionParameterBuilder> {
+  /// 参数 code（主键）
   @BuiltValueField(wireName: r'code')
   String get code;
 
+  /// 参数名称
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  /// 计量单位
   @BuiltValueField(wireName: r'unit')
   String? get unit;
 
+  /// 来源类型（官方/自建）
   @BuiltValueField(wireName: r'sourceType')
   InspectionParameterSourceType get sourceType;
   // enum sourceTypeEnum {  official,  custom,  };
 
+  /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
   int get sortOrder;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

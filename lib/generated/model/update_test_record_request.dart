@@ -10,7 +10,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_test_record_request.g.dart';
 
-/// UpdateTestRecordRequest
+/// 更新检测记录请求（仅传字段更新，未传字段保持不变）
 ///
 /// Properties:
 /// * [sampleId]

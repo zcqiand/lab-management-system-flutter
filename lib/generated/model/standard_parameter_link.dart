@@ -8,17 +8,19 @@ import 'package:built_value/serializer.dart';
 
 part 'standard_parameter_link.g.dart';
 
-/// StandardParameterLink
+/// 标准↔参数关联行（该标准下定义的参数）
 ///
 /// Properties:
-/// * [inspectionStandardCode]
-/// * [inspectionParameterCode]
+/// * [inspectionStandardCode] - 检测标准 code
+/// * [inspectionParameterCode] - 检测参数 code
 @BuiltValue()
 abstract class StandardParameterLink
     implements Built<StandardParameterLink, StandardParameterLinkBuilder> {
+  /// 检测标准 code
   @BuiltValueField(wireName: r'inspectionStandardCode')
   String get inspectionStandardCode;
 
+  /// 检测参数 code
   @BuiltValueField(wireName: r'inspectionParameterCode')
   String get inspectionParameterCode;
 

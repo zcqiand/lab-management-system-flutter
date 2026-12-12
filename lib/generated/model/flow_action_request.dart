@@ -10,26 +10,30 @@ import 'package:built_value/serializer.dart';
 
 part 'flow_action_request.g.dart';
 
-/// FlowActionRequest
+/// 流程批量动作请求（提交/退回/撤回，对 ids 逐单生效）
 ///
 /// Properties:
-/// * [ids]
-/// * [action]
-/// * [operator_]
-/// * [reason]
+/// * [ids] - 接样单 ID 列表
+/// * [action] - 流程动作
+/// * [operator_] - 操作人（写入流程历史）
+/// * [reason] - 退回/撤回原因
 @BuiltValue()
 abstract class FlowActionRequest
     implements Built<FlowActionRequest, FlowActionRequestBuilder> {
+  /// 接样单 ID 列表
   @BuiltValueField(wireName: r'ids')
   BuiltList<String> get ids;
 
+  /// 流程动作
   @BuiltValueField(wireName: r'action')
   FlowAction get action;
   // enum actionEnum {  submit,  return,  withdraw,  };
 
+  /// 操作人（写入流程历史）
   @BuiltValueField(wireName: r'operator')
   String get operator_;
 
+  /// 退回/撤回原因
   @BuiltValueField(wireName: r'reason')
   String? get reason;
 

@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'qualification_level.g.dart';
 
+/// 资质能力等级（项目-参数关联上标注）
 class QualificationLevel extends EnumClass {
   @BuiltValueEnumConst(wireName: r'QUALIFIED')
   static const QualificationLevel QUALIFIED = _$QUALIFIED;

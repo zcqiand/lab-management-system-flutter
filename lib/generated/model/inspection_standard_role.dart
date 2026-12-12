@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'inspection_standard_role.g.dart';
 
+/// 检测标准角色（检测依据 / 判定依据）
 class InspectionStandardRole extends EnumClass {
   @BuiltValueEnumConst(wireName: r'TESTING')
   static const InspectionStandardRole TESTING = _$TESTING;

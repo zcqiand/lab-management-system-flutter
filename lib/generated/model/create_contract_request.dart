@@ -9,7 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'create_contract_request.g.dart';
 
-/// CreateContractRequest
+/// 创建合同请求（字段语义同 Contract 实体）
 ///
 /// Properties:
 /// * [contractCode]

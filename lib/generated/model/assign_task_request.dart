@@ -8,21 +8,24 @@ import 'package:built_value/serializer.dart';
 
 part 'assign_task_request.g.dart';
 
-/// AssignTaskRequest
+/// 任务分配请求（分配/改派检测负责人）
 ///
 /// Properties:
-/// * [assigneeId]
-/// * [assigneeName]
-/// * [plannedTestDate]
+/// * [assigneeId] - 负责人 ID
+/// * [assigneeName] - 负责人姓名
+/// * [plannedTestDate] - 计划检测日期
 @BuiltValue()
 abstract class AssignTaskRequest
     implements Built<AssignTaskRequest, AssignTaskRequestBuilder> {
+  /// 负责人 ID
   @BuiltValueField(wireName: r'assigneeId')
   String? get assigneeId;
 
+  /// 负责人姓名
   @BuiltValueField(wireName: r'assigneeName')
   String? get assigneeName;
 
+  /// 计划检测日期
   @BuiltValueField(wireName: r'plannedTestDate')
   String? get plannedTestDate;
 

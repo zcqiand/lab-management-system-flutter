@@ -8,7 +8,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_catalog_entry_request.g.dart';
 
-/// UpdateCatalogEntryRequest
+/// 四码表通用更新请求（仅传字段更新；code 主键不可改）
 ///
 /// Properties:
 /// * [inspectionObjectCode]

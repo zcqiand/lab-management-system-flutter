@@ -10,7 +10,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_sample_receipt_request.g.dart';
 
-/// UpdateSampleReceiptRequest
+/// 更新接样单请求（仅传字段更新，未传字段保持不变）
 ///
 /// Properties:
 /// * [contractId]

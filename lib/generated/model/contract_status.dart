@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'contract_status.g.dart';
 
+/// 合同状态
 class ContractStatus extends EnumClass {
   @BuiltValueEnumConst(wireName: r'active')
   static const ContractStatus active = _$active;

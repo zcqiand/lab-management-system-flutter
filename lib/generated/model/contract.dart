@@ -9,93 +9,114 @@ import 'package:built_value/serializer.dart';
 
 part 'contract.g.dart';
 
-/// Contract
+/// 检测委托合同（M02 委托登记主实体）
 ///
 /// Properties:
-/// * [id]
-/// * [tenantId]
-/// * [contractCode]
-/// * [clientUnit]
-/// * [projectName]
-/// * [projectLocation]
-/// * [constructionUnit]
-/// * [inspectionSpecialtyCode]
-/// * [buildingUnit]
-/// * [supervisorUnit]
-/// * [inspectionPerson]
-/// * [inspectionPhone]
-/// * [witnessUnit]
-/// * [witness]
-/// * [witnessPhone]
-/// * [contactPerson]
-/// * [contactPhone]
-/// * [entrustedDate]
-/// * [status]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [id] - 合同 ID
+/// * [tenantId] - 租户 ID
+/// * [contractCode] - 合同编号
+/// * [clientUnit] - 委托单位
+/// * [projectName] - 工程名称
+/// * [projectLocation] - 工程地点
+/// * [constructionUnit] - 施工单位
+/// * [inspectionSpecialtyCode] - 检测专项 code（逻辑引用 M06 检测专项，不强制）
+/// * [buildingUnit] - 建设单位
+/// * [supervisorUnit] - 监理单位
+/// * [inspectionPerson] - 送样人员
+/// * [inspectionPhone] - 送样人员电话
+/// * [witnessUnit] - 见证单位
+/// * [witness] - 见证人
+/// * [witnessPhone] - 见证人电话
+/// * [contactPerson] - 联系人
+/// * [contactPhone] - 联系电话
+/// * [entrustedDate] - 签订日期
+/// * [status] - 合同状态
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class Contract implements Built<Contract, ContractBuilder> {
+  /// 合同 ID
   @BuiltValueField(wireName: r'id')
   String get id;
 
+  /// 租户 ID
   @BuiltValueField(wireName: r'tenantId')
   String get tenantId;
 
+  /// 合同编号
   @BuiltValueField(wireName: r'contractCode')
   String get contractCode;
 
+  /// 委托单位
   @BuiltValueField(wireName: r'clientUnit')
   String get clientUnit;
 
+  /// 工程名称
   @BuiltValueField(wireName: r'projectName')
   String get projectName;
 
+  /// 工程地点
   @BuiltValueField(wireName: r'projectLocation')
   String? get projectLocation;
 
+  /// 施工单位
   @BuiltValueField(wireName: r'constructionUnit')
   String get constructionUnit;
 
+  /// 检测专项 code（逻辑引用 M06 检测专项，不强制）
   @BuiltValueField(wireName: r'inspectionSpecialtyCode')
   String? get inspectionSpecialtyCode;
 
+  /// 建设单位
   @BuiltValueField(wireName: r'buildingUnit')
   String? get buildingUnit;
 
+  /// 监理单位
   @BuiltValueField(wireName: r'supervisorUnit')
   String? get supervisorUnit;
 
+  /// 送样人员
   @BuiltValueField(wireName: r'inspectionPerson')
   String? get inspectionPerson;
 
+  /// 送样人员电话
   @BuiltValueField(wireName: r'inspectionPhone')
   String? get inspectionPhone;
 
+  /// 见证单位
   @BuiltValueField(wireName: r'witnessUnit')
   String get witnessUnit;
 
+  /// 见证人
   @BuiltValueField(wireName: r'witness')
   String get witness;
 
+  /// 见证人电话
   @BuiltValueField(wireName: r'witnessPhone')
   String? get witnessPhone;
 
+  /// 联系人
   @BuiltValueField(wireName: r'contactPerson')
   String? get contactPerson;
 
+  /// 联系电话
   @BuiltValueField(wireName: r'contactPhone')
   String? get contactPhone;
 
+  /// 签订日期
   @BuiltValueField(wireName: r'entrustedDate')
   String? get entrustedDate;
 
+  /// 合同状态
   @BuiltValueField(wireName: r'status')
   ContractStatus get status;
   // enum statusEnum {  active,  archived,  };
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

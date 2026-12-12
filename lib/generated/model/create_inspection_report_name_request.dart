@@ -8,7 +8,7 @@ import 'package:built_value/serializer.dart';
 
 part 'create_inspection_report_name_request.g.dart';
 
-/// CreateInspectionReportNameRequest
+/// 创建报告名称请求（字段语义同 InspectionReportName 实体）
 ///
 /// Properties:
 /// * [code]

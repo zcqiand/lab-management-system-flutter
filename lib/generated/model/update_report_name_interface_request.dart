@@ -10,7 +10,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_report_name_interface_request.g.dart';
 
-/// UpdateReportNameInterfaceRequest
+/// 更新报告名称界面请求（仅传字段更新；code 主键不可改）
 ///
 /// Properties:
 /// * [name]

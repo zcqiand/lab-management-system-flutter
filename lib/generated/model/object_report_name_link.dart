@@ -8,21 +8,24 @@ import 'package:built_value/serializer.dart';
 
 part 'object_report_name_link.g.dart';
 
-/// ObjectReportNameLink
+/// 项目↔报告名称关联行
 ///
 /// Properties:
-/// * [inspectionObjectCode]
-/// * [reportNameCode]
-/// * [remark]
+/// * [inspectionObjectCode] - 检测项目 code
+/// * [reportNameCode] - 报告名称 code
+/// * [remark] - 备注
 @BuiltValue()
 abstract class ObjectReportNameLink
     implements Built<ObjectReportNameLink, ObjectReportNameLinkBuilder> {
+  /// 检测项目 code
   @BuiltValueField(wireName: r'inspectionObjectCode')
   String get inspectionObjectCode;
 
+  /// 报告名称 code
   @BuiltValueField(wireName: r'reportNameCode')
   String get reportNameCode;
 
+  /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
 

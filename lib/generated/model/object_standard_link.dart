@@ -9,26 +9,30 @@ import 'package:built_value/serializer.dart';
 
 part 'object_standard_link.g.dart';
 
-/// ObjectStandardLink
+/// 项目↔标准关联行（role 区分检测/判定依据）
 ///
 /// Properties:
-/// * [inspectionObjectCode]
-/// * [inspectionStandardCode]
-/// * [role]
-/// * [remark]
+/// * [inspectionObjectCode] - 检测项目 code
+/// * [inspectionStandardCode] - 检测标准 code
+/// * [role] - 标准角色
+/// * [remark] - 备注
 @BuiltValue()
 abstract class ObjectStandardLink
     implements Built<ObjectStandardLink, ObjectStandardLinkBuilder> {
+  /// 检测项目 code
   @BuiltValueField(wireName: r'inspectionObjectCode')
   String get inspectionObjectCode;
 
+  /// 检测标准 code
   @BuiltValueField(wireName: r'inspectionStandardCode')
   String get inspectionStandardCode;
 
+  /// 标准角色
   @BuiltValueField(wireName: r'role')
   InspectionStandardRole get role;
   // enum roleEnum {  TESTING,  JUDGMENT,  };
 
+  /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
 

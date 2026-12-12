@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'requirement_comparison.g.dart';
 
+/// 判定比较符
 class RequirementComparison extends EnumClass {
   @BuiltValueEnumConst(wireName: r'≥')
   static const RequirementComparison gte = _$gte;

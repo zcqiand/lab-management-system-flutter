@@ -10,7 +10,7 @@ import 'package:built_value/serializer.dart';
 
 part 'create_param_interface_request.g.dart';
 
-/// CreateParamInterfaceRequest
+/// 创建参数界面请求（字段语义同 ParamInterface 实体）
 ///
 /// Properties:
 /// * [code]

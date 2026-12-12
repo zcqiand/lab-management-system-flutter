@@ -10,36 +10,42 @@ import 'package:built_value/serializer.dart';
 
 part 'flow_history_entry.g.dart';
 
-/// FlowHistoryEntry
+/// 流程历史条目（flow_history jsonb 数组元素，append-only）
 ///
 /// Properties:
-/// * [action]
-/// * [from]
-/// * [to]
-/// * [operator_]
-/// * [at]
-/// * [reason]
+/// * [action] - 动作类型
+/// * [from] - 动作前阶段
+/// * [to] - 动作后阶段
+/// * [operator_] - 操作人
+/// * [at] - 动作时间
+/// * [reason] - 退回/撤回原因
 @BuiltValue()
 abstract class FlowHistoryEntry
     implements Built<FlowHistoryEntry, FlowHistoryEntryBuilder> {
+  /// 动作类型
   @BuiltValueField(wireName: r'action')
   FlowAction get action;
   // enum actionEnum {  submit,  return,  withdraw,  };
 
+  /// 动作前阶段
   @BuiltValueField(wireName: r'from')
   FlowStatus get from;
   // enum fromEnum {  receiving,  task_assignment,  data_entry,  review,  approval,  issuance,  archived,  completed,  };
 
+  /// 动作后阶段
   @BuiltValueField(wireName: r'to')
   FlowStatus get to;
   // enum toEnum {  receiving,  task_assignment,  data_entry,  review,  approval,  issuance,  archived,  completed,  };
 
+  /// 操作人
   @BuiltValueField(wireName: r'operator')
   String get operator_;
 
+  /// 动作时间
   @BuiltValueField(wireName: r'at')
   String get at;
 
+  /// 退回/撤回原因
   @BuiltValueField(wireName: r'reason')
   String? get reason;
 

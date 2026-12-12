@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'calculation_algorithm_type.g.dart';
 
+/// 计算算法类型
 class CalculationAlgorithmType extends EnumClass {
   @BuiltValueEnumConst(wireName: r'simple_avg')
   static const CalculationAlgorithmType simpleAvg = _$simpleAvg;

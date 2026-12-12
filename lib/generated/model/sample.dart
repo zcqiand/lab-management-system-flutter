@@ -9,92 +9,113 @@ import 'package:built_value/serializer.dart';
 
 part 'sample.g.dart';
 
-/// Sample
+/// 样品（挂在接样单下，数据录入与检测记录的载体）
 ///
 /// Properties:
-/// * [id]
-/// * [tenantId]
-/// * [receiptId]
-/// * [sampleCode]
-/// * [sampleName]
-/// * [model]
-/// * [specification]
-/// * [grade]
-/// * [brand]
-/// * [manufacturer]
-/// * [structuralPart]
-/// * [representQuantity]
-/// * [sampleQuantity]
-/// * [batchNumber]
-/// * [supplyUnit]
-/// * [arrivalDate]
-/// * [samplingDate]
-/// * [ext]
-/// * [remark]
-/// * [createdAt]
-/// * [updatedAt]
+/// * [id] - 样品 ID
+/// * [tenantId] - 租户 ID
+/// * [receiptId] - 所属接样单 ID（逻辑 FK → sample_receipts）
+/// * [sampleCode] - 样品编号（业务唯一标识，如 YP-2026-0001）
+/// * [sampleName] - 样品名称
+/// * [model] - 型号（逻辑引用 M04 检测字典型号码表，不强制）
+/// * [specification] - 规格（逻辑引用 M04 规格码表）
+/// * [grade] - 等级（逻辑引用 M04 等级码表）
+/// * [brand] - 品牌（逻辑引用 M04 品牌码表）
+/// * [manufacturer] - 生产单位
+/// * [structuralPart] - 结构部位
+/// * [representQuantity] - 代表数量（该样品代表的工程量，如 250 m³）
+/// * [sampleQuantity] - 样品数量
+/// * [batchNumber] - 批号
+/// * [supplyUnit] - 供应单位
+/// * [arrivalDate] - 进场日期
+/// * [samplingDate] - 取样日期
+/// * [ext] - 扩展属性（jsonb；报告名称级界面 ReportNameInterface 采集面落此）
+/// * [remark] - 备注
+/// * [createdAt] - 创建时间
+/// * [updatedAt] - 更新时间
 @BuiltValue()
 abstract class Sample implements Built<Sample, SampleBuilder> {
+  /// 样品 ID
   @BuiltValueField(wireName: r'id')
   String get id;
 
+  /// 租户 ID
   @BuiltValueField(wireName: r'tenantId')
   String get tenantId;
 
+  /// 所属接样单 ID（逻辑 FK → sample_receipts）
   @BuiltValueField(wireName: r'receiptId')
   String get receiptId;
 
+  /// 样品编号（业务唯一标识，如 YP-2026-0001）
   @BuiltValueField(wireName: r'sampleCode')
   String get sampleCode;
 
+  /// 样品名称
   @BuiltValueField(wireName: r'sampleName')
   String? get sampleName;
 
+  /// 型号（逻辑引用 M04 检测字典型号码表，不强制）
   @BuiltValueField(wireName: r'model')
   String? get model;
 
+  /// 规格（逻辑引用 M04 规格码表）
   @BuiltValueField(wireName: r'specification')
   String? get specification;
 
+  /// 等级（逻辑引用 M04 等级码表）
   @BuiltValueField(wireName: r'grade')
   String? get grade;
 
+  /// 品牌（逻辑引用 M04 品牌码表）
   @BuiltValueField(wireName: r'brand')
   String? get brand;
 
+  /// 生产单位
   @BuiltValueField(wireName: r'manufacturer')
   String? get manufacturer;
 
+  /// 结构部位
   @BuiltValueField(wireName: r'structuralPart')
   String? get structuralPart;
 
+  /// 代表数量（该样品代表的工程量，如 250 m³）
   @BuiltValueField(wireName: r'representQuantity')
   String? get representQuantity;
 
+  /// 样品数量
   @BuiltValueField(wireName: r'sampleQuantity')
   String? get sampleQuantity;
 
+  /// 批号
   @BuiltValueField(wireName: r'batchNumber')
   String? get batchNumber;
 
+  /// 供应单位
   @BuiltValueField(wireName: r'supplyUnit')
   String? get supplyUnit;
 
+  /// 进场日期
   @BuiltValueField(wireName: r'arrivalDate')
   String? get arrivalDate;
 
+  /// 取样日期
   @BuiltValueField(wireName: r'samplingDate')
   String? get samplingDate;
 
+  /// 扩展属性（jsonb；报告名称级界面 ReportNameInterface 采集面落此）
   @BuiltValueField(wireName: r'ext')
   BuiltMap<String, String> get ext;
 
+  /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
 
+  /// 创建时间
   @BuiltValueField(wireName: r'createdAt')
   String get createdAt;
 
+  /// 更新时间
   @BuiltValueField(wireName: r'updatedAt')
   String get updatedAt;
 

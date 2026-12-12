@@ -9,26 +9,30 @@ import 'package:built_value/serializer.dart';
 
 part 'report_name_standard_link.g.dart';
 
-/// ReportNameStandardLink
+/// 报告名称↔标准关联行（role 区分检测/判定依据）
 ///
 /// Properties:
-/// * [reportNameCode]
-/// * [inspectionStandardCode]
-/// * [role]
-/// * [remark]
+/// * [reportNameCode] - 报告名称 code
+/// * [inspectionStandardCode] - 检测标准 code
+/// * [role] - 标准角色
+/// * [remark] - 备注
 @BuiltValue()
 abstract class ReportNameStandardLink
     implements Built<ReportNameStandardLink, ReportNameStandardLinkBuilder> {
+  /// 报告名称 code
   @BuiltValueField(wireName: r'reportNameCode')
   String get reportNameCode;
 
+  /// 检测标准 code
   @BuiltValueField(wireName: r'inspectionStandardCode')
   String get inspectionStandardCode;
 
+  /// 标准角色
   @BuiltValueField(wireName: r'role')
   InspectionStandardRole get role;
   // enum roleEnum {  TESTING,  JUDGMENT,  };
 
+  /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
 
