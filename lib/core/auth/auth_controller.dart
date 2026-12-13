@@ -19,8 +19,12 @@ import 'token_store.dart';
 /// - sessionExpired：清 store（写侧故障不阻断）+ 回 anonymous（401 缝回调）
 /// - logout：best-effort 通知（有 token 才调，body=accessToken）+ 本地清必达
 class AuthController extends Notifier<AuthState> {
-  late final AuthApi _api;
-  late final TokenStore _store;
+  // 不用 late final：后端选择器批起 dioProvider 随选定项重建（真切换清会话
+  // 回登录路径），AuthController.build 会依赖变更重跑——riverpod 3 复用同一
+  // Notifier 实例，late final 二次赋值即 LateInitializationError（config 页
+  // 保存路径实测）。
+  late AuthApi _api;
+  late TokenStore _store;
 
   @override
   AuthState build() {

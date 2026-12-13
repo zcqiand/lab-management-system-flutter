@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../backend/known_backends.dart';
+import 'providers.dart' show backendSelectionProvider, backendSelectorProvider;
 import 'auth_controller.dart';
 import 'auth_state.dart';
 
@@ -9,6 +11,8 @@ import 'auth_state.dart';
 /// SSO 授权码流入口已退役（2026-12-13 用户令①）：「SSO 登录」按钮、
 /// initState 回跳分流分支均撤——流程代码 sso_flow.dart 及其测试保留
 /// （树面废弃挂账另批），登录面只走 native 密码链。
+/// 2026-12-13 用户令：「切换后端」下拉挂载（android BackendSwitcherSection
+/// 同构）——busy 期禁点（并发切换保护）、等值项禁点、真切换清会话回登录。
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key, this.initialUri});
 
@@ -23,12 +27,53 @@ class LoginPage extends ConsumerStatefulWidget {
 class _LoginPageState extends ConsumerState<LoginPage> {
   final _username = TextEditingController();
   final _password = TextEditingController();
+  bool _backendMenuExpanded = false;
 
   @override
   void dispose() {
     _username.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  /// 「切换后端」下拉（android BackendSwitcherSection 同构）：入口显示当前
+  /// 项 label；展开列注册表全项（label · baseUrl，当前项 ✓ 禁点）；busy 期
+  /// 整段禁点（防 in-flight 登录被打断后旧 token 落新基址）；真切换经
+  /// BackendSelection.select（清 token + 会话复位回登录页）。
+  Widget _buildBackendSwitcher(bool busy) {
+    final selectedKey = ref.watch(backendSelectionProvider);
+    final isProd = ref.watch(backendSelectorProvider).isProd;
+    final active = KnownBackends.entryFor(selectedKey)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextButton(
+          onPressed: busy
+              ? null
+              : () => setState(
+                  () => _backendMenuExpanded = !_backendMenuExpanded,
+                ),
+          child: Text('切换后端：${active.label} ▾'),
+        ),
+        if (_backendMenuExpanded)
+          ...KnownBackends.all.map((b) {
+            final isCurrent = b.key == selectedKey;
+            return TextButton(
+              onPressed: (!busy && !isCurrent)
+                  ? () async {
+                      setState(() => _backendMenuExpanded = false);
+                      await ref
+                          .read(backendSelectionProvider.notifier)
+                          .select(b.key);
+                    }
+                  : null,
+              child: Text(
+                '${b.label} · ${b.baseUrl(isProd)}${isCurrent ? ' ✓' : ''}',
+              ),
+            );
+          }),
+      ],
+    );
   }
 
   @override
@@ -84,6 +129,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             .login(_username.text.trim(), _password.text),
                   child: Text(submitting ? '登录中…' : '登录'),
                 ),
+                const SizedBox(height: 8),
+                _buildBackendSwitcher(submitting),
               ],
             ),
           ),

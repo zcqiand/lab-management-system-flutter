@@ -24,8 +24,10 @@ flutter create --platforms=android,web --project-name lab_management_system_flut
 # 3) Dependencies
 flutter pub get
 
-# 4) Run (web dev port pinned to 5208 — random ports are rejected by the CORS whitelist)
-flutter run -d chrome --web-port 5208 --dart-define=API_BASE_URL=http://localhost:5201
+# 4) Run (web dev port pinned to 5208 — random ports are rejected by the CORS whitelist; the session base URL is picked in-app via the backend selector on the login/config screen — first launch opens the config screen, no API_BASE_URL dart-define since 2026-12-13)
+flutter run -d chrome --web-port 5208 \
+  --dart-define=RULES_API_BASE_URL=http://localhost:5214 \
+  --dart-define=PRINT_API_BASE_URL=http://localhost:5215
 
 # 5) Generate the client (requires Node + Java + Dart)
 bash scripts/gen-shared.sh
@@ -63,7 +65,7 @@ Mirrors the M00/M01/M03 mirror scope of the lab-swift tree. The M01 auth slice l
 - prod address: `https://lab-flutter.xiangru.uk` (static SPA container: in-container :80 → VPS `127.0.0.1:5208`, nginx reverse proxy; modeled on the saas-flutter precedent)
 - Deployment = cut a tag and let CI run: `git tag v<X.Y.Z>-<YYYYMMDD> && git push origin <tag>` (cut only after the full regression is green — the tag iron rule)
 - Required GitHub Secrets (5, values same-source as the family): `DOCKER_USERNAME` / `DOCKER_PASSWORD` / `VPS_HOST` / `VPS_USER` / `VPS_SSH_KEY`
-- prod config is baked into the Dockerfile (`--dart-define`: API_BASE_URL=`https://lab-nextjs.xiangru.uk`, SAAS_CLIENT_ID=`lab-management`); no runtime env; rollback = re-run the deploy script on the VPS with the old tag
+- prod config: rules/print domain keys baked into the Dockerfile (`--dart-define`: RULES_API_BASE_URL=`https://lab-rules.xiangru.uk`, PRINT_API_BASE_URL=`https://lab-print.xiangru.uk`, SAAS_CLIENT_ID=`lab-management`); the session base URL is NOT baked — the backend selector resolves it from the registry's prod domain table in release builds (default `https://lab-nextjs.xiangru.uk`); rollback = re-run the deploy script on the VPS with the old tag
 - The SSO button depends on the lab-management redirect whitelist registration on the saas IdP side (REQ-2026-015 outstanding prerequisite); native login is unaffected
 
 ## Companion Books and Chapter Mapping

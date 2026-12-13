@@ -2,9 +2,12 @@
 # lab 家族 X08 扩展槽位启用（2026-10-11）：容器内 nginx:alpine :80，host 127.0.0.1:5208。
 # 形态照 saas-flutter（2026-10-10 首航先例，同母本 saas-react SPA 静态容器）；构建链是 Flutter Web。
 #
-# prod 配置烘焙（禁兜底铁律：两键缺一，lib/core/config/app_config.dart validate() 启动即抛）：
-#   API_BASE_URL=https://lab-nextjs.xiangru.uk   —— prod 基线后端（与 dev 默认 :5201 对称）
-#   SAAS_CLIENT_ID=lab-management                —— saas IdP 侧 oauth_client 注册值（家族接线）
+# prod 配置烘焙（禁兜底铁律：rules/print 两键缺一，lib/core/config/app_config.dart
+# validate() 启动即抛）。会话基址不走烘焙（API_BASE_URL 键 2026-12-13 退役）：
+# 登录页/配置页后端选择器按 kReleaseMode 落家族域名表（默认 nextjs）。
+#   RULES_API_BASE_URL=https://lab-rules.xiangru.uk    —— rules 域 5214（与会话选择正交）
+#   PRINT_API_BASE_URL=https://lab-print.xiangru.uk    —— print 域 5215（与会话选择正交）
+#   SAAS_CLIENT_ID=lab-management                      —— saas IdP 侧 oauth_client 注册值（家族接线）
 #
 # builder 不用社区 Flutter 镜像（ghcr.io/cirruslabs/flutter 已停更于 3.14.x，无 3.4x tag），
 # 改用官方 stable tarball：URL 内嵌精确版本，flutter --version 断言兜底防漂移。
@@ -37,13 +40,15 @@ RUN flutter pub get
 COPY . .
 RUN flutter build web --release \
   --pwa-strategy=none \
-  --dart-define=API_BASE_URL=https://lab-nextjs.xiangru.uk \
+  --dart-define=RULES_API_BASE_URL=https://lab-rules.xiangru.uk \
+  --dart-define=PRINT_API_BASE_URL=https://lab-print.xiangru.uk \
   --dart-define=SAAS_CLIENT_ID=lab-management
 
-# 烘焙断言：容器探活 200 证不了 dart-define 真烘进 bundle（那是运行时断言），
-# 构建期直接验产物——断言失败 = 链路某处把烘焙键丢了，宁红不放
+# 烘焙断言：容器探活 200 证不了 dart-define/注册表真烘进 bundle（那是运行时断言），
+# 构建期直接验产物——会话基址改由后端选择器 prod 域名表派生（注册表内含
+# lab-nextjs.xiangru.uk），断言失败 = 链路某处把烘焙键/注册表丢了，宁红不放
 RUN grep -q 'lab-nextjs\.xiangru\.uk' build/web/main.dart.js \
-  || { echo "ERROR: API_BASE_URL 未烘进产物" >&2; exit 1; }
+  || { echo "ERROR: 后端注册表 prod 域名未烘进产物" >&2; exit 1; }
 
 FROM nginx:alpine AS runtime
 COPY nginx.conf /etc/nginx/conf.d/default.conf

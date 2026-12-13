@@ -24,8 +24,10 @@ flutter create --platforms=android,web --project-name lab_management_system_flut
 # 3) 依存関係
 flutter pub get
 
-# 4) 実行（web dev ポートは 5208 に固定 — ランダムポートは CORS ホワイトリストに入れない）
-flutter run -d chrome --web-port 5208 --dart-define=API_BASE_URL=http://localhost:5201
+# 4) 実行（web dev ポートは 5208 に固定 — ランダムポートは CORS ホワイトリストに入れない。セッションベース URL は dart-define ではなくログイン/設定画面の「切替後端」で選択 — 初回起動は設定画面。API_BASE_URL キーは 2026-12-13 で廃止）
+flutter run -d chrome --web-port 5208 \
+  --dart-define=RULES_API_BASE_URL=http://localhost:5214 \
+  --dart-define=PRINT_API_BASE_URL=http://localhost:5215
 
 # 5) クライアント生成（Node + Java + Dart が必要）
 bash scripts/gen-shared.sh
@@ -63,7 +65,7 @@ lab-swift ツリーの M00/M01/M03 mirror 範囲をミラーします。M01 認�
 - prod アドレス: `https://lab-flutter.xiangru.uk`（静的 SPA コンテナ: コンテナ内 :80 → VPS `127.0.0.1:5208`、nginx リバースプロキシ。構成は saas-flutter の先例に準拠）
 - デプロイ = タグを打って CI を通す: `git tag v<X.Y.Z>-<YYYYMMDD> && git push origin <tag>`（全量リグレッションがグリーンになってからタグを打つ — タグ鉄則）
 - 必要な GitHub Secrets（5 つ、値はファミリーと同源）: `DOCKER_USERNAME` / `DOCKER_PASSWORD` / `VPS_HOST` / `VPS_USER` / `VPS_SSH_KEY`
-- prod 設定は Dockerfile に焼き込まれています（`--dart-define`: API_BASE_URL=`https://lab-nextjs.xiangru.uk`、SAAS_CLIENT_ID=`lab-management`）。ランタイム env なし。ロールバック = VPS で旧タグを付けて deploy スクリプトを再実行
+- prod 設定：rules/print の 2 ドメインキーは Dockerfile に焼き込み（`--dart-define`: RULES_API_BASE_URL=`https://lab-rules.xiangru.uk`、PRINT_API_BASE_URL=`https://lab-print.xiangru.uk`、SAAS_CLIENT_ID=`lab-management`）。セッションベース URL は焼き込まず、release ビルドではバックエンドセレクタがレジストリの prod ドメイン表から解決（既定 `https://lab-nextjs.xiangru.uk`）。ロールバック = VPS で旧タグを付けて deploy スクリプトを再実行
 - SSO ボタンは saas IdP 側の lab-management redirect ホワイトリスト登録に依存します（REQ-2026-015 の未消化の前提項目）。ネイティブログインは影響を受けません
 
 ## 関連書籍および章マッピング

@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+- **登录页后端选择器（表单镜像批 Task 2，android BackendSelector 同构，2026-12-13
+  用户令「登录界面应该可以选后端」）**：
+  - 新增 `lib/core/backend/known_backends.dart`（七栈注册表，key/label/dev 端口/
+    prod 域名逐字对拍 android KnownBackends.kt；dev 表 host=localhost / prod 表
+    `https://lab-<key>.xiangru.uk` 禁 localhost）与 `backend_selector.dart`
+    （选定落 prefs `backend.selected`、resolveKey 遗留脏值归一默认 nextjs、
+    真切换清 token+会话复位回登录、等值重选不清、注册表外 key 抛 ArgumentError、
+    prod 判定=kReleaseMode）。
+  - **`API_BASE_URL` dart-define 键退役**：AppConfig 摘 getter+validator；
+    会话基址改 `backendBaseUrlProvider`（选定项派生，dioProvider watch 重建——
+    正典 getApiBaseUrl 每调解析同构）；首跑未选定 → 配置页
+    （main.dart BackendConfigPage，android ConfigScreen 同构：注册表全项高亮 ✓
+    禁点+保存即选定）；登录页挂「切换后端」下拉（android BackendSwitcherSection
+    同构：busy 禁点/等值禁点/真切换清会话回登录）。新依赖 shared_preferences
+    2.5.6（exact 钉版，选定 key 非机密配置存储）。
+  - Dockerfile 随批：API_BASE_URL 烘焙/断言语义改注册表 prod 域名；补烘焙
+    RULES/PRINT 两域键（Task 1 遗留——validate() 缺键 prod 启动即崩）。
+    启动命令同刷（四 README + docs/conventions/flutter-app.md §1 + version-lock）。
+  - 测试红先：注册表逐条对拍/selector 行为五链/配置页两链/登录页下拉三链
+    （`// trace:` 锚，本任务无树面 ID）；消费侧 rig（login_page/sso_flow/
+    app_smoke）补 backendPrefsProvider override。riverpod 3 指纹在册：真切换
+    回调经 dio 链惰性读 AuthController 即成环（CircularDependencyError），靠
+    baseUrlProvider 直用 kReleaseMode + BackendSelection 直读 prefs 解环；
+    Notifier 实例跨 rebuild 复用，`late final` 字段二次赋值即 LateError，
+    AuthController 两字段改 `late`（非 final）。
 - **rules/print 独立基址 + 字典 provider 重挂（表单镜像批 Task 1）**：新增
   dart-define 键 `RULES_API_BASE_URL`/`PRINT_API_BASE_URL`（AppConfig 两 getter
   + validate() 扩两条 fail-fast，禁默认值兜底）；receipt_providers 拆

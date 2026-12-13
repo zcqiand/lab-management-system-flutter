@@ -55,7 +55,7 @@ Dio _independentDio(Ref ref, String baseUrl) {
 }
 
 /// 会话 refresh 回调（rules/print 独立 dio 共用）：POST /api/auth/refresh 走
-/// 会话 dio（基址=API_BASE_URL 域）——刷新域=会话基址不变式的唯一落点。
+/// 会话 dio（基址=后端选择器选定项派生）——刷新域=会话基址不变式的唯一落点。
 /// **跨 dio 共享单飞**（2026-12-13 评审 Important 2）：按 store 实例去重——
 /// rules/print 两条 dio 并发 401 共用同一把 inflight，第二把等第一把的
 /// 结果（saas RT 轮换契约下第二个独立 refresh 携已废 RT 必 401 → 误清

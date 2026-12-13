@@ -14,6 +14,7 @@ import 'package:lab_management_system_flutter/core/auth/sso_state_store.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
 
+import '../../fakes/in_memory_backend_prefs.dart';
 import '../../fakes/in_memory_sso_state_store.dart';
 import '../../fakes/in_memory_token_store.dart';
 
@@ -59,6 +60,7 @@ void main() {
           dioProvider.overrideWithValue(dio),
           tokenStoreProvider.overrideWithValue(InMemoryTokenStore()),
           sessionGuardProvider.overrideWithValue(SessionGuard()),
+          backendPrefsProvider.overrideWithValue(InMemoryBackendPrefs()),
           if (ssoStore != null)
             ssoStateStoreProvider.overrideWithValue(ssoStore),
           if (ssoFlow != null) ssoFlowProvider.overrideWithValue(ssoFlow),
@@ -235,6 +237,7 @@ void main() {
           dioProvider.overrideWithValue(dio),
           tokenStoreProvider.overrideWithValue(store),
           sessionGuardProvider.overrideWithValue(SessionGuard()),
+          backendPrefsProvider.overrideWithValue(InMemoryBackendPrefs()),
           ssoStateStoreProvider.overrideWithValue(ssoStore),
         ],
         child: MaterialApp(

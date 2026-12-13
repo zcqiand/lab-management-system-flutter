@@ -16,6 +16,8 @@ dependencies:
   built_value: 8.13.0
   built_collection: 5.1.2
   flutter_secure_storage: 11.2.0
+  # 后端选择器选定 key 持久化（非机密配置；登录页后端选择器批 2026-12-13）
+  shared_preferences: 2.5.6
   # 生成客户端（lib/generated/）的传递依赖（one_of / built_value 系，无 json_annotation）
   # 已对账钉 exact，以生成器临时包 pubspec 的约束为准。
 

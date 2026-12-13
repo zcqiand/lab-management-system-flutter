@@ -24,8 +24,10 @@ flutter create --platforms=android,web --project-name lab_management_system_flut
 # 3) 依赖
 flutter pub get
 
-# 4) 跑起来（web dev 端口钉死 5208——随机端口进不了 CORS 白名单）
-flutter run -d chrome --web-port 5208 --dart-define=API_BASE_URL=http://localhost:5201
+# 4) 跑起来（web dev 端口钉死 5208——随机端口进不了 CORS 白名单；会话基址不走 dart-define——登录页/配置页「切换后端」选定，首跑进配置页，API_BASE_URL 键 2026-12-13 退役）
+flutter run -d chrome --web-port 5208 \
+  --dart-define=RULES_API_BASE_URL=http://localhost:5214 \
+  --dart-define=PRINT_API_BASE_URL=http://localhost:5215
 
 # 5) 生成客户端（需 Node+Java+Dart）
 bash scripts/gen-shared.sh
@@ -63,7 +65,7 @@ bash scripts/gen-shared.sh
 - prod 地址：`https://lab-flutter.xiangru.uk`（静态 SPA 容器：容器内 :80 → VPS `127.0.0.1:5208`，nginx 反代；形态照 saas-flutter 先例）
 - 部署 = 打 tag 走 CI：`git tag v<X.Y.Z>-<YYYYMMDD> && git push origin <tag>`（全量回归绿后打，tag 铁律）
 - 所需 GitHub Secrets（5 个，值与家族同源）：`DOCKER_USERNAME` / `DOCKER_PASSWORD` / `VPS_HOST` / `VPS_USER` / `VPS_SSH_KEY`
-- prod 配置烘焙在 Dockerfile（`--dart-define`：API_BASE_URL=`https://lab-nextjs.xiangru.uk`、SAAS_CLIENT_ID=`lab-management`），无 runtime env；回滚 = VPS 重跑 deploy 脚本带旧 tag
+- prod 配置：rules/print 两域键烘焙在 Dockerfile（`--dart-define`：RULES_API_BASE_URL=`https://lab-rules.xiangru.uk`、PRINT_API_BASE_URL=`https://lab-print.xiangru.uk`、SAAS_CLIENT_ID=`lab-management`）；会话基址不烘焙——release 构建由后端选择器按注册表 prod 域名表解析（默认 `https://lab-nextjs.xiangru.uk`）；回滚 = VPS 重跑 deploy 脚本带旧 tag
 - SSO 按钮依赖 saas IdP 侧 lab-management 的 redirect 白名单注册（REQ-2026-015 挂账前置项），原生登录不受影响
 
 ## 配套书籍及章节映射
