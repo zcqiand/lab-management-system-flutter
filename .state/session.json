@@ -1,24 +1,32 @@
 {
  "schema": 1,
  "project": "lab-management-system-flutter",
- "current_task": "REQ-2026-016 M03.F09.I03 报告预览（数据面摘要）T1-T3 完成——4536ef1 已推，待人工验收",
+ "current_task": "SDD 全字段表单镜像批（android 正典 + PDF 预览 + 登录页后端选择器）15/15 收官——T15 gate exit 0 + live 冒烟全绿，待控制器台账收口与 push 人批",
  "done": [
   "Phase 0b 仓复刻（镜像登记 M00/M01/M03 + 全门绿）",
   "REQ-2026-001 原生登录切片 GA（tag v0.2.0-20261006）",
-  "REQ-2026-002 M03.F01 接收登记全量切片 GA（tag v0.3.0-20261006；人工验收 2026-10-06 通过，11 行已上线）",
-  "REQ-2026-011 M00 租户管理切片（bc4f0d0 已推；136 测；gate EXIT=0）",
-  "REQ-2026-015 M01.F05.I03 SSO 授权码流（885f7ab+b5e7e56 已推；146 测；gate EXIT=0）",
-  "REQ-2026-016 M03.F09.I03 报告预览（28821a6+4536ef1 已推；152 测；trace 53/35 inert 0；gate EXIT=0）"
+  "REQ-2026-002 M03.F01 接收登记全量切片 GA（tag v0.3.0-20261006；人工验收 2026-10-06 通过）",
+  "REQ-2026-011 M00 租户管理切片（bc4f0d0；136 测；gate EXIT=0）",
+  "REQ-2026-015 M01.F05.I03 SSO 授权码流（885f7ab+b5e7e56；146 测；gate EXIT=0）",
+  "REQ-2026-016 M03.F09.I03 报告预览数据面（28821a6+4536ef1；152 测）",
+  "WP 小批收官（SSO/顶栏/搜索/三态过滤/WP-E，BASE 207e53a）",
+  "表单镜像批 T1-T14：rules/print 独立基址 2aa4478..4e4692d / 登录页后端选择器+API_BASE_URL 退役 9a7a59e / 三源字典 c0a7b10 / 表单 VM 23e2b77 / 表单 UI 三分区 / create 同屏切 EDIT d59602e / 依据与参数+候选墙 b49c3ca / 样品管理 5f76fc9 / 模板数据位级移植 581c5c1 / grid manifest 29 assets 2e58fbb / 预览 VM 编排链 2b24454 / syncfusion 渲染屏 6b66fae / 树重排+锚换号 69e5617 / 跨仓 CORS+CHANGELOG 888c48d+5fba0fa（rules c60332e / print 027e088 同批各自 gate 绿）",
+  "T15 收官（本任务）：全量 gate exit 0（L0-L5 全 PASS，54 功能条目引用完整，软告警 40 既有基线面）+ live 冒烟全绿——五端口探活 / 5201 native-login 会话链 / rules 三源字典 111/727/111 非空 / print 渲染链 30 模板→schema 89 键→render 224KB %PDF-1.7 / 5208 装载+window.pdfjsLib 面 / 5208 origin CORS 双后端预检通过；冒烟过程件 _work/t15/（gitignored）"
  ],
- "next": "机器侧规划推进已完结（叶子行全 开发中/已上线，无 规划 叶子）。余下全人控：① GA 翻转凭 REQ 人工验收记录（REQ-2026-011/015/016 候选，checker 需 REQ 内「人工验收…通过」同行记录，不可自批）；② M03 模块行规划→已上线需人批（不在免批三类）；③ saas oauth_client 白名单注册 http://localhost:5208/（REQ-2026-015 §3 跨仓人裁）；④ live 验收前重启 dev servers（saas flutter 5108 / lab flutter 5208，僵尸 dart 清理时被杀）",
- "open_questions": [],
+ "next": "①控制器台账 progress.md 收口 + commit；②push 等用户点头（open_questions）；③人工开 http://localhost:5208 抽查 pdf.js 真浏览器渲染面（T15 curl 降级面已验，canvas 出图未覆盖）与候选墙塌缩 UI；④prod origin 白名单（rules/print 补 flutter prod origin）挂人批面，下次后端 tag deploy 前照 angular 先例补+reconcile",
+ "open_questions": [
+  "本批 15 任务 commit 是否 push 远端——等用户点头（先例 master 直提已批，push 未批）"
+ ],
  "dont": [
   "不要改 .harness/stack.json 让门变松",
   "不要给 skip 的测试挂功能 ID",
-  "不要把 testWidgets 内直 await dio（FakeAsync 挂死，纯流测试用普通 test()）"
+  "不要把 testWidgets 内直 await dio（FakeAsync 挂死，纯流测试用普通 test()）",
+  "http_mock_adapter 先注册先匹配、带体 POST 须 data: Matchers.any——UrlRequestMatcher 缺省不比 method，钉方法面必须 matchMethod: true（T8/T11 两度在案）",
+  "riverpod 3 family Notifier 同 arg 跨 scope 复用、二次挂载 build 不重跑——EEDIT 态初始化用 initState→bootstrap 驱动 + ref.read getter 规避（T8 实证指纹）",
+  "autoDispose provider 早退焚毁：关 PDF 预览回永久 spinner——订阅须上提宿主层（T12 实付指纹）"
  ],
- "last_gate_passed_at": "2026-10-07（gate exit 0：152 tests / analyze 0 / trace 53 测 35 ID inert 0）",
- "last_slice": "REQ-2026-016 M03.F09.I03 报告预览（4536ef1）",
- "pending": "GA 候选批待人工验收：REQ-2026-011（M00 租户）/ 015（SSO 授权码流，需 saas 白名单先注册）/ 016（报告预览）；验收口：lab flutter 5208 vs lab-fastapi 5201",
- "updated": "2026-10-07"
+ "last_gate_passed_at": "2026-12-13（T15 全量 gate exit 0：L0-L5 全 PASS / L2 web release 230s / L4 测试 67s / 54 功能条目 / 软告警 40 既有基线）",
+ "last_slice": "SDD 表单镜像批 T15 收官（BASE 207e53a..5fba0fa）",
+ "pending": "GA 候选批待人工验收：REQ-2026-011 / 015 / 016（旧账不变）；表单镜像批 GA 面待人工 5208 抽查后另批",
+ "updated": "2026-12-13"
 }
