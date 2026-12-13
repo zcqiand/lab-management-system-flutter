@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+- **表单页四分区重写三区落地（表单镜像批 Task 5，android ReceiptScreens.kt
+  形状镜像）**：
+  - `receipt_form_page.dart` 重写为四可折叠分区骨架（基本信息/送检信息/
+    依据与参数/备注；依据分区归 Task 7）：合同/报告名称只读下拉（关闭态显
+    `contractCode　projectName`/报告 name，未知 code 回退显 code，无占位
+    option 值空+红字，选择面=底部弹层 Flutter idiomatic，EDIT 态禁点锁死）+
+    六单位只读卡（contractSummary 带出，缺失显 `—`）+ 委托书编号
+    placeholder/必填三键错误文案逐字上屏 + 委托日期 DatePicker（UTC 取日，
+    禁裸 .toUtc()）+ 样品来源/检测类别固定值域（施工送检/现场抽样/监督抽查、
+    委托检验/见证取样/监督抽查）+ 复验方式 RetestMode label 映射
+    （无/双倍复验/原样复验）+ 取样地点/见证人四联系人（电话键盘）+ 备注。
+  - **「接收人」字段删除**：receivedBy 会话派生（VM displayName 空串回退
+    username），页面无手填入口；身份从 authControllerProvider Authed 装配。
+  - **receipt_form_controller.dart 退役**：页面改直接消费 ReceiptFormVm
+    （Task 4）；detail 页 Form Success 重载监听随之摘除（create 成功同屏切
+    EDIT 不 pop——重载缝归 Task 6 收口）。旧 4 条页面 widget 测试退役
+    （submit/防抖/省键语义已由 receipt_form_vm_test 钉死），「创建提交走
+    VM POST + saving 期禁点」迁新测试 ⑦；receipt_act「编辑入口预填」迁移到
+    新表单面（委托书编号 * 回填 + 接收人缺席）；receipt_detail「保存重载」
+    随 controller 退役（见上重载缝注）。新增 `contractsApiProvider`。
+  - 测试：页面 7 例（六断言 + 创建提交防抖），全锚 `// fn: M03.F01.I03/I04`。
 - **登录页后端选择器（表单镜像批 Task 2，android BackendSelector 同构，2026-12-13
   用户令「登录界面应该可以选后端」）**：
   - 新增 `lib/core/backend/known_backends.dart`（七栈注册表，key/label/dev 端口/

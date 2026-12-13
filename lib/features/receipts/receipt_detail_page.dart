@@ -10,7 +10,6 @@ import 'package:lab_management_system_flutter/generated/lab_shared_generated.dar
 import 'flow_status_label.dart';
 import 'receipt_detail_controller.dart';
 import 'report_preview_page.dart';
-import 'receipt_form_controller.dart';
 import 'receipt_form_page.dart';
 import 'receipt_list_controller.dart';
 import 'sample_ext_page.dart';
@@ -98,16 +97,9 @@ class _ReceiptDetailPageState extends ConsumerState<ReceiptDetailPage> {
         Navigator.of(context).pop();
       }
     });
-    // 编辑保存成功监听（终审 I-2）：编辑入口在本页（「编辑接样单」按钮），
-    // Form Success pop 回来必须重载，否则详情还是旧值「像没保存」——与 ext
-    // Saved 监听（sample_ext_page 同构）对齐：保存回详情路径都重载。
-    ref.listen<ReceiptFormState>(receiptFormControllerProvider, (prev, next) {
-      if (next is ReceiptFormSuccess) {
-        ref
-            .read(receiptDetailControllerProvider.notifier)
-            .load(id: widget.receiptId);
-      }
-    });
+    // 编辑保存成功监听随 receipt_form_controller 退役（表单镜像批 Task 5）：
+    // 新表单走 ReceiptFormVm，create 成功同屏切 EDIT 不 pop（android 正典），
+    // 本页不再依赖表单态；返回本页的重载归 Task 6 流转收口。
     final detailState = ref.watch(receiptDetailControllerProvider);
     return Scaffold(
       appBar: AppBar(

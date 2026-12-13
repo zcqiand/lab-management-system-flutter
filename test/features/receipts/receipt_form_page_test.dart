@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
-import 'package:lab_management_system_flutter/core/auth/providers.dart';
+import 'package:lab_management_system_flutter/core/auth/auth_controller.dart';
+import 'package:lab_management_system_flutter/core/auth/auth_state.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_form_page.dart';
+import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
 
@@ -16,162 +18,284 @@ SampleReceipt receiptExisting() => standardSerializers.deserializeWith(
   receiptJson(),
 )!;
 
-void main() {
-  Future<void> pumpForm(
-    WidgetTester tester,
-    Dio dio, {
-    SampleReceipt? existing,
-    DioAdapter? adapter,
-  }) async {
-    // adapter 传参用例自挂路由；不传则按 existing 挂默认回包。
-    // 0.6.1 现实：DioAdapter(dio:) 构造即接管 httpClientAdapter，晚建者胜——
-    // pumpForm 内再建一个会盖掉用例自建的 adapter（路由计数/捕获全落空）。
-    // 表单 7 必填+3 多行+按钮总高超出默认 800x600 试面，ListView sliver
-    // 视口外子项不进树（保存按钮 tap 找不到）——拉高试面（T4 同款）。
+/// 表单页 rig（Task 5 六断言）：
+/// - 会话 dio 挂合同列表/合同详情/接样单 POST；rules dio 挂三源字典 GET。
+/// - rules 域 provider 直接 override 假 client（rulesDioProvider 的
+///   AuthInterceptor 链不在本批断言面，Task 1 已有专测）。
+/// - authControllerProvider override 桩（真 AuthController.build 会读
+///   secure storage 平台通道——widget 试面没有）。
+class _Rig {
+  _Rig() {
+    for (final d in [sessionDio, rulesDio]) {
+      d.interceptors.add(probe);
+    }
+    sessionAdapter = DioAdapter(
+      dio: sessionDio,
+      matcher: const UrlRequestMatcher(),
+    );
+    rulesAdapter = DioAdapter(
+      dio: rulesDio,
+      matcher: const UrlRequestMatcher(),
+    );
+    sessionAdapter
+      ..onGet(
+        '/api/contracts',
+        (server) => server.reply(200, <String, dynamic>{
+          'items': [contractJson()],
+          'page': 1,
+          'pageSize': 200,
+          'total': 1,
+        }),
+      )
+      ..onGet(
+        '/api/contracts/c-1',
+        (server) => server.reply(200, contractJson()),
+      )
+      ..onPost('/api/receipts', (server) {
+        // 计数只认 POST：成功流转后无列表刷新（同屏切 EDIT），但按 method
+        // 过滤保持 rig 面 method 无关（UrlRequestMatcher 只比 path）。
+        server.reply(200, (RequestOptions options) {
+          if (options.method == 'POST') calls++;
+          return receiptJson();
+        });
+      });
+    rulesAdapter
+      ..onGet('/api/report-names', (server) => server.reply(200, _namesBody))
+      ..onGet(
+        '/api/inspection/standards',
+        (server) => server.reply(200, _standardsBody),
+      )
+      ..onGet(
+        '/api/inspection/parameters',
+        (server) => server.reply(200, _parametersBody),
+      );
+
+    // overrides 在 pump 内字面量构造（riverpod 3 的 Override 类型不直导出）。
+  }
+
+  final sessionDio = Dio(BaseOptions(baseUrl: 'http://localhost:5201'));
+  final rulesDio = Dio(BaseOptions(baseUrl: 'http://localhost:5214'));
+  final probe = _Probe();
+  late final DioAdapter sessionAdapter;
+  late final DioAdapter rulesAdapter;
+  int calls = 0;
+
+  Future<void> pump(WidgetTester tester, {bool edit = false}) async {
+    // 分区滚动面字段总高超出默认试面，拉高（旧表单 7 必填同坑）。
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final ad =
-        adapter ?? DioAdapter(dio: dio, matcher: const UrlRequestMatcher());
-    if (adapter == null) {
-      if (existing != null) {
-        ad.onPut(
-          '/api/receipts/r-1',
-          (server) => server.reply(200, receiptJson()),
-        );
-      } else {
-        ad.onPost(
-          '/api/receipts',
-          (server) => server.reply(200, receiptJson()),
-        );
-      }
-    }
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [dioProvider.overrideWithValue(dio)],
-        child: MaterialApp(home: ReceiptFormPage(existing: existing)),
+        overrides: [
+          receiptsApiProvider.overrideWithValue(
+            ReceiptsApi(sessionDio, standardSerializers),
+          ),
+          contractsApiProvider.overrideWithValue(
+            ContractsApi(sessionDio, standardSerializers),
+          ),
+          reportNamesApiProvider.overrideWithValue(
+            ReportNamesApi(rulesDio, standardSerializers),
+          ),
+          inspectionDictionaryApiProvider.overrideWithValue(
+            InspectionDictionaryApi(rulesDio, standardSerializers),
+          ),
+          authControllerProvider.overrideWith(_StubAuthController.new),
+        ],
+        child: MaterialApp(
+          home: ReceiptFormPage(existing: edit ? receiptExisting() : null),
+        ),
       ),
     );
+    await tester.pumpAndSettle();
   }
-
-  testWidgets('创建：必填全填 → POST 成功（// fn: M03.F01.I02 创建流）', (tester) async {
-    // fn: M03.F01.I02
-    CreateSampleReceiptRequest? captured;
-    final dio = Dio();
-    final adapter = DioAdapter(dio: dio, matcher: const UrlRequestMatcher());
-    adapter.onPost('/api/receipts', (server) {
-      // 0.6.1 现实：handler 体在注册期跑一次；per-request 副作用必须放
-      // reply 的 data callback（fetch 期执行，options.data 即请求体）。
-      // wire 形状是 JSON object（StandardJsonPlugin 把自定义 serializer 的
-      // 扁平 k/v List 转成 Map，deserializeWith 反向还原），照 Map 解。
-      // UrlRequestMatcher 默认不比 method——成功后列表刷新的 GET
-      // /api/receipts 也落本路由，捕获须按 method 过滤。
-      server.reply(200, (RequestOptions options) {
-        if (options.method == 'POST') {
-          captured = standardSerializers.deserializeWith(
-            CreateSampleReceiptRequest.serializer,
-            options.data as Map<String, dynamic>,
-          )!;
-        }
-        return receiptJson();
-      });
-    });
-    await pumpForm(tester, dio, adapter: adapter);
-    await tester.pumpAndSettle();
-    await _fillRequired(tester);
-    await tester.tap(find.byType(FilledButton));
-    await tester.pumpAndSettle();
-    expect(captured, isNotNull);
-    expect(captured!.contractId, 'c-1');
-    expect(captured!.commissionCode, 'WT-2026-099');
-  });
-
-  testWidgets('创建：必填缺失 → client 校验不上发（// fn: M03.F01.I02 校验）', (tester) async {
-    // fn: M03.F01.I02
-    var calls = 0;
-    final dio = Dio();
-    final adapter = DioAdapter(dio: dio, matcher: const UrlRequestMatcher());
-    adapter.onPost('/api/receipts', (server) {
-      // 计数放 data callback（fetch 期 per-request），放 handler 体只会在
-      // 注册期 +1，expect(calls, 0) 必挂（0.6.1 注册即执行语义）。
-      server.reply(200, (RequestOptions options) {
-        calls++;
-        return receiptJson();
-      });
-    });
-    await pumpForm(tester, dio, adapter: adapter);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(FilledButton));
-    await tester.pumpAndSettle();
-    expect(calls, 0);
-    expect(find.text('必填'), findsWidgets);
-  });
-
-  testWidgets('编辑：预填 + PUT PATCH 语义（// fn: M03.F01.I02 编辑流）', (tester) async {
-    // fn: M03.F01.I02
-    UpdateSampleReceiptRequest? captured;
-    final dio = Dio();
-    final adapter = DioAdapter(dio: dio, matcher: const UrlRequestMatcher());
-    adapter.onPut('/api/receipts/r-1', (server) {
-      // 捕获按 method 过滤（UrlRequestMatcher 不比 method，见创建流用例注）。
-      server.reply(200, (RequestOptions options) {
-        if (options.method == 'PUT') {
-          captured = standardSerializers.deserializeWith(
-            UpdateSampleReceiptRequest.serializer,
-            options.data as Map<String, dynamic>,
-          )!;
-        }
-        return receiptJson();
-      });
-    });
-    await pumpForm(tester, dio, existing: receiptExisting(), adapter: adapter);
-    await tester.pumpAndSettle();
-    expect(find.text('WT-2026-001'), findsOneWidget);
-    await tester.tap(find.byType(FilledButton));
-    await tester.pumpAndSettle();
-    expect(captured, isNotNull);
-  });
-
-  testWidgets('双提交防抖：submitting 期再点 no-op（// fn: M03.F01.I02 防抖）', (
-    tester,
-  ) async {
-    // fn: M03.F01.I02
-    var calls = 0;
-    final dio = Dio();
-    final adapter = DioAdapter(dio: dio, matcher: const UrlRequestMatcher());
-    adapter.onPost('/api/receipts', (server) {
-      // 计数在 data callback；响应挂 200ms delay——第一泵时仍在 submitting，
-      // 第二击必须 no-op，落定后 calls 仍 ==1。计数只认 POST：成功后列表
-      // 刷新的 GET /api/receipts 也落本路由（UrlRequestMatcher 不比 method）。
-      server.reply(200, (RequestOptions options) {
-        if (options.method == 'POST') calls++;
-        return receiptJson();
-      }, delay: const Duration(milliseconds: 200));
-    });
-    await pumpForm(tester, dio, adapter: adapter);
-    await _fillRequired(tester); // 不填会被 client 校验拦下，防抖无从谈起
-    await tester.tap(find.byType(FilledButton)); // 首提 → 进 submitting
-    await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    await tester.tap(find.byType(FilledButton)); // submitting 期再点
-    await tester.pump(const Duration(milliseconds: 50)); // 仍未出响应
-    expect(calls, 1);
-    await tester.pumpAndSettle(); // 响应落地 → Success → pop
-    expect(calls, 1);
-  });
 }
 
-Future<void> _fillRequired(WidgetTester tester) async {
-  Future<void> fill(String label, String text) async {
-    await tester.enterText(find.widgetWithText(TextFormField, label), text);
-  }
+/// 观测面：逐请求记 method/path（零请求/防抖断言）。
+class _Probe extends Interceptor {
+  final List<({String method, String path})> captured = [];
 
-  await fill('委托编号', 'WT-2026-099');
-  await fill('委托日期', '2026-10-06');
-  await fill('报告类别', 'xkkz');
-  await fill('接收人', '王接收');
-  await fill('样品来源', '见证取样');
-  await fill('检测性质', '常规');
-  await fill('合同 ID', 'c-1');
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    captured.add((method: options.method, path: options.uri.path));
+    handler.next(options);
+  }
+}
+
+class _StubAuthController extends AuthController {
+  @override
+  AuthState build() => const Authed(userId: 'alice', displayName: '王接收');
+}
+
+final Map<String, dynamic> _namesBody = _listBody(<Map<String, dynamic>>[
+  <String, dynamic>{
+    'code': 'xkkz',
+    'name': '普通混凝土试块',
+    'sortOrder': 1,
+    'createdAt': _now,
+    'updatedAt': _now,
+  },
+], 200);
+final Map<String, dynamic> _standardsBody = _listBody(<Map<String, dynamic>>[
+  <String, dynamic>{
+    'code': 'GB-1',
+    'name': 'GB/T 50081-2019',
+    'status': 'active',
+    'sortOrder': 1,
+    'createdAt': _now,
+    'updatedAt': _now,
+  },
+], 200);
+final Map<String, dynamic> _parametersBody = _listBody(<Map<String, dynamic>>[
+  <String, dynamic>{
+    'code': 'P-1',
+    'name': '抗压强度',
+    'sourceType': 'official',
+    'sortOrder': 1,
+    'createdAt': _now,
+    'updatedAt': _now,
+  },
+], 1000);
+const _now = '2026-12-12T00:00:00Z';
+
+Map<String, dynamic> _listBody(
+  List<Map<String, dynamic>> items,
+  int pageSize,
+) => <String, dynamic>{
+  'items': items,
+  'page': 1,
+  'pageSize': pageSize,
+  'total': items.length,
+};
+
+/// 今天（UTC 取日，与 VM 同构——测试侧自算期望值）。
+String _todayString() {
+  final now = DateTime.now();
+  final m = now.month.toString().padLeft(2, '0');
+  final d = now.day.toString().padLeft(2, '0');
+  return '${now.year.toString().padLeft(4, '0')}-$m-$d';
+}
+
+Future<void> _selectOption(
+  WidgetTester tester,
+  Key fieldKey,
+  String label,
+) async {
+  await tester.tap(find.byKey(fieldKey));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets(
+    '① 合同/报告名称下拉选项来自 contracts/sources，关闭态显 name（// fn: M03.F01.I03）',
+    (tester) async {
+      // fn: M03.F01.I03
+      final rig = _Rig();
+      await rig.pump(tester);
+
+      await _selectOption(
+        tester,
+        const Key('form_contract_select'),
+        'HT-001　工程名称甲',
+      );
+      // 选合同带出六单位只读卡（contractSummary 落位）。
+      expect(find.byKey(const Key('form_units_card')), findsOneWidget);
+
+      await _selectOption(tester, const Key('form_report_select'), '普通混凝土试块');
+      // 关闭态显 name 非 code（android DropdownField 同构）。
+      expect(find.text('普通混凝土试块'), findsWidgets);
+    },
+  );
+
+  testWidgets('② EDIT 态合同/报告名称两下拉禁用（// fn: M03.F01.I04）', (tester) async {
+    // fn: M03.F01.I04
+    final rig = _Rig();
+    await rig.pump(tester, edit: true);
+
+    await tester.tap(find.byKey(const Key('form_contract_select')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('form_select_sheet')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('form_report_select')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('form_select_sheet')), findsNothing);
+  });
+
+  testWidgets('③ 六单位卡渲染 contractSummary，缺失单位显 —（// fn: M03.F01.I04）', (
+    tester,
+  ) async {
+    // fn: M03.F01.I04
+    final rig = _Rig();
+    await rig.pump(tester, edit: true);
+
+    // contractSummary 从 GET /api/contracts/c-1 带出（loadForEdit）。
+    expect(find.byKey(const Key('form_units_card')), findsOneWidget);
+    expect(find.text('工程名称甲'), findsOneWidget);
+    expect(find.text('委托单位甲'), findsOneWidget);
+    expect(find.text('监理单位甲'), findsOneWidget);
+    expect(find.text('施工单位甲'), findsOneWidget);
+    expect(find.text('见证单位甲'), findsOneWidget);
+    // fixture 无 buildingUnit（建设单位）→ 缺失显 —（DetailRow 同款）。
+    expect(find.text('—'), findsOneWidget);
+  });
+
+  testWidgets('④ 委托日期默认今天（UTC 取日）（// fn: M03.F01.I03）', (tester) async {
+    // fn: M03.F01.I03
+    final rig = _Rig();
+    await rig.pump(tester);
+
+    expect(find.text(_todayString()), findsOneWidget);
+  });
+
+  testWidgets('⑤ 必填缺→保存拦下三键错误文案逐字上屏零请求（// fn: M03.F01.I03）', (tester) async {
+    // fn: M03.F01.I03
+    final rig = _Rig();
+    await rig.pump(tester);
+
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('请选择合同'), findsOneWidget);
+    expect(find.text('请选择报告名称'), findsOneWidget);
+    expect(find.text('委托书编号必填'), findsOneWidget);
+    expect(rig.probe.captured.where((r) => r.method == 'POST'), isEmpty);
+  });
+
+  testWidgets('⑥ 「接收人」字段不存在（会话派生只读，正典删除）（// fn: M03.F01.I03）', (tester) async {
+    // fn: M03.F01.I03
+    final rig = _Rig();
+    await rig.pump(tester);
+
+    expect(find.text('接收人'), findsNothing);
+  });
+
+  testWidgets('⑦ 创建：三键填齐 → POST 捕获；saving 期按钮禁点防抖（// fn: M03.F01.I03）', (
+    tester,
+  ) async {
+    // fn: M03.F01.I03
+    final rig = _Rig();
+    await rig.pump(tester);
+
+    await _selectOption(
+      tester,
+      const Key('form_contract_select'),
+      'HT-001　工程名称甲',
+    );
+    await _selectOption(tester, const Key('form_report_select'), '普通混凝土试块');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, '委托书编号 *'),
+      'WT-2026-099',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pump(); // 在途：saving=true 按钮禁点（文案翻「保存中…」，按 type 取）
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(button.onPressed, isNull, reason: 'saving 期保存钮禁点');
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(rig.calls, 1, reason: 'saving 门拦下第二击');
+    await tester.pumpAndSettle();
+    expect(rig.calls, 1);
+  });
 }

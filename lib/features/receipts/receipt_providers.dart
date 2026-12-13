@@ -14,6 +14,12 @@ final receiptsApiProvider = Provider<ReceiptsApi>(
   (ref) => ReceiptsApi(ref.watch(dioProvider), standardSerializers),
 );
 
+/// 合同 client（表单合同下拉/EDIT contractSummary 带出真源；android
+/// loadFormContracts 同源）。
+final contractsApiProvider = Provider<ContractsApi>(
+  (ref) => ContractsApi(ref.watch(dioProvider), standardSerializers),
+);
+
 final samplesApiProvider = Provider<SamplesApi>(
   (ref) => SamplesApi(ref.watch(dioProvider), standardSerializers),
 );

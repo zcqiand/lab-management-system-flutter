@@ -8,6 +8,7 @@ import 'package:lab_management_system_flutter/core/auth/auth_controller.dart';
 import 'package:lab_management_system_flutter/core/auth/auth_state.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_detail_page.dart';
+import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
 
@@ -52,6 +53,16 @@ void main() {
                 ? _AuthedNamedController.new
                 : _AuthedNoNameController.new,
           ),
+          // rules 域两 client 重挂本 dio（表单镜像批 Task 5：详情「编辑接样单」
+          // push 表单页会装配三源 provider——真版挂 rulesDio，纯 `flutter test`
+          // 无 dart-define 基址为空串，请求全落 DioException。表单页 fail-soft
+          // 能扛，但重挂本 dio 让三源 mock 可控、用例面稳定）。
+          reportNamesApiProvider.overrideWithValue(
+            ReportNamesApi(dio, standardSerializers),
+          ),
+          inspectionDictionaryApiProvider.overrideWithValue(
+            InspectionDictionaryApi(dio, standardSerializers),
+          ),
         ],
         child: const MaterialApp(home: ReceiptDetailPage(receiptId: 'r-1')),
       ),
@@ -78,6 +89,35 @@ void main() {
       // 会和 act 按钮组的 find.text 撞车。
       (server) => server.reply(200, <dynamic>[]), // G-4：裸集合带 <dynamic>
     );
+    // 表单镜像批 Task 5：「编辑接样单」push 表单页后的启动装载面（合同列表/
+    // 合同详情/三源字典）。UrlRequestMatcher 只比 path，同路径不同 query 合一。
+    adapter
+      ..onGet(
+        '/api/contracts',
+        (server) => server.reply(200, <String, dynamic>{
+          'items': [contractJson()],
+          'page': 1,
+          'pageSize': 200,
+          'total': 1,
+        }),
+      )
+      ..onGet(
+        '/api/contracts/c-1',
+        (server) => server.reply(200, contractJson()),
+      )
+      ..onGet(
+        '/api/report-names',
+        (server) => server.reply(200, _formSourcesListBody('xkkz', '普通混凝土试块')),
+      )
+      ..onGet(
+        '/api/inspection/standards',
+        (server) =>
+            server.reply(200, _formSourcesListBody('GB-1', 'GB/T 50081')),
+      )
+      ..onGet(
+        '/api/inspection/parameters',
+        (server) => server.reply(200, _formSourcesListBody('P-1', '抗压强度')),
+      );
     adapter.onGet(
       '/api/samples',
       (server) => server.reply(200, samplesListJson([])),
@@ -184,10 +224,34 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('编辑接样单'));
     await tester.pumpAndSettle();
-    expect(find.text('判定依据（每行一项）'), findsOneWidget); // 表单页已进栈
+    // 表单镜像批 Task 5 重写后的表单面：EDIT 态标题翻「编辑接样单」
+    //（loadForEdit 同屏回填），委托书编号经 _BoundTextField 外部回填。
+    expect(find.text('委托书编号 *'), findsOneWidget);
     final codeField = tester.widget<TextFormField>(
-      find.widgetWithText(TextFormField, '委托编号'),
+      find.widgetWithText(TextFormField, '委托书编号 *'),
     );
     expect(codeField.controller!.text, 'WT-2026-001'); // existing 预填
+    // 正典删除「接收人」手填字段（receivedBy 会话派生只读）。
+    expect(find.text('接收人'), findsNothing);
   });
 }
+
+/// 三源字典最小列表体（表单启动装载 mock 用）。
+Map<String, dynamic> _formSourcesListBody(String code, String name) =>
+    <String, dynamic>{
+      'items': [
+        {
+          'code': code,
+          'name': name,
+          'sortOrder': 1,
+          'createdAt': '2026-12-12T00:00:00Z',
+          'updatedAt': '2026-12-12T00:00:00Z',
+          if (code == 'xkkz') 'extFields': <dynamic>[],
+          if (code == 'GB-1') 'status': 'active',
+          if (code == 'P-1') 'sourceType': 'official',
+        },
+      ],
+      'page': 1,
+      'pageSize': 200,
+      'total': 1,
+    };
