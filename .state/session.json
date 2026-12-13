@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "project": "lab-management-system-flutter",
- "current_task": "SDD 表单镜像批 15/15 收官 + 终审 merge-yes；收口后 restore whoami 自愈 bug 修复（032cd62，用户 live 二报 act 三钮全灰）已 gate 绿待 push 人批",
+ "current_task": "表单镜像批+restore whoami 修复全部收官并已 push（flutter d98f40c / print 027e088 / suite gitlink 4ef2e91，2026-12-13 用户批 push）",
  "done": [
   "Phase 0b 仓复刻（镜像登记 M00/M01/M03 + 全门绿）",
   "REQ-2026-001 原生登录切片 GA（tag v0.2.0-20261006）",
@@ -14,10 +14,8 @@
   "T15 收官（本任务）：全量 gate exit 0（L0-L5 全 PASS，54 功能条目引用完整，软告警 40 既有基线面）+ live 冒烟全绿——五端口探活 / 5201 native-login 会话链 / rules 三源字典 111/727/111 非空 / print 渲染链 30 模板→schema 89 键→render 224KB %PDF-1.7 / 5208 装载+window.pdfjsLib 面 / 5208 origin CORS 双后端预检通过；冒烟过程件 _work/t15/（gitignored）",
   "restore whoami 自愈修复（032cd62）：restore 原 const Authed() 双空身份→队列 act 三钮全灰（android 正典 AuthViewModel.restore 有 whoami 自愈，flutter 漏镜像）；4 新用例红转绿+account 两用例 meCount +1；242 测绿+gate L0-L5 绿"
  ],
- "next": "①push 等用户点头；②人工开 http://localhost:5208 复验：刷新后勾选审核中行→审核通过应可用（032cd62 已上 5208）；③终审搭车 12 项归拢 follow-up 小批（优先 T8②/T9③）；④prod origin 白名单（rules/print 补 flutter prod origin）下次后端 tag deploy 前补+reconcile",
- "open_questions": [
-  "本批 15 任务 commit 是否 push 远端——等用户点头（先例 master 直提已批，push 未批）"
- ],
+ "next": "①人工 5208 复验（登录/审核按钮亮/PDF 预览 canvas）；②终审搭车 12 项归拢 follow-up 小批（优先 T8②/T9③）；③prod origin 白名单（rules/print 补 flutter prod origin）下次后端 tag deploy 前补+reconcile",
+ "open_questions": [],
  "dont": [
   "不要改 .harness/stack.json 让门变松",
   "不要给 skip 的测试挂功能 ID",
