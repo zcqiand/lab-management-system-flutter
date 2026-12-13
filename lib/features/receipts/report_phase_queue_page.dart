@@ -40,13 +40,7 @@ class _PhaseUi {
 }
 
 _PhaseUi _phaseUi(FlowStatus phase) => switch (phase) {
-  FlowStatus.review => const _PhaseUi(
-    '报告审核',
-    '审核通过',
-    '退回数据录入',
-    '审核中',
-    '已审核',
-  ),
+  FlowStatus.review => const _PhaseUi('报告审核', '审核通过', '退回数据录入', '审核中', '已审核'),
   FlowStatus.approval => const _PhaseUi('报告批准', '批准', '退回审核', '批准中', '已批准'),
   _ => const _PhaseUi('报告流程', '提交', '退回', '进行中', '已完成'),
 };

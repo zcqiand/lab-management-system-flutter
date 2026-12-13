@@ -66,32 +66,31 @@ void main() {
     expect(find.text('重试'), findsOneWidget);
   });
 
-  testWidgets(
-    '搜索只留关键字：无「合同 ID」框，关键字回车触发 load（2026-12-13 用户令③）',
-    (tester) async {
-      // fn: M03.F01.I01
-      // query 捕获断言走 wire 形状（T5 配方）；合同 ID 框退役后 wire 上
-      // 不应再出现 contractId。
-      final (dio, adapter) = receiptRig();
-      final queries = <Map<String, String>>[];
-      adapter.onGet('/api/receipts', (server) {
-        server.reply(200, (RequestOptions options) {
-          queries.add(options.uri.queryParameters);
-          return receiptListJson([receiptJson(id: 'r-1')]);
-        });
+  testWidgets('搜索只留关键字：无「合同 ID」框，关键字回车触发 load（2026-12-13 用户令③）', (
+    tester,
+  ) async {
+    // fn: M03.F01.I01
+    // query 捕获断言走 wire 形状（T5 配方）；合同 ID 框退役后 wire 上
+    // 不应再出现 contractId。
+    final (dio, adapter) = receiptRig();
+    final queries = <Map<String, String>>[];
+    adapter.onGet('/api/receipts', (server) {
+      server.reply(200, (RequestOptions options) {
+        queries.add(options.uri.queryParameters);
+        return receiptListJson([receiptJson(id: 'r-1')]);
       });
-      await pumpList(tester, dio);
-      expect(queries.single.isEmpty, isTrue); // 初载无过滤参数
-      expect(find.widgetWithText(TextField, '合同 ID'), findsNothing);
+    });
+    await pumpList(tester, dio);
+    expect(queries.single.isEmpty, isTrue); // 初载无过滤参数
+    expect(find.widgetWithText(TextField, '合同 ID'), findsNothing);
 
-      await tester.enterText(find.widgetWithText(TextField, '关键词'), '示例');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(queries.length, 2);
-      expect(queries.last['keyword'], '示例');
-      expect(queries.last.containsKey('contractId'), isFalse);
-    },
-  );
+    await tester.enterText(find.widgetWithText(TextField, '关键词'), '示例');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(queries.length, 2);
+    expect(queries.last['keyword'], '示例');
+    expect(queries.last.containsKey('contractId'), isFalse);
+  });
 
   testWidgets('三态过滤收窄：恰三枚选项，选「已接样」wire 带 filter=submitted（2026-12-13 用户令④）', (
     tester,

@@ -154,10 +154,7 @@ class _TaskQueuePageState extends ConsumerState<TaskQueuePage> {
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text('全部'),
-                  ),
+                  DropdownMenuItem<String?>(value: null, child: Text('全部')),
                   DropdownMenuItem<String?>(
                     value: 'not_yet',
                     child: Text('分配中'),

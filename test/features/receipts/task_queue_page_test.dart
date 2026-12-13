@@ -153,53 +153,54 @@ void main() {
     expect(find.text('安排检测'), findsOneWidget);
   });
 
-  testWidgets('三态过滤：选「分配中」filter=not_yet，「已分配」filter=submitted（2026-12-13 用户令④）', (
-    tester,
-  ) async {
-    // fn: M03.F02.I01
-    // 队列钉死 flowStatus=task_assignment 不变；三态粗过滤走 filter 参数
-    // （同端点生成 API 已支持）。文案按用户令逐字：全部/分配中/已分配
-    // （android 正典=全部/未分配/已分配，覆令差异挂账）。
-    final (dio, adapter) = receiptRig();
-    final queries = <Map<String, String>>[];
-    adapter.onGet('/api/receipts', (server) {
-      server.reply(200, (RequestOptions options) {
-        queries.add(options.uri.queryParameters);
-        return taskQueueJson([receiptInTaskAssignmentJson()]);
+  testWidgets(
+    '三态过滤：选「分配中」filter=not_yet，「已分配」filter=submitted（2026-12-13 用户令④）',
+    (tester) async {
+      // fn: M03.F02.I01
+      // 队列钉死 flowStatus=task_assignment 不变；三态粗过滤走 filter 参数
+      // （同端点生成 API 已支持）。文案按用户令逐字：全部/分配中/已分配
+      // （android 正典=全部/未分配/已分配，覆令差异挂账）。
+      final (dio, adapter) = receiptRig();
+      final queries = <Map<String, String>>[];
+      adapter.onGet('/api/receipts', (server) {
+        server.reply(200, (RequestOptions options) {
+          queries.add(options.uri.queryParameters);
+          return taskQueueJson([receiptInTaskAssignmentJson()]);
+        });
       });
-    });
-    await pumpQueue(tester, dio);
-    expect(queries.single['flowStatus'], 'task_assignment');
-    expect(queries.single.containsKey('filter'), isFalse); // 初载=全部
+      await pumpQueue(tester, dio);
+      expect(queries.single['flowStatus'], 'task_assignment');
+      expect(queries.single.containsKey('filter'), isFalse); // 初载=全部
 
-    await tester.tap(find.byType(DropdownButtonFormField<String?>));
-    await tester.pumpAndSettle();
-    final optionTexts = tester
-        .widgetList<Text>(
-          find.descendant(
-            of: find.byType(DropdownMenuItem<String?>),
-            matching: find.byType(Text),
-          ),
-        )
-        .map((t) => t.data)
-        .toSet();
-    // 恰三枚（set 去重：关闭态按钮自显的选中项也匹配 DropdownMenuItem）。
-    expect(optionTexts, {'全部', '分配中', '已分配'});
+      await tester.tap(find.byType(DropdownButtonFormField<String?>));
+      await tester.pumpAndSettle();
+      final optionTexts = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(DropdownMenuItem<String?>),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((t) => t.data)
+          .toSet();
+      // 恰三枚（set 去重：关闭态按钮自显的选中项也匹配 DropdownMenuItem）。
+      expect(optionTexts, {'全部', '分配中', '已分配'});
 
-    await tester.tap(find.text('分配中').last);
-    await tester.pumpAndSettle();
-    expect(queries.length, 2);
-    expect(queries.last['filter'], 'not_yet');
-    expect(queries.last['flowStatus'], 'task_assignment');
+      await tester.tap(find.text('分配中').last);
+      await tester.pumpAndSettle();
+      expect(queries.length, 2);
+      expect(queries.last['filter'], 'not_yet');
+      expect(queries.last['flowStatus'], 'task_assignment');
 
-    await tester.tap(find.byType(DropdownButtonFormField<String?>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('已分配').last);
-    await tester.pumpAndSettle();
-    expect(queries.length, 3);
-    expect(queries.last['filter'], 'submitted');
-    expect(queries.last['flowStatus'], 'task_assignment');
-  });
+      await tester.tap(find.byType(DropdownButtonFormField<String?>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('已分配').last);
+      await tester.pumpAndSettle();
+      expect(queries.length, 3);
+      expect(queries.last['filter'], 'submitted');
+      expect(queries.last['flowStatus'], 'task_assignment');
+    },
+  );
 
   testWidgets('接样列表 appbar 入口已退役：顶栏无「任务分配」（2026-12-13 用户令②，翻转）', (
     tester,

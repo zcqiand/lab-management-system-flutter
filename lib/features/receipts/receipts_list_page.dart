@@ -59,11 +59,7 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
     final f = _filters;
     return ref
         .read(receiptListControllerProvider.notifier)
-        .load(
-          filter: f.filter,
-          keyword: f.keyword,
-          silent: true,
-        );
+        .load(filter: f.filter, keyword: f.keyword, silent: true);
   }
 
   @override
@@ -124,10 +120,7 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text('全部'),
-                  ),
+                  DropdownMenuItem<String?>(value: null, child: Text('全部')),
                   DropdownMenuItem<String?>(
                     value: 'not_yet',
                     child: Text('接样中'),

@@ -202,9 +202,7 @@ void main() {
     expect(store.read(), completion(isNull));
   });
 
-  testWidgets('登录页：SSO 入口已退役——无「SSO 登录」按钮（2026-12-13 用户令①，翻转）', (
-    tester,
-  ) async {
+  testWidgets('登录页：SSO 入口已退役——无「SSO 登录」按钮（2026-12-13 用户令①，翻转）', (tester) async {
     final (dio, _) = rig();
     final rec = _RecordingSsoFlow();
     await pumpLogin(tester, dio, ssoFlow: rec);
