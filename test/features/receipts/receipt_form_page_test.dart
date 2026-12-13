@@ -403,4 +403,59 @@ void main() {
       expect(pulls, 1, reason: 'create 成功切 EDIT 后按新 id 补拉一次');
     },
   );
+
+  testWidgets('⑩ 保存在途卸载表单：success 流转不触发补拉、无 unhandled 异常（// fn: M03.F01.I03）', (
+    tester,
+  ) async {
+    // fn: M03.F01.I03
+    // 评审 Round 1 Important 回归钉：保存后立即返回（pop），POST 在卸载后
+    // 才回——VM success 流 onStateChanged 打到已 dispose 的 State 上，补拉
+    // 的 ref.read 是 unhandled async 异常源（mounted 门必须是第一道）。
+    final rig = _Rig();
+    final nav = _NavProbe();
+    await rig.pump(tester, navObserver: nav);
+    await tester.tap(find.text('打开表单'));
+    await tester.pumpAndSettle();
+
+    // 后注册顶掉 rig 默认 POST：delay 1500ms，保证回包落在卸载之后。
+    rig.sessionAdapter.onPost(
+      '/api/receipts',
+      (server) => server.reply(
+        200,
+        receiptJson(),
+        delay: const Duration(milliseconds: 1500),
+      ),
+    );
+
+    await _selectOption(
+      tester,
+      const Key('form_contract_select'),
+      'HT-001　工程名称甲',
+    );
+    await _selectOption(tester, const Key('form_report_select'), '普通混凝土试块');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, '委托书编号 *'),
+      'WT-2026-099',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pump(); // POST 在途
+    await tester.pageBack(); // 立即返回（卸载表单路由）
+    // 三拍分离（实测指纹）：pageBack 的 tap 与 pop 动画启动同帧——动画要
+    // 到下一帧才起跑，先 pump 一帧处理 tap，再 pump 时长走完动画（元素真
+    // 卸载，前置断言钉死），最后越过回包时点。回包 delay=1500ms 留足余量。
+    await tester.pump(); // 处理 tap：pop 动画启动
+    await tester.pump(const Duration(milliseconds: 500)); // 动画完成、元素卸载
+    expect(
+      find.byType(ReceiptFormPage),
+      findsNothing,
+      reason: '前置：回包到达前表单元素已卸载',
+    );
+    await tester.pump(const Duration(milliseconds: 1200)); // 回包落到已卸载 State
+    await tester.pumpAndSettle();
+
+    final pulls = rig.probe.captured
+        .where((r) => r.method == 'GET' && r.path == '/api/receipts/r-1')
+        .length;
+    expect(pulls, 0, reason: '卸载后 success 流转不得触发补拉');
+  });
 }

@@ -86,10 +86,14 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
       contracts: contracts,
       currentUser: _identityOf(ref.read(authControllerProvider)),
       onStateChanged: (s) {
+        // 卸载守卫第一道（评审 Round 1 Important）：保存后立即返回、POST 在
+        // pop 之后才回——success 流 onStateChanged 打到已 dispose 的 State，
+        // ref.read=unhandled async 异常源；mounted 门必须先于补拉与 setState。
+        if (!mounted) return;
         // EDIT 态（loadForEdit 或 create 同屏切 EDIT）id 到位即补拉 receipt
         // 本体（防重入守卫在 _ensureSampleReceipt，每次状态更新都过一道）。
         _ensureSampleReceipt(s);
-        if (mounted) setState(() {});
+        setState(() {});
       },
     );
     setState(() {

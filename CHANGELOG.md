@@ -18,6 +18,13 @@
     后注册顶掉 list GET）；详情 pop 回按 id 重载（锚推入后基线计数，补拉
     与重载同路径分流）。红先：四新测首跑红（pop=2 弹层误计/补拉 0/列表
     0 刷新/详情 0 重载），实现后绿。全量 179 例 + gate exit 0。
+  - **评审 Round 1 Important 修复**：`onStateChanged` 卸载守卫置首——保存后
+    立即返回、POST 在 pop 后才回的场景，success 流打到已 dispose 的 State
+    （`ref.read`/`setState` after dispose=unhandled 异常源）；mounted 门先于
+    补拉与 setState。回归钉 ⑩（保存在途卸载表单：三拍分离实测指纹——pageBack
+    tap 与 pop 动画同帧，须先 pump 一帧起跑动画再 pump 时长走完；回包 delay
+    1500ms + 前置断言「回包前元素已卸载」），守卫摘除复验=红（setState after
+    dispose 实锤）、复挂=绿。全量 180 例 + gate exit 0。
 - **表单页四分区重写三区落地（表单镜像批 Task 5，android ReceiptScreens.kt
   形状镜像）**：
   - `receipt_form_page.dart` 重写为四可折叠分区骨架（基本信息/送检信息/
