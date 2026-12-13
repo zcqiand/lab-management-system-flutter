@@ -29,3 +29,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # grid manifest 29 份（报告 PDF 预览链 Task 10；逐字节拷自 react src/data/templates，
+  # android app/src/main/assets/templates 先例同源；注册表见 lib template_registry.dart）
+  assets:
+    - assets/templates/
