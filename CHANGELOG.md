@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- **rules/print 独立基址 + 字典 provider 重挂（表单镜像批 Task 1）**：新增
+  dart-define 键 `RULES_API_BASE_URL`/`PRINT_API_BASE_URL`（AppConfig 两 getter
+  + validate() 扩两条 fail-fast，禁默认值兜底）；receipt_providers 拆
+  rulesDioProvider/printDioProvider 独立 dio（AuthInterceptor 同 store/guard，
+  新增可选 SessionRefresh 回调——401 单飞换发+单次重放，refresh 域绑会话
+  dio，刷新域=会话基址硬不变式，android PrintWire/ReportPdfPreviewWire 镜像）；
+  reportNames/inspectionDictionary/新增 technicalRequirements 三 provider 重挂
+  rulesDio（nextjs 同名路由 2026-11-24 物理删除，会话 dio 死路径），新增
+  printApiProvider 挂 printDio。测试：config 三 validator 红-绿 +
+  rules/print dio baseUrl 缝断言 + refresh 打会话基址/失败落 guard 两链。
+  消费侧测试（report_preview/sample_ext_page）补 rulesDioProvider override。
+  **注意：启动命令须补传两新键，validate() 缺键即崩**（launch 文档随 Task 2
+  API_BASE_URL 退役批同刷）。
 - **接样单列表「新建」入口回归（2026-12-13 用户令，gap 1 对齐批，android 正典）**：
   2026-12-11 列表只读面退役翻转——AppBar actions 头部区行尾右对齐 FilledButton
   「新建」（文案随 android 扫尾批 WP-A 短文案，filled 实心与表单保存条提交钮同款），

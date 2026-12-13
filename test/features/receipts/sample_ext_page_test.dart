@@ -7,6 +7,7 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/ext_field_def.dart';
+import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/sample_ext_controller.dart';
 import 'package:lab_management_system_flutter/features/receipts/sample_ext_page.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
@@ -31,7 +32,11 @@ void main() {
   Future<void> pumpExt(WidgetTester tester, {Sample? sample}) async {
     sampleUsed = sample ?? sampleWithExt;
     container = ProviderContainer(
-      overrides: [dioProvider.overrideWithValue(dio)],
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        // reportNames 重挂 rulesDio（Task 1）：同 dio 复用同一 adapter 路由面。
+        rulesDioProvider.overrideWithValue(dio),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -284,7 +289,11 @@ void main() {
     });
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [dioProvider.overrideWithValue(dio)],
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          // reportNames 重挂 rulesDio（Task 1）：同 dio 复用同一 adapter 路由面。
+          rulesDioProvider.overrideWithValue(dio),
+        ],
         child: MaterialApp(
           home: Builder(
             builder: (context) => TextButton(

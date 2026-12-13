@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
+import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/report_preview_controller.dart';
 import 'package:lab_management_system_flutter/features/receipts/report_preview_page.dart';
 
@@ -60,7 +61,11 @@ void main() {
       );
     });
     final container = ProviderContainer(
-      overrides: [dioProvider.overrideWithValue(dio)],
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        // reportNames 重挂 rulesDio（Task 1）：同 dio 复用同一 adapter 路由面。
+        rulesDioProvider.overrideWithValue(dio),
+      ],
     );
     return (container, adapter);
   }
@@ -87,7 +92,11 @@ void main() {
       );
     });
     final container = ProviderContainer(
-      overrides: [dioProvider.overrideWithValue(dio)],
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        // reportNames 重挂 rulesDio（Task 1）：同 dio 复用同一 adapter 路由面。
+        rulesDioProvider.overrideWithValue(dio),
+      ],
     );
     return (container, adapter);
   }
@@ -110,7 +119,11 @@ void main() {
   Future<void> pumpPreview(WidgetTester tester, Dio dio) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [dioProvider.overrideWithValue(dio)],
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          // reportNames 重挂 rulesDio（Task 1）：同 dio 复用同一 adapter 路由面。
+          rulesDioProvider.overrideWithValue(dio),
+        ],
         child: const MaterialApp(
           home: ReportPreviewPage(receiptId: 'r-1', categoryCode: 'xkkz'),
         ),
@@ -171,7 +184,11 @@ void main() {
       );
     });
     final container = ProviderContainer(
-      overrides: [dioProvider.overrideWithValue(dio)],
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        // reportNames 重挂 rulesDio（Task 1）：同 dio 复用同一 adapter 路由面。
+        rulesDioProvider.overrideWithValue(dio),
+      ],
     );
     addTearDown(container.dispose);
     await loadPreview(container);
@@ -223,7 +240,11 @@ void main() {
       );
     });
     final container = ProviderContainer(
-      overrides: [dioProvider.overrideWithValue(dio)],
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        // reportNames 重挂 rulesDio（Task 1）：同 dio 复用同一 adapter 路由面。
+        rulesDioProvider.overrideWithValue(dio),
+      ],
     );
     addTearDown(container.dispose);
     await pumpPreview(tester, dio);
