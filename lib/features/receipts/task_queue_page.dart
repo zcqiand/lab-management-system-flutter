@@ -32,6 +32,11 @@ class TaskQueuePage extends ConsumerStatefulWidget {
 class _TaskQueuePageState extends ConsumerState<TaskQueuePage> {
   final _keywordCtrl = TextEditingController();
 
+  /// 三态粗过滤（2026-12-13 用户令④，android ReceiptFilter 同语义）：
+  /// null=全部 / 'not_yet'（分配中）/ 'submitted'（已分配）；队列钉死
+  /// flowStatus=task_assignment 不变，filter 叠加。
+  String? _filter;
+
   @override
   void initState() {
     super.initState();
@@ -57,14 +62,14 @@ class _TaskQueuePageState extends ConsumerState<TaskQueuePage> {
     final kw = _keywordCtrl.text.trim();
     await ref
         .read(taskQueueControllerProvider.notifier)
-        .load(keyword: kw.isEmpty ? null : kw, silent: true);
+        .load(keyword: kw.isEmpty ? null : kw, filter: _filter, silent: true);
   }
 
   void _submitKeyword() {
     final kw = _keywordCtrl.text.trim();
     ref
         .read(taskQueueControllerProvider.notifier)
-        .load(keyword: kw.isEmpty ? null : kw);
+        .load(keyword: kw.isEmpty ? null : kw, filter: _filter);
   }
 
   @override
@@ -134,6 +139,41 @@ class _TaskQueuePageState extends ConsumerState<TaskQueuePage> {
               onSubmitted: (_) => _submitKeyword(),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: DropdownButtonFormField<String?>(
+                // 三态过滤（2026-12-13 用户令④）：全部/分配中/已分配
+                // （文案按用户令逐字，覆令差异 vs android 正典
+                // 「未分配/已分配」挂账）；initialValue 同义替换废弃 value。
+                initialValue: _filter,
+                decoration: const InputDecoration(
+                  labelText: '状态',
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                ),
+                items: const [
+                  DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('全部'),
+                  ),
+                  DropdownMenuItem<String?>(
+                    value: 'not_yet',
+                    child: Text('分配中'),
+                  ),
+                  DropdownMenuItem<String?>(
+                    value: 'submitted',
+                    child: Text('已分配'),
+                  ),
+                ],
+                onChanged: (v) {
+                  setState(() => _filter = v);
+                  _submitKeyword();
+                },
+              ),
+            ),
+          ),
           Expanded(
             child: switch (queueState) {
               TaskQueueLoading() => const Center(
@@ -159,7 +199,11 @@ class _TaskQueuePageState extends ConsumerState<TaskQueuePage> {
                     final kw = _keywordCtrl.text.trim();
                     return ref
                         .read(taskQueueControllerProvider.notifier)
-                        .load(keyword: kw.isEmpty ? null : kw, silent: true);
+                        .load(
+                          keyword: kw.isEmpty ? null : kw,
+                          filter: _filter,
+                          silent: true,
+                        );
                   },
                   child: ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),

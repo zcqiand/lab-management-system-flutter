@@ -22,7 +22,10 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
   // 过滤值留页侧（I-1，spec §3）：文本未提交不算过滤，提交/下拉改动才
   // 触发 load；刷新从同一来源取参，保证「所见即所刷」。
   final _keywordCtrl = TextEditingController();
-  FlowStatus? _flowStatus;
+
+  /// 三态粗过滤（2026-12-13 用户令④，android ReceiptFilter 同语义）：
+  /// null=全部 / 'not_yet'（接样中）/ 'submitted'（已接样）。
+  String? _filter;
 
   @override
   void initState() {
@@ -38,8 +41,8 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
     super.dispose();
   }
 
-  ({FlowStatus? flowStatus, String? keyword}) get _filters => (
-    flowStatus: _flowStatus,
+  ({String? filter, String? keyword}) get _filters => (
+    filter: _filter,
     keyword: _keywordCtrl.text.trim().isEmpty ? null : _keywordCtrl.text.trim(),
   );
 
@@ -47,7 +50,7 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
     final f = _filters;
     ref
         .read(receiptListControllerProvider.notifier)
-        .load(flowStatus: f.flowStatus, keyword: f.keyword);
+        .load(filter: f.filter, keyword: f.keyword);
   }
 
   /// 下拉刷新（保过滤器，终审 T5a 收口）：以过滤区当前值 silent 刷新，
@@ -57,7 +60,7 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
     return ref
         .read(receiptListControllerProvider.notifier)
         .load(
-          flowStatus: f.flowStatus,
+          filter: f.filter,
           keyword: f.keyword,
           silent: true,
         );
@@ -108,30 +111,34 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: DropdownButtonFormField<FlowStatus?>(
-                // value: 已废弃（v3.33 后）——initialValue 同义替换
-                // （sample_ext_page 同注）；onChanged 后字段自管内部态。
-                initialValue: _flowStatus,
+              child: DropdownButtonFormField<String?>(
+                // 三态粗过滤（2026-12-13 用户令④，android ReceiptFilter 同
+                // 语义）：全部/接样中/已接样（文案按用户令逐字，覆令差异
+                // vs android/web 正典「未提交/已提交」挂账）；8 值环节下拉
+                // 退役。value: 已废弃（v3.33 后）——initialValue 同义替换；
+                // onChanged 后字段自管内部态。
+                initialValue: _filter,
                 decoration: const InputDecoration(
-                  labelText: '环节',
+                  labelText: '状态',
                   isDense: true,
                   border: OutlineInputBorder(),
                 ),
-                items: [
-                  const DropdownMenuItem<FlowStatus?>(
+                items: const [
+                  DropdownMenuItem<String?>(
                     value: null,
                     child: Text('全部'),
                   ),
-                  // FlowStatus 是 EnumClass：values 是 BuiltSet 非 List（G-12
-                  // 全 8 值，标签复用 flowStatusLabel，漏值测试先红）。
-                  for (final s in FlowStatus.values)
-                    DropdownMenuItem<FlowStatus?>(
-                      value: s,
-                      child: Text(flowStatusLabel(s)),
-                    ),
+                  DropdownMenuItem<String?>(
+                    value: 'not_yet',
+                    child: Text('接样中'),
+                  ),
+                  DropdownMenuItem<String?>(
+                    value: 'submitted',
+                    child: Text('已接样'),
+                  ),
                 ],
                 onChanged: (v) {
-                  setState(() => _flowStatus = v);
+                  setState(() => _filter = v);
                   _applyFilters();
                 },
               ),

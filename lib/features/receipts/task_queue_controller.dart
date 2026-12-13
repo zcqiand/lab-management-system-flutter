@@ -24,11 +24,17 @@ class TaskQueueLoaded extends TaskQueueState {
     required this.items,
     required this.selectedIds,
     this.keyword,
+    this.filter,
     this.actFeedback,
   });
   final BuiltList<SampleReceipt> items;
   final BuiltSet<String> selectedIds;
   final String? keyword;
+
+  /// 三态粗过滤（2026-12-13 用户令④，android ReceiptFilter 同语义）：
+  /// null=全部 / 'not_yet'（分配中）/ 'submitted'（已分配）——生成 API
+  /// `filter` 参数直通；队列钉死 flowStatus=task_assignment 不变。
+  final String? filter;
 
   /// act 批量反馈（sample_ext saveError 同款）：逐条失败项「id：message」或
   /// 422 专文案；null = 无。页侧 ref.listen（prev is Acting）转 SnackBar，
@@ -42,13 +48,15 @@ class TaskQueueActing extends TaskQueueLoaded {
     required super.items,
     required super.selectedIds,
     super.keyword,
+    super.filter,
     super.actFeedback,
   });
 }
 
 class TaskQueueEmpty extends TaskQueueState {
-  const TaskQueueEmpty({this.keyword});
+  const TaskQueueEmpty({this.keyword, this.filter});
   final String? keyword;
+  final String? filter;
 }
 
 class TaskQueueError extends TaskQueueState {
@@ -65,24 +73,31 @@ class TaskQueueController extends Notifier<TaskQueueState> {
     return const TaskQueueLoading();
   }
 
-  /// 队列固定 flowStatus=taskAssignment（树 I01：流程线第二环节）。
+  /// 队列固定 flowStatus=taskAssignment（树 I01：流程线第二环节）；
+  /// filter 三态粗过滤叠加（2026-12-13 用户令④）。
   /// silent=true 不闪 loading（act 成功后回刷复用）。
-  Future<void> load({String? keyword, bool silent = false}) async {
+  Future<void> load({
+    String? keyword,
+    String? filter,
+    bool silent = false,
+  }) async {
     if (!silent) state = const TaskQueueLoading();
     try {
       final response = await _api.receiptsListReceipts(
         flowStatus: FlowStatus.taskAssignment,
+        filter: filter,
         keyword: keyword,
       );
       if (!ref.mounted) return;
       final items = response.data?.items ?? BuiltList<SampleReceipt>();
       if (items.isEmpty) {
-        state = TaskQueueEmpty(keyword: keyword);
+        state = TaskQueueEmpty(keyword: keyword, filter: filter);
       } else {
         state = TaskQueueLoaded(
           items: items,
           selectedIds: BuiltSet<String>(),
           keyword: keyword,
+          filter: filter,
         );
       }
     } on DioException catch (e) {
@@ -100,6 +115,7 @@ class TaskQueueController extends Notifier<TaskQueueState> {
       items: cur.items,
       selectedIds: builder.build(),
       keyword: cur.keyword,
+      filter: cur.filter,
       actFeedback: cur.actFeedback,
     );
   }
@@ -126,6 +142,7 @@ class TaskQueueController extends Notifier<TaskQueueState> {
       items: cur.items,
       selectedIds: cur.selectedIds,
       keyword: cur.keyword,
+      filter: cur.filter,
     );
     try {
       final response = await _api.receiptsActFlowAssigning(
@@ -142,17 +159,19 @@ class TaskQueueController extends Notifier<TaskQueueState> {
         items: cur.items,
         selectedIds: BuiltSet<String>(),
         keyword: cur.keyword,
+        filter: cur.filter,
         actFeedback: failures.isEmpty
             ? null
             : failures.map((r) => '${r.id}：${r.message ?? '操作失败'}').join('；'),
       );
-      await load(keyword: cur.keyword, silent: true);
+      await load(keyword: cur.keyword, filter: cur.filter, silent: true);
     } on DioException catch (e) {
       if (!ref.mounted) return;
       state = TaskQueueLoaded(
         items: cur.items,
         selectedIds: cur.selectedIds,
         keyword: cur.keyword,
+        filter: cur.filter,
         actFeedback: e.response?.statusCode == 422 ? '当前阶段不可退回' : _mapError(e),
       );
     }

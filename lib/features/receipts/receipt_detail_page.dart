@@ -88,7 +88,7 @@ class _ReceiptDetailPageState extends ConsumerState<ReceiptDetailPage> {
         if (s is ReceiptListLoaded) {
           notifier.load(
             contractId: s.contractId,
-            flowStatus: s.flowStatus,
+            filter: s.filter,
             keyword: s.keyword,
             silent: true,
           );

@@ -22,18 +22,29 @@ class ReceiptListLoaded extends ReceiptListState {
     required this.items,
     this.contractId,
     this.flowStatus,
+    this.filter,
     this.keyword,
   });
   final BuiltList<SampleReceipt> items;
   final String? contractId;
   final FlowStatus? flowStatus;
+
+  /// 三态粗过滤（2026-12-13 用户令④，android ReceiptFilter 同语义）：
+  /// null=全部 / 'not_yet' / 'submitted'——生成 API `filter` 参数直通。
+  final String? filter;
   final String? keyword;
 }
 
 class ReceiptListEmpty extends ReceiptListState {
-  const ReceiptListEmpty({this.contractId, this.flowStatus, this.keyword});
+  const ReceiptListEmpty({
+    this.contractId,
+    this.flowStatus,
+    this.filter,
+    this.keyword,
+  });
   final String? contractId;
   final FlowStatus? flowStatus;
+  final String? filter;
   final String? keyword;
 }
 
@@ -57,6 +68,7 @@ class ReceiptListController extends Notifier<ReceiptListState> {
   Future<void> load({
     String? contractId,
     FlowStatus? flowStatus,
+    String? filter,
     String? keyword,
     bool silent = false,
   }) async {
@@ -65,6 +77,7 @@ class ReceiptListController extends Notifier<ReceiptListState> {
       final response = await _api.receiptsListReceipts(
         contractId: contractId,
         flowStatus: flowStatus,
+        filter: filter,
         keyword: keyword,
       );
       if (!ref.mounted) return;
@@ -73,6 +86,7 @@ class ReceiptListController extends Notifier<ReceiptListState> {
         state = ReceiptListEmpty(
           contractId: contractId,
           flowStatus: flowStatus,
+          filter: filter,
           keyword: keyword,
         );
       } else {
@@ -80,6 +94,7 @@ class ReceiptListController extends Notifier<ReceiptListState> {
           items: items,
           contractId: contractId,
           flowStatus: flowStatus,
+          filter: filter,
           keyword: keyword,
         );
       }

@@ -375,18 +375,14 @@ void main() {
     expect(actCalls, 1);
   });
 
-  testWidgets('接样列表 appbar 审核/批准两入口 → 各阶段队列页入栈（AC-6 镜像收窄）', (tester) async {
+  testWidgets('接样列表 appbar 审核/批准两入口已退役：顶栏无入口 tooltip（2026-12-13 用户令②，翻转）', (
+    tester,
+  ) async {
     final (dio, adapter) = receiptRig();
-    // 同路径重注册是替换非排队：单 handler 按 query 分流——队列请求带 flowStatus，
-    // 接样列表首载不带过滤。
-    adapter.onGet('/api/receipts', (server) {
-      server.reply(200, (RequestOptions options) {
-        final wire = options.uri.queryParameters['flowStatus'];
-        return (wire == null || wire.isEmpty)
-            ? receiptListJson([receiptJson(id: 'r-1')])
-            : receiptListJson([receiptJson(id: 'r-1', flowStatus: wire)]);
-      });
-    });
+    adapter.onGet(
+      '/api/receipts',
+      (server) => server.reply(200, receiptListJson([receiptJson(id: 'r-1')])),
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -398,14 +394,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // 顶栏 IconButton 全撤（WP-B）：列表不再承载审核/批准入口——导航由
+    // 首页工作台「报告审核/报告批准」入口卡承接。
     expect(find.byType(ReportPhaseQueuePage), findsNothing);
     for (final spec in _specs) {
-      await tester.tap(find.byTooltip(spec.title));
-      await tester.pumpAndSettle();
-      expect(find.byType(ReportPhaseQueuePage), findsOneWidget);
-      expect(find.text(spec.title), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      expect(find.byTooltip(spec.title), findsNothing);
     }
   });
 }

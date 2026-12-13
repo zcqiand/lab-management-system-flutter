@@ -93,6 +93,53 @@ void main() {
     },
   );
 
+  testWidgets('三态过滤收窄：恰三枚选项，选「已接样」wire 带 filter=submitted（2026-12-13 用户令④）', (
+    tester,
+  ) async {
+    // fn: M03.F01.I01
+    // 文案按用户令逐字：全部/接样中/已接样（android/web 正典=全部/未提交/
+    // 已提交，覆令差异挂账）；8 值环节下拉退役，wire 上走 filter 粗过滤，
+    // 不再带 flowStatus。
+    final (dio, adapter) = receiptRig();
+    final queries = <Map<String, String>>[];
+    adapter.onGet('/api/receipts', (server) {
+      server.reply(200, (RequestOptions options) {
+        queries.add(options.uri.queryParameters);
+        return receiptListJson([receiptJson(id: 'r-1')]);
+      });
+    });
+    await pumpList(tester, dio);
+    expect(queries.single.containsKey('filter'), isFalse); // 初载=全部
+
+    await tester.tap(find.byType(DropdownButtonFormField<String?>));
+    await tester.pumpAndSettle();
+    final optionTexts = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(DropdownMenuItem<String?>),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((t) => t.data)
+        .toSet();
+    // 恰三枚（set 去重：关闭态按钮自显的选中项也匹配 DropdownMenuItem）。
+    expect(optionTexts, {'全部', '接样中', '已接样'});
+
+    await tester.tap(find.text('接样中').last); // 菜单项（.last 跳过选中文本）
+    await tester.pumpAndSettle();
+    expect(queries.length, 2);
+    expect(queries.last['filter'], 'not_yet');
+    expect(queries.last.containsKey('flowStatus'), isFalse);
+
+    await tester.tap(find.byType(DropdownButtonFormField<String?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('已接样').last);
+    await tester.pumpAndSettle();
+    expect(queries.length, 3);
+    expect(queries.last['filter'], 'submitted');
+    expect(queries.last.containsKey('flowStatus'), isFalse);
+  });
+
   testWidgets('过滤后下拉刷新保参 + 静默不闪 Loading（// fn: M03.F01.I01）', (tester) async {
     // fn: M03.F01.I01
     // T2a/T5a 收口：RefreshIndicator 走 silent 链——过滤态下刷新仍带参（T5a）
@@ -111,11 +158,12 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, '关键词'), '示例');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<FlowStatus?>));
+    await tester.tap(find.byType(DropdownButtonFormField<String?>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('接样中').last);
+    await tester.tap(find.text('已接样').last);
     await tester.pumpAndSettle();
     expect(queries.length, 3);
+    expect(queries.last['filter'], 'submitted');
 
     // fling 而非 drag：实测本 Flutter 版 RefreshIndicator 只认 fling 的
     // 惯性越界（drag 不触发，探针已证）；短列表能拉出越界本身即 T3b 证明。
@@ -129,7 +177,7 @@ void main() {
     }
     expect(queries.length, 4); // 刷新已触发（短列表拉得动，T3b）
     expect(queries.last['keyword'], '示例'); // 保参（T5a）
-    expect(queries.last['flowStatus'], 'receiving');
+    expect(queries.last['filter'], 'submitted');
     // 静默（T2a）：飞行中列表不被 Loading 整页顶掉
     expect(find.text('WT-2026-001（示例工程）'), findsOneWidget);
     await tester.pumpAndSettle();
