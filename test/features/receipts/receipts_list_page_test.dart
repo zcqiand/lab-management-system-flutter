@@ -67,12 +67,11 @@ void main() {
   });
 
   testWidgets(
-    '三过滤 UI 上链：keyword/contractId 回车 + flowStatus 下拉（// fn: M03.F01.I01）',
+    '搜索只留关键字：无「合同 ID」框，关键字回车触发 load（2026-12-13 用户令③）',
     (tester) async {
       // fn: M03.F01.I01
-      // I-1 回归钉（spec §3「三过滤」在 UI 层的履约）：每次提交全量带当前过滤值，
-      // query 捕获断言走 wire 形状（T5 配方）。修复前过滤区不存在 → enterText
-      // 找不到控件必红。
+      // query 捕获断言走 wire 形状（T5 配方）；合同 ID 框退役后 wire 上
+      // 不应再出现 contractId。
       final (dio, adapter) = receiptRig();
       final queries = <Map<String, String>>[];
       adapter.onGet('/api/receipts', (server) {
@@ -83,28 +82,14 @@ void main() {
       });
       await pumpList(tester, dio);
       expect(queries.single.isEmpty, isTrue); // 初载无过滤参数
+      expect(find.widgetWithText(TextField, '合同 ID'), findsNothing);
 
       await tester.enterText(find.widgetWithText(TextField, '关键词'), '示例');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(queries.length, 2);
       expect(queries.last['keyword'], '示例');
-
-      await tester.enterText(find.widgetWithText(TextField, '合同 ID'), 'c-9');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(queries.length, 3);
-      expect(queries.last['contractId'], 'c-9');
-      expect(queries.last['keyword'], '示例'); // 已提交过滤器保持
-
-      await tester.tap(find.byType(DropdownButtonFormField<FlowStatus?>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('接样中').last); // 菜单项（.last 跳过选中文本）
-      await tester.pumpAndSettle();
-      expect(queries.length, 4);
-      expect(queries.last['flowStatus'], 'receiving');
-      expect(queries.last['keyword'], '示例');
-      expect(queries.last['contractId'], 'c-9');
+      expect(queries.last.containsKey('contractId'), isFalse);
     },
   );
 

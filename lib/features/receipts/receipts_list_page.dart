@@ -19,10 +19,9 @@ class ReceiptsListPage extends ConsumerStatefulWidget {
 }
 
 class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
-  // 三过滤值留页侧（I-1，spec §3）：文本未提交不算过滤，提交/下拉改动才
+  // 过滤值留页侧（I-1，spec §3）：文本未提交不算过滤，提交/下拉改动才
   // 触发 load；刷新从同一来源取参，保证「所见即所刷」。
   final _keywordCtrl = TextEditingController();
-  final _contractIdCtrl = TextEditingController();
   FlowStatus? _flowStatus;
 
   @override
@@ -36,15 +35,10 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
   @override
   void dispose() {
     _keywordCtrl.dispose();
-    _contractIdCtrl.dispose();
     super.dispose();
   }
 
-  ({String? contractId, FlowStatus? flowStatus, String? keyword})
-  get _filters => (
-    contractId: _contractIdCtrl.text.trim().isEmpty
-        ? null
-        : _contractIdCtrl.text.trim(),
+  ({FlowStatus? flowStatus, String? keyword}) get _filters => (
     flowStatus: _flowStatus,
     keyword: _keywordCtrl.text.trim().isEmpty ? null : _keywordCtrl.text.trim(),
   );
@@ -53,11 +47,7 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
     final f = _filters;
     ref
         .read(receiptListControllerProvider.notifier)
-        .load(
-          contractId: f.contractId,
-          flowStatus: f.flowStatus,
-          keyword: f.keyword,
-        );
+        .load(flowStatus: f.flowStatus, keyword: f.keyword);
   }
 
   /// 下拉刷新（保过滤器，终审 T5a 收口）：以过滤区当前值 silent 刷新，
@@ -67,7 +57,6 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
     return ref
         .read(receiptListControllerProvider.notifier)
         .load(
-          contractId: f.contractId,
           flowStatus: f.flowStatus,
           keyword: f.keyword,
           silent: true,
@@ -103,32 +92,16 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _keywordCtrl,
-                    decoration: const InputDecoration(
-                      labelText: '关键词',
-                      isDense: true,
-                      border: OutlineInputBorder(),
-                    ),
-                    onSubmitted: (_) => _applyFilters(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: _contractIdCtrl,
-                    decoration: const InputDecoration(
-                      labelText: '合同 ID',
-                      isDense: true,
-                      border: OutlineInputBorder(),
-                    ),
-                    onSubmitted: (_) => _applyFilters(),
-                  ),
-                ),
-              ],
+            // 搜索只留关键字（2026-12-13 用户令③）：「合同 ID」框退役，
+            // wire 上不再带 contractId（controller 参数本批不动，另批再清）。
+            child: TextField(
+              controller: _keywordCtrl,
+              decoration: const InputDecoration(
+                labelText: '关键词',
+                isDense: true,
+                border: OutlineInputBorder(),
+              ),
+              onSubmitted: (_) => _applyFilters(),
             ),
           ),
           Padding(
