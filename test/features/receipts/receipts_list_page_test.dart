@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 import 'package:lab_management_system_flutter/core/api/session_guard.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
+import 'package:lab_management_system_flutter/features/receipts/receipt_form_page.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipts_list_page.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
@@ -147,5 +148,30 @@ void main() {
     // 静默（T2a）：飞行中列表不被 Loading 整页顶掉
     expect(find.text('WT-2026-001（示例工程）'), findsOneWidget);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('新建入口回归：头部行尾右对齐 filled「新建」→ 创建表单（// fn: M03.F01.I03）', (
+    tester,
+  ) async {
+    // fn: M03.F01.I03
+    // 2026-12-13 用户令对齐 android 正典（2026-12-11 列表只读面退役翻转）：
+    // 文案「新建」（android 扫尾批 WP-A 定短文案）、filled 实心与表单保存条
+    // 提交钮同款、位置=头部区行尾右对齐（AppBar actions 即 idiomatic 落）。
+    final (dio, adapter) = receiptRig();
+    adapter.onGet(
+      '/api/receipts',
+      (server) => server.reply(200, receiptListJson([receiptJson(id: 'r-1')])),
+    );
+    await pumpList(tester, dio);
+
+    // 存在 + 文案「新建」+ filled 形态（FilledButton，非 TextButton 弱样式）
+    final entry = find.widgetWithText(FilledButton, '新建');
+    expect(entry, findsOneWidget);
+    expect(find.widgetWithText(TextButton, '新建'), findsNothing);
+
+    // 入口可用：tap 进创建表单（existing=null）
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.byType(ReceiptFormPage), findsOneWidget);
   });
 }

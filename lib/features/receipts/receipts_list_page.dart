@@ -9,6 +9,7 @@ import 'package:lab_management_system_flutter/generated/lab_shared_generated.dar
 import 'flow_status_label.dart';
 import '../account/account_page.dart';
 import 'receipt_detail_page.dart';
+import 'receipt_form_page.dart';
 import 'receipt_list_controller.dart';
 import 'report_phase_queue_page.dart';
 import 'task_queue_page.dart';
@@ -84,6 +85,17 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
       appBar: AppBar(
         title: const Text('接样单'),
         actions: [
+          // 新建入口回归（M03.F01.I03 入口面，2026-12-13 用户令对齐 android
+          // 正典——2026-12-11 列表只读面退役翻转）：文案「新建」（android 扫尾
+          // 批 WP-A 定短文案），filled 实心与表单保存条提交钮同款；AppBar
+          // actions 即头部区行尾右对齐的 idiomatic 落。
+          FilledButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const ReceiptFormPage()),
+            ),
+            child: const Text('新建'),
+          ),
           // M03.F02.I01 队列入口（流程线第二环节）。
           IconButton(
             tooltip: '任务分配',
@@ -133,8 +145,8 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
           ),
         ],
       ),
-      // 新建 FAB 退役（2026-12-11 用户令，android 同款：列表只读面；表单屏
-      // 保留给详情编辑入口）。
+      // 新建 FAB 退役（2026-12-11 用户令）已于 2026-12-13 翻转——入口回归至
+      // AppBar actions（见上方 actions 首件注）；表单屏同时服务新建与详情编辑。
       body: Column(
         children: [
           Padding(

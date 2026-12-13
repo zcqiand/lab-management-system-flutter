@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- **接样单列表「新建」入口回归（2026-12-13 用户令，gap 1 对齐批，android 正典）**：
+  2026-12-11 列表只读面退役翻转——AppBar actions 头部区行尾右对齐 FilledButton
+  「新建」（文案随 android 扫尾批 WP-A 短文案，filled 实心与表单保存条提交钮同款），
+  tap 进 ReceiptFormPage 创建态；红先：receipts_list_page_test 新断言钉
+  存在+文案+filled 形态+导航（// fn: M03.F01.I03）。gate exit 0。
 - **码表批② tenantId 摘键 regen（2026-12-13，shared 4d42191）**：gen-shared 对齐
   shared 4d42191——四码表（InspectionBrand/Model/Spec/Grade）required tenantId
   摘键（平台级全局共享，DB 无 tenant_id 列），生成区 4 模型×2 文件纯摘键 diff；
