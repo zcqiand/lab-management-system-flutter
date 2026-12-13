@@ -11,7 +11,11 @@ import 'receipt_form_vm.dart';
 
 /// 创建/编辑共用表单（M03.F01.I02/I03/I04，android `ReceiptScreens.kt`
 /// 四分区形状镜像）。本任务落三区（基本信息/送检信息/备注），依据与参数
-/// 分区归表单镜像批 Task 7；create 同屏切 EDIT 流转归 Task 6。
+/// 分区归表单镜像批 Task 7；create 同屏切 EDIT 流转本批落地：create 成功
+/// 翻「编辑接样单」标题、receiptId=新 id、**不导航**（VM success 分支切
+/// mode 由 Task 4 供），EDIT 态屏层按 receiptId 补拉 receipt 本体（android
+/// `rememberSampleReceipt` 同构——样品编号前缀真源，Task 8 样品分区挂点），
+/// pop 回列表/详情的重载缝在消费侧收口（list/detail push 处 await+刷新）。
 ///
 /// 分区语义钉死（正典字段/固定值域/错误文案逐字）：
 /// - 基本信息：所属合同/报告名称下拉（EDIT 锁死；无占位 option，值空+红字）+
@@ -49,6 +53,14 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
   ReceiptFormVm? _vm;
   List<Contract> _contracts = const <Contract>[];
 
+  /// EDIT 态 receipt 本体（android rememberSampleReceipt 同构屏层态）：
+  /// 表单 VM 只留 receiptId，样品管理分区（Task 8 挂点）需 id+commissionCode
+  /// 编号前缀真源，由本态承接。已拉到同 id 不重拉；同 id 只发一笔（成功失败
+  /// 都不重试，android LaunchedEffect(receiptId) 同语义）；失败→保持 null=
+  /// 分区不渲染，表单主流程不受影响。
+  SampleReceipt? _sampleReceipt;
+  String? _sampleReceiptInflight;
+
   @override
   void initState() {
     super.initState();
@@ -73,7 +85,10 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
       receiptsApi: ref.read(receiptsApiProvider),
       contracts: contracts,
       currentUser: _identityOf(ref.read(authControllerProvider)),
-      onStateChanged: (_) {
+      onStateChanged: (s) {
+        // EDIT 态（loadForEdit 或 create 同屏切 EDIT）id 到位即补拉 receipt
+        // 本体（防重入守卫在 _ensureSampleReceipt，每次状态更新都过一道）。
+        _ensureSampleReceipt(s);
         if (mounted) setState(() {});
       },
     );
@@ -88,6 +103,31 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
     final existing = widget.existing;
     if (existing != null) {
       vm.loadForEdit(existing, ref.read(contractsApiProvider));
+    }
+  }
+
+  /// EDIT 态按 receiptId 补拉 receipt 本体（android `rememberSampleReceipt`
+  /// 镜像）：loadForEdit 或 create 同屏切 EDIT 后 id 到位时拉一次，已拉到
+  /// 同 id / 同 id 在途不重发；失败保持 null=样品分区不渲染（Task 8 挂点），
+  /// 表单主流程不受影响（额外 GET 记录在案，屏层编排 android 同构——表单 VM
+  /// 只留 receiptId）。
+  void _ensureSampleReceipt(ReceiptFormState s) {
+    final id = s.mode == ReceiptFormMode.edit ? s.receiptId : null;
+    if (id == null) return;
+    if (_sampleReceipt?.id == id || _sampleReceiptInflight == id) return;
+    _sampleReceiptInflight = id;
+    _fetchSampleReceipt(id);
+  }
+
+  Future<void> _fetchSampleReceipt(String id) async {
+    try {
+      final resp = await ref
+          .read(receiptsApiProvider)
+          .receiptsGetReceipt(id: id);
+      if (!mounted) return;
+      setState(() => _sampleReceipt = resp.data);
+    } catch (_) {
+      // 容错不抛（Task 3 _loadSource 同形）：补拉失败保持 null，主流程不受影响。
     }
   }
 

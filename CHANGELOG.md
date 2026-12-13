@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- **create 同屏切 EDIT 流转 + pop 重载缝收口（表单镜像批 Task 6，android
+  ReceiptScreens.kt/rememberSampleReceipt 镜像）**：
+  - 表单页：create 成功 VM 切 EDIT（Task 4 供）→ 标题翻「编辑接样单」、
+    receiptId=新 id、**不导航**；EDIT 态屏层按 receiptId **补拉 receipt 本体**
+    （`_ensureSampleReceipt`，已拉到同 id/同 id 在途不重发，失败→保持 null=
+    样品分区不渲染（Task 8 挂点），表单主流程不受影响）——样品编号前缀真源
+    （commissionCode）为 Task 8 样品管理分区供数。
+  - **pop 重载缝收口**（Task 5 挂账「表单关闭回详情/列表的重载缝」）：列表
+    「新建」与详情「编辑接样单」两 push 处改 await + 返回刷新——列表 silent
+    刷新（保过滤器，刷到含新单）；详情按 id 重载。
+  - 测试：表单页 ⑧（标题翻转 + 命名路由 pop 零计数，弹层 pop 不计）/⑨（
+    EDIT 补拉 GET 一次）；列表 pop 回刷新到含新单（同路径 GET/POST 折单
+    handler 按 method 分流——SKILL 指纹：UrlRequestMatcher 只比 path，POST
+    后注册顶掉 list GET）；详情 pop 回按 id 重载（锚推入后基线计数，补拉
+    与重载同路径分流）。红先：四新测首跑红（pop=2 弹层误计/补拉 0/列表
+    0 刷新/详情 0 重载），实现后绿。全量 179 例 + gate exit 0。
 - **表单页四分区重写三区落地（表单镜像批 Task 5，android ReceiptScreens.kt
   形状镜像）**：
   - `receipt_form_page.dart` 重写为四可折叠分区骨架（基本信息/送检信息/

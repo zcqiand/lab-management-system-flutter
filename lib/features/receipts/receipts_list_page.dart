@@ -71,10 +71,18 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
           // 批 WP-A 定短文案），filled 实心与表单保存条提交钮同款；AppBar
           // actions 即头部区行尾右对齐的 idiomatic 落。
           FilledButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => const ReceiptFormPage()),
-            ),
+            // create 成功同屏切 EDIT 不 pop（android 正典）——用户手动返回时
+            // silent 刷新（保过滤器，终审 T5a 链），列表刷到含新单（Task 6
+            // 重载缝收口：旧 controller Success-pop 重载链退役后的承接）。
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const ReceiptFormPage(),
+                ),
+              );
+              if (mounted) _refresh();
+            },
             child: const Text('新建'),
           ),
           // 2026-12-13 用户令②：任务分配/报告审核/报告批准/账户/登出五个

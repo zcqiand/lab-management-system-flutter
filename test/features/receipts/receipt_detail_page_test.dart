@@ -4,9 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
+import 'package:lab_management_system_flutter/core/api/session_guard.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_detail_page.dart';
+import 'package:lab_management_system_flutter/features/receipts/receipt_form_page.dart';
+import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 
+import '../../fakes/in_memory_token_store.dart';
 import '../../fakes/throwing_adapter.dart';
 import '../../support/receipt_fixtures.dart';
 
@@ -105,8 +109,64 @@ void main() {
     expect(find.text('重试'), findsOneWidget);
   });
 
-  // 「编辑保存成功 → 详情重载」回归钉随 receipt_form_controller 退役
-  //（表单镜像批 Task 5）：新表单走 ReceiptFormVm，create/update 成功同屏切
-  // EDIT 不 pop（android 正典，Task 6 流转钉），「保存后 pop 回列表/详情」
-  // 的重载链已不存在。表单关闭回详情的重载缝归表单镜像批 Task 6 收口。
+  // 「编辑保存成功 → 详情重载」旧回归钉随 receipt_form_controller 退役
+  //（表单镜像批 Task 5）：新表单 create/update 成功同屏切 EDIT 不 pop
+  //（android 正典）。表单关闭回详情的重载缝已由 Task 6 收口——见下测。
+  testWidgets('编辑表单 pop 回详情：详情重载（// fn: M03.F01.I04）', (tester) async {
+    // fn: M03.F01.I04
+    // Task 6 重载缝收口：编辑表单（existing 进）手动返回时详情按 id 重载
+    //（拿到更新后的本体），旧 controller 的 Success-pop 重载链形状回归。
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final dio = Dio();
+    final adapter = DioAdapter(dio: dio, matcher: const UrlRequestMatcher());
+    final detailGets = <int>[];
+    adapter.onGet('/api/receipts/r-1', (server) {
+      server.reply(200, (RequestOptions options) {
+        detailGets.add(1);
+        return receiptJson();
+      });
+    });
+    adapter.onGet(
+      '/api/receipts/r-1/history',
+      (server) => server.reply(200, [historyJson()]),
+    );
+    adapter.onGet(
+      '/api/samples',
+      (server) => server.reply(200, samplesListJson([])),
+    );
+    // rules 域 dio（表单 sources 装载走独立基址）——无注册路由=匹配即抛，
+    // 表单启动装载软失败吞掉（本测只钉 pop 重载缝，不驱动表单流程）。
+    final rulesDio = Dio(BaseOptions(baseUrl: 'http://localhost:5214'));
+    DioAdapter(dio: rulesDio, matcher: const UrlRequestMatcher());
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          rulesDioProvider.overrideWithValue(rulesDio),
+          tokenStoreProvider.overrideWithValue(InMemoryTokenStore()),
+          sessionGuardProvider.overrideWithValue(SessionGuard()),
+        ],
+        child: MaterialApp(home: ReceiptDetailPage(receiptId: 'r-1')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(detailGets.length, 1);
+
+    await tester.tap(find.widgetWithText(FilledButton, '编辑接样单'));
+    await tester.pumpAndSettle();
+    // 表单 EDIT 态推入（existing 进，标题「编辑接样单」）；EDIT 补拉 receipt
+    // 本体也打 GET /api/receipts/r-1——pop 重载断言锚推入后的基线计数。
+    expect(find.byType(ReceiptFormPage), findsOneWidget, reason: '表单已推入');
+    final getsAfterPush = detailGets.length;
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(detailGets.length, getsAfterPush + 1, reason: 'pop 回详情触发按 id 重载');
+    expect(find.byType(ReceiptFormPage), findsNothing);
+  });
 }

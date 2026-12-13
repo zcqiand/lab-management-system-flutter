@@ -2,13 +2,17 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
 // riverpod 3 把 Override 挪到 misc 导出面（flutter_riverpod.dart 不再带它）。
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import 'package:lab_management_system_flutter/core/api/session_guard.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_form_page.dart';
+import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipts_list_page.dart';
+import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
+    hide AuthState;
 
 import '../../fakes/in_memory_token_store.dart';
 import '../../fakes/throwing_adapter.dart';
@@ -225,5 +229,156 @@ void main() {
     await tester.tap(entry);
     await tester.pumpAndSettle();
     expect(find.byType(ReceiptFormPage), findsOneWidget);
+  });
+
+  testWidgets('create 同屏切 EDIT 后 pop 回列表：silent 刷新到含新单（// fn: M03.F01.I03）', (
+    tester,
+  ) async {
+    // fn: M03.F01.I03
+    // 表单镜像批 Task 6 重载缝收口：create 成功同屏切 EDIT 不 pop（android
+    // 正典），用户手动返回时列表必须刷新到含新单（pop 回调 silent 重载）。
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final (dio, adapter) = receiptRig();
+    final listGets = <Map<String, String>>[];
+    final newReceipt = receiptJson(
+      id: 'r-new',
+      overrides: {'commissionCode': 'WT-NEW-001'},
+    );
+    // 同路径 GET/POST 折单 handler 按 method 分流（SKILL 指纹：UrlRequestMatcher
+    // 只比 path，同路径后者覆盖前者——POST 后注册会顶掉 list GET）。
+    adapter.onGet('/api/receipts', (server) {
+      server.reply(200, (RequestOptions options) {
+        if (options.method == 'POST') return newReceipt;
+        listGets.add(options.uri.queryParameters);
+        // 首载无新单；pop 回刷新后含新单（所见即所刷的刷新真源）。
+        final items = listGets.length == 1
+            ? [receiptJson(id: 'r-1')]
+            : [receiptJson(id: 'r-1'), newReceipt];
+        return receiptListJson(items);
+      });
+    });
+    adapter
+      ..onGet(
+        '/api/contracts',
+        (server) => server.reply(200, <String, dynamic>{
+          'items': [contractJson()],
+          'page': 1,
+          'pageSize': 200,
+          'total': 1,
+        }),
+      )
+      ..onGet(
+        '/api/contracts/c-1',
+        (server) => server.reply(200, contractJson()),
+      )
+      // EDIT 态补拉 receipt 本体（Task 6）。
+      ..onGet('/api/receipts/r-new', (server) => server.reply(200, newReceipt));
+
+    // rules 域三源字典（表单 sources 装载，保存门 sources!=null 依赖）。
+    final rulesDio = Dio(BaseOptions(baseUrl: 'http://localhost:5214'));
+    final rulesAdapter = DioAdapter(
+      dio: rulesDio,
+      matcher: const UrlRequestMatcher(),
+    );
+    Map<String, dynamic> sourceItem(Map<String, dynamic> extra) =>
+        <String, dynamic>{
+          ...extra,
+          'sortOrder': 1,
+          'createdAt': '2026-12-12T00:00:00Z',
+          'updatedAt': '2026-12-12T00:00:00Z',
+        };
+    Map<String, dynamic> sourceBody(List<Map<String, dynamic>> items, int ps) =>
+        <String, dynamic>{
+          'items': items,
+          'page': 1,
+          'pageSize': ps,
+          'total': items.length,
+        };
+    rulesAdapter
+      ..onGet(
+        '/api/report-names',
+        (server) => server.reply(
+          200,
+          sourceBody([
+            sourceItem({'code': 'xkkz', 'name': '普通混凝土试块'}),
+          ], 200),
+        ),
+      )
+      ..onGet(
+        '/api/inspection/standards',
+        (server) => server.reply(
+          200,
+          sourceBody([
+            sourceItem({
+              'code': 'GB-1',
+              'name': 'GB/T 50081-2019',
+              'status': 'active',
+            }),
+          ], 200),
+        ),
+      )
+      ..onGet(
+        '/api/inspection/parameters',
+        (server) => server.reply(
+          200,
+          sourceBody([
+            sourceItem({
+              'code': 'P-1',
+              'name': '抗压强度',
+              'sourceType': 'official',
+            }),
+          ], 1000),
+        ),
+      );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          tokenStoreProvider.overrideWithValue(InMemoryTokenStore()),
+          sessionGuardProvider.overrideWithValue(SessionGuard()),
+          reportNamesApiProvider.overrideWithValue(
+            ReportNamesApi(rulesDio, standardSerializers),
+          ),
+          inspectionDictionaryApiProvider.overrideWithValue(
+            InspectionDictionaryApi(rulesDio, standardSerializers),
+          ),
+        ],
+        child: const MaterialApp(home: ReceiptsListPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(listGets.length, 1);
+    expect(find.text('WT-NEW-001（示例工程）'), findsNothing);
+
+    // 进创建表单，三键填齐保存 → 同屏切 EDIT。
+    await tester.tap(find.widgetWithText(FilledButton, '新建'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('form_contract_select')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('HT-001　工程名称甲').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('form_report_select')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('普通混凝土试块').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, '委托书编号 *'),
+      'WT-NEW-001',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pumpAndSettle();
+    expect(find.text('编辑接样单'), findsOneWidget, reason: '同屏切 EDIT');
+    expect(listGets.length, 1, reason: 'create 成功不触发列表刷新（不导航）');
+
+    // 手动返回 → 列表 silent 刷新到含新单。
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(listGets.length, 2, reason: 'pop 回列表触发刷新');
+    expect(find.text('WT-NEW-001（示例工程）'), findsOneWidget);
   });
 }

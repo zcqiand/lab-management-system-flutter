@@ -58,7 +58,13 @@ class _Rig {
           if (options.method == 'POST') calls++;
           return receiptJson();
         });
-      });
+      })
+      // EDIT 态补拉 receipt 本体（Task 6：create 同屏切 EDIT 后按新 id 拉
+      // 一次，样品编号前缀真源；同 id 不重拉）。
+      ..onGet(
+        '/api/receipts/r-1',
+        (server) => server.reply(200, receiptJson()),
+      );
     rulesAdapter
       ..onGet('/api/report-names', (server) => server.reply(200, _namesBody))
       ..onGet(
@@ -80,12 +86,39 @@ class _Rig {
   late final DioAdapter rulesAdapter;
   int calls = 0;
 
-  Future<void> pump(WidgetTester tester, {bool edit = false}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    bool edit = false,
+    NavigatorObserver? navObserver,
+  }) async {
     // 分区滚动面字段总高超出默认试面，拉高（旧表单 7 必填同坑）。
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    // navObserver 面经启动页推入表单（home=表单时 pop 断言退化为平凡真，
+    // 「Navigator 无 pop」必须在可 pop 的路由栈上钉）。
+    final home = navObserver == null
+        ? ReceiptFormPage(existing: edit ? receiptExisting() : null)
+        : Scaffold(
+            body: Center(
+              child: Builder(
+                builder: (launchContext) => FilledButton(
+                  onPressed: () => Navigator.of(launchContext).push(
+                    MaterialPageRoute<void>(
+                      // 命名路由：观测面只认表单路由的 pop（选择弹层的
+                      // showModalBottomSheet pop 不计）。
+                      settings: const RouteSettings(name: 'form'),
+                      builder: (_) => ReceiptFormPage(
+                        existing: edit ? receiptExisting() : null,
+                      ),
+                    ),
+                  ),
+                  child: const Text('打开表单'),
+                ),
+              ),
+            ),
+          );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -103,12 +136,21 @@ class _Rig {
           ),
           authControllerProvider.overrideWith(_StubAuthController.new),
         ],
-        child: MaterialApp(
-          home: ReceiptFormPage(existing: edit ? receiptExisting() : null),
-        ),
+        child: MaterialApp(navigatorObservers: [?navObserver], home: home),
       ),
     );
     await tester.pumpAndSettle();
+  }
+}
+
+/// Navigator 观测面：表单路由 pop 计数（「create 成功不导航」断言面；
+/// 选择弹层的 pop 不计，只认 name='form' 的路由）。
+class _NavProbe extends NavigatorObserver {
+  int pops = 0;
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route.settings.name == 'form') pops++;
   }
 }
 
@@ -298,4 +340,67 @@ void main() {
     await tester.pumpAndSettle();
     expect(rig.calls, 1);
   });
+
+  testWidgets(
+    '⑧ create 成功：标题翻「编辑接样单」且 Navigator 零 pop（同屏切 EDIT）（// fn: M03.F01.I03）',
+    (tester) async {
+      // fn: M03.F01.I03
+      // android 正典（ReceiptScreens FormHeaderBar）：标题随 mode 翻转，
+      // 不导航——pop 计数必须在可 pop 路由栈上钉（启动页推入）。
+      final rig = _Rig();
+      final nav = _NavProbe();
+      await rig.pump(tester, navObserver: nav);
+      await tester.tap(find.text('打开表单'));
+      await tester.pumpAndSettle();
+      expect(find.text('新建接样单'), findsOneWidget);
+
+      await _selectOption(
+        tester,
+        const Key('form_contract_select'),
+        'HT-001　工程名称甲',
+      );
+      await _selectOption(tester, const Key('form_report_select'), '普通混凝土试块');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, '委托书编号 *'),
+        'WT-2026-099',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, '保存'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('编辑接样单'), findsOneWidget);
+      expect(find.text('新建接样单'), findsNothing);
+      expect(nav.pops, 0, reason: 'create 成功同屏切 EDIT，不导航');
+      // 路由栈顶仍是表单（推入的那条路由活着，未被替换/弹出）。
+      expect(find.byType(ReceiptFormPage), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    '⑨ EDIT 态补拉 receipt 本体：create 后 GET /api/receipts/{id} 一次（// fn: M03.F01.I03）',
+    (tester) async {
+      // fn: M03.F01.I03
+      // android rememberSampleReceipt 镜像：EDIT 态 id 到位补拉 receipt 本体
+      //（样品编号前缀真源，Task 8 样品管理分区挂点）；同 id 不重拉。
+      final rig = _Rig();
+      await rig.pump(tester);
+
+      await _selectOption(
+        tester,
+        const Key('form_contract_select'),
+        'HT-001　工程名称甲',
+      );
+      await _selectOption(tester, const Key('form_report_select'), '普通混凝土试块');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, '委托书编号 *'),
+        'WT-2026-099',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, '保存'));
+      await tester.pumpAndSettle();
+
+      final pulls = rig.probe.captured
+          .where((r) => r.method == 'GET' && r.path == '/api/receipts/r-1')
+          .length;
+      expect(pulls, 1, reason: 'create 成功切 EDIT 后按新 id 补拉一次');
+    },
+  );
 }

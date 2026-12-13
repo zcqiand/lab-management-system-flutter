@@ -98,8 +98,9 @@ class _ReceiptDetailPageState extends ConsumerState<ReceiptDetailPage> {
       }
     });
     // 编辑保存成功监听随 receipt_form_controller 退役（表单镜像批 Task 5）：
-    // 新表单走 ReceiptFormVm，create 成功同屏切 EDIT 不 pop（android 正典），
-    // 本页不再依赖表单态；返回本页的重载归 Task 6 流转收口。
+    // 新表单走 ReceiptFormVm，create 成功同屏切 EDIT 不 pop（android 正典）；
+    // 返回本页的重载缝已由 Task 6 收口——编辑入口 push 处 await + 按 id
+    // 重载（见 _LoadedView 编辑钮）。
     final detailState = ref.watch(receiptDetailControllerProvider);
     return Scaffold(
       appBar: AppBar(
@@ -314,17 +315,26 @@ class _LoadedView extends ConsumerWidget {
             ),
           ),
         // 编辑入口（M03.F01.I02，详情 → 编辑）：任意 Loaded 态可达，不随
-        // receiving 显隐；身份门控不要求（act 专属）。
+        // receiving 显隐；身份门控不要求（act 专属）。表单保存成功同屏切
+        // EDIT 不 pop（android 正典）——用户手动返回时按 id 重载详情
+        //（Task 6 重载缝收口，旧 controller Success-pop 重载链的承接形状）。
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: SizedBox(
             width: double.infinity,
             child: FilledButton.tonal(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => ReceiptFormPage(existing: receipt),
-                ),
-              ),
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ReceiptFormPage(existing: receipt),
+                  ),
+                );
+                if (context.mounted) {
+                  await ref
+                      .read(receiptDetailControllerProvider.notifier)
+                      .load(id: receipt.id);
+                }
+              },
               child: const Text('编辑接样单'),
             ),
           ),
