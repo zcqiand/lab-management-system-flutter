@@ -71,7 +71,9 @@ class BackendSelector {
   /// prod 构建档（UI 展示域名表用）。
   bool get isProd => isProdBuild;
 
-  /// 选定后端：key 变化 → 落覆盖 + 清 token 存储 + 会话复位；同值 → no-op
+  /// 选定后端：key 变化 → 落覆盖 + 清 token 存储 + 会话复位；未配置态
+  /// （prefs 无存储值，首跑/重配）同 key 也落覆盖（正典 select 同构——否则
+  /// 选默认项保存永不持久化，重启回配置页死循环）；已配置态同值 → no-op
   /// 不清（正典 onPick 同值 return 同构）。注册表外 key 直接抛（正典
   /// setBackendOverride throw 同构，防脏值静默失效）。
   Future<void> select(String key) async {
@@ -79,13 +81,17 @@ class BackendSelector {
     if (entry == null) {
       throw ArgumentError('unknown backend mode: $key');
     }
-    final changed = key != selectedKey;
-    if (!changed) {
+    final raw = _prefs.getString(keySelected);
+    final configured = raw != null;
+    final changed = key != KnownBackends.resolveKey(raw);
+    if (!changed && configured) {
       return;
     }
     await _prefs.setString(keySelected, key);
-    // 真切换收尾：清 token 存储 + 会话复位回登录（跨后端 token 不通用）。
-    await _tokens.clear();
-    onSessionReset?.call();
+    if (changed) {
+      // 真切换收尾：清 token 存储 + 会话复位回登录（跨后端 token 不通用）。
+      await _tokens.clear();
+      onSessionReset?.call();
+    }
   }
 }

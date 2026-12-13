@@ -20,6 +20,14 @@
   - Dockerfile 随批：API_BASE_URL 烘焙/断言语义改注册表 prod 域名；补烘焙
     RULES/PRINT 两域键（Task 1 遗留——validate() 缺键 prod 启动即崩）。
     启动命令同刷（四 README + docs/conventions/flutter-app.md §1 + version-lock）。
+  - 评审 Round 1 Important 修复：select() 未配置态（prefs 无存储值）同 key
+    也落覆盖——首跑选默认 nextjs 直接保存此前是 no-op，prefs 永不落值，
+    重启 needsSetup 恒真=配置页死循环（android 正典 select 未配置态写盘同构
+    补齐）；红先：selector 默认持久化两链 + 配置页默认保存+重启模拟不回
+    配置页（test/core/backend/backend_config_page_test.dart）。
+  - 注：environment sdk `^3.13.5` 对应 Flutter 下限 3.47.0（Dart 3.13.5 仅
+    Flutter 3.47 系随附，3.38.4 及以下解析不了本约束），与 version-lock
+    flutter 3.47.6 同源，随本批显式声明（评审 Minor 3）。
   - 测试红先：注册表逐条对拍/selector 行为五链/配置页两链/登录页下拉三链
     （`// trace:` 锚，本任务无树面 ID）；消费侧 rig（login_page/sso_flow/
     app_smoke）补 backendPrefsProvider override。riverpod 3 指纹在册：真切换

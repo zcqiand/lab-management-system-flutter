@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,5 +80,42 @@ void main() {
     // 高亮前进：rails 带 ✓ 禁点，nextjs 摘 ✓ 可点
     expect(find.text('Rails API · http://localhost:5206 ✓'), findsOneWidget);
     expect(find.text('Next.js API · http://localhost:5201'), findsOneWidget);
+  });
+
+  testWidgets('首跑不选直接保存默认项：prefs 落 key，重启模拟不回配置页', (tester) async {
+    // trace: config-page-default-save
+    // 评审 Round 1 Important（2026-12-13）：默认 nextjs 行禁点→直接保存曾是
+    // no-op，prefs 永不落值，重启 needsSetup 恒真=配置页死循环。行为钉死：
+    // 未配置态同值保存也持久化，跨重启不再回配置页。
+    final prefs = InMemoryBackendPrefs();
+    final container = await _pumpConfig(tester, prefs);
+    await tester.pumpAndSettle();
+
+    // 不点任何后端项，直接保存默认（nextjs 高亮禁点）
+    await tester.tap(find.text('保存'));
+    await tester.pumpAndSettle();
+
+    expect(prefs.map[BackendSelector.keySelected], 'nextjs');
+    expect(container.read(backendSelectionProvider), 'nextjs');
+    expect(container.read(backendNeedsSetupProvider), isFalse);
+
+    // 重启模拟：同一 prefs 实例新建 provider 图（prefs 无跨实例传递，
+    // SharedPreferences 生产语义=同存储重读），壳路由不得回配置页
+    final fresh = ProviderContainer(
+      overrides: [
+        dioProvider.overrideWithValue(
+          Dio(BaseOptions(baseUrl: 'http://localhost:5201')),
+        ),
+        tokenStoreProvider.overrideWithValue(InMemoryTokenStore()),
+        backendPrefsProvider.overrideWithValue(prefs),
+      ],
+    );
+    addTearDown(fresh.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: fresh, child: const LabFlutterApp()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('配置'), findsNothing);
+    expect(find.text('登录 — Lab 管理系统 Flutter 端'), findsOneWidget);
   });
 }
