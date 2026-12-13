@@ -202,23 +202,25 @@ void main() {
     expect(store.read(), completion(isNull));
   });
 
-  testWidgets('登录页：「SSO 登录」按钮入口', (tester) async {
+  testWidgets('登录页：SSO 入口已退役——无「SSO 登录」按钮（2026-12-13 用户令①，翻转）', (
+    tester,
+  ) async {
     final (dio, _) = rig();
     final rec = _RecordingSsoFlow();
     await pumpLogin(tester, dio, ssoFlow: rec);
-    expect(find.text('SSO 登录'), findsOneWidget);
+    expect(find.text('SSO 登录'), findsNothing);
   });
 
-  testWidgets('登录页：点 SSO 按钮走发起缝', (tester) async {
+  testWidgets('登录页：入口退役后无发起缝（2026-12-13 用户令①，翻转）', (tester) async {
     final (dio, _) = rig();
     final rec = _RecordingSsoFlow();
     await pumpLogin(tester, dio, ssoFlow: rec);
-    await tester.tap(find.text('SSO 登录'));
-    await tester.pumpAndSettle();
-    expect(rec.startCalls, 1);
+    // 按钮已撤：页面无从发起，start 不被调用（流程代码 sso_flow.dart 本身
+    // 挂账另批，此处只钉「入口不再通到发起」）。
+    expect(rec.startCalls, 0);
   });
 
-  testWidgets('登录页：回跳落地自动换发进 Authed', (tester) async {
+  testWidgets('登录页：回跳 URL 落地不再自动换发（2026-12-13 用户令①，翻转）', (tester) async {
     final (dio, adapter) = rig();
     adapter.onPost('/api/auth/sso/callback', (server) {
       server.reply(200, okBody());
@@ -250,8 +252,10 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(LoginPage)),
     );
-    expect(container.read(authControllerProvider), isA<Authed>());
-    expect(store.readAccessToken(), completion('jwt-sso'));
+    // 入口退役：initState 回跳分流已删——携 code+state 的 URL 落地不再
+    // 触发换发，会话保持 anonymous、token store 不动。
+    expect(container.read(authControllerProvider), isNot(isA<Authed>()));
+    expect(store.readAccessToken(), completion(isNull));
   });
 }
 

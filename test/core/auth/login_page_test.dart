@@ -56,6 +56,16 @@ Future<void> pumpLogin(
 //    unused_element / AC-1 UI 侧防抖证明）的最小集，rig 逐字未动。 ——
 
 void main() {
+  testWidgets('SSO 入口退役：无「SSO 登录」按钮（2026-12-13 用户令①）', (tester) async {
+    // fn: M01.F05.I06
+    final (dio, _) = _loginRig();
+    await pumpLogin(tester, dio);
+
+    expect(find.text('SSO 登录'), findsNothing);
+    expect(find.text('SSO 登录中…'), findsNothing);
+    expect(find.byType(OutlinedButton), findsNothing);
+  });
+
   testWidgets('anonymous 初始渲染：两输入框 + 登录按钮（可点）', (tester) async {
     final (dio, _) = _loginRig();
     await pumpLogin(tester, dio);
