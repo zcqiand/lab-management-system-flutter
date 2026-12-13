@@ -9,8 +9,6 @@ import 'package:lab_management_system_flutter/core/api/session_guard.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_form_page.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipts_list_page.dart';
-import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
-    hide AuthState;
 
 import '../../fakes/in_memory_token_store.dart';
 import '../../fakes/throwing_adapter.dart';

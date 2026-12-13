@@ -2,9 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
-    hide AuthState;
-
 import 'flow_status_label.dart';
 import 'receipt_detail_page.dart';
 import 'receipt_form_page.dart';
