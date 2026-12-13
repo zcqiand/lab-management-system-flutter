@@ -25,7 +25,18 @@ SampleReceipt receiptExisting() => standardSerializers.deserializeWith(
 /// - authControllerProvider override 桩（真 AuthController.build 会读
 ///   secure storage 平台通道——widget 试面没有）。
 class _Rig {
-  _Rig() {
+  _Rig({this.sourceDelay = Duration.zero, this.emptyParameters = false}) {
+    _init();
+  }
+
+  /// 三源字典回包延迟（⑪ sources 未装载窗测试；session 合同面无延迟，
+  /// 保证「合同已装载、字典在途」的窗态可钉）。
+  final Duration sourceDelay;
+
+  /// parameters 源空（⑬「（无参数）」空文案钉面）。
+  final bool emptyParameters;
+
+  void _init() {
     for (final d in [sessionDio, rulesDio]) {
       d.interceptors.add(probe);
     }
@@ -66,14 +77,36 @@ class _Rig {
         (server) => server.reply(200, receiptJson()),
       );
     rulesAdapter
-      ..onGet('/api/report-names', (server) => server.reply(200, _namesBody))
+      ..onGet(
+        '/api/report-names',
+        (server) => server.reply(200, _namesBody, delay: sourceDelay),
+      )
       ..onGet(
         '/api/inspection/standards',
-        (server) => server.reply(200, _standardsBody),
+        (server) => server.reply(200, _standardsBody, delay: sourceDelay),
       )
       ..onGet(
         '/api/inspection/parameters',
-        (server) => server.reply(200, _parametersBody),
+        (server) => server.reply(
+          200,
+          parametersBodyOf(emptyParameters),
+          delay: sourceDelay,
+        ),
+      )
+      // 依据/参数候选关联面（⑫ 塌缩钉面）：报告→角色标准（UrlRequestMatcher
+      // 只比 path，双角色查询同体——judgment/testing 各得 GB-1）；报告→参数
+      // P-1；标准→参数 GB-1↔{P-1,P-2}（并集塌缩一级集）。
+      ..onGet(
+        '/api/report-names/links/standard',
+        (server) => server.reply(200, _stdLinksBody),
+      )
+      ..onGet(
+        '/api/report-names/links/parameter',
+        (server) => server.reply(200, _paramLinksBody),
+      )
+      ..onGet(
+        '/api/inspection/links/standard-parameter',
+        (server) => server.reply(200, _stdParamLinksBody),
       );
 
     // overrides 在 pump 内字面量构造（riverpod 3 的 Override 类型不直导出）。
@@ -90,9 +123,11 @@ class _Rig {
     WidgetTester tester, {
     bool edit = false,
     NavigatorObserver? navObserver,
+    bool settle = true,
   }) async {
-    // 分区滚动面字段总高超出默认试面，拉高（旧表单 7 必填同坑）。
-    tester.view.physicalSize = const Size(800, 1600);
+    // 分区滚动面字段总高超出默认试面，拉高（旧表单 7 必填同坑；四分区全开
+    // 含依据候选墙，2400 保证全部分区可达、免 scrollUntilVisible 时序噪）。
+    tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -139,7 +174,9 @@ class _Rig {
         child: MaterialApp(navigatorObservers: [?navObserver], home: home),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    }
   }
 }
 
@@ -198,7 +235,51 @@ final Map<String, dynamic> _parametersBody = _listBody(<Map<String, dynamic>>[
     'createdAt': _now,
     'updatedAt': _now,
   },
+  // P-2 带 unit（label=`name（unit）` 全角括号钉面）：不在报告关联集里——
+  // 只在全量层（三级兜底/一级并集）可见，塌缩塌没它即证据。
+  <String, dynamic>{
+    'code': 'P-2',
+    'name': '坍落度',
+    'unit': 'mm',
+    'sourceType': 'official',
+    'sortOrder': 2,
+    'createdAt': _now,
+    'updatedAt': _now,
+  },
 ], 1000);
+
+/// ⑬（无参数）空文案：参数源空列表。
+Map<String, dynamic> parametersBodyOf(bool empty) =>
+    empty ? _listBody(<Map<String, dynamic>>[], 1000) : _parametersBody;
+
+final Map<String, dynamic> _stdLinksBody = _listBody(<Map<String, dynamic>>[
+  <String, dynamic>{
+    'reportNameCode': 'xkkz',
+    'inspectionStandardCode': 'GB-1',
+    'role': 'JUDGMENT',
+  },
+  <String, dynamic>{
+    'reportNameCode': 'xkkz',
+    'inspectionStandardCode': 'GB-1',
+    'role': 'TESTING',
+  },
+], 200);
+final Map<String, dynamic> _paramLinksBody = _listBody(<Map<String, dynamic>>[
+  <String, dynamic>{'reportNameCode': 'xkkz', 'inspectionParameterCode': 'P-1'},
+], 200);
+final Map<String, dynamic> _stdParamLinksBody = _listBody(
+  <Map<String, dynamic>>[
+    <String, dynamic>{
+      'inspectionStandardCode': 'GB-1',
+      'inspectionParameterCode': 'P-1',
+    },
+    <String, dynamic>{
+      'inspectionStandardCode': 'GB-1',
+      'inspectionParameterCode': 'P-2',
+    },
+  ],
+  200,
+);
 const _now = '2026-12-12T00:00:00Z';
 
 Map<String, dynamic> _listBody(
@@ -457,5 +538,85 @@ void main() {
         .where((r) => r.method == 'GET' && r.path == '/api/receipts/r-1')
         .length;
     expect(pulls, 0, reason: '卸载后 success 流转不得触发补拉');
+  });
+
+  testWidgets('⑪ sources 未装载完→依据分区「来源加载中…」候选墙不渲染保存禁用（// fn: M03.F01.I03）', (
+    tester,
+  ) async {
+    // fn: M03.F01.I03
+    final rig = _Rig(sourceDelay: const Duration(seconds: 5));
+    // settle=false：字典回包有延迟，pumpAndSettle 会把假时钟推进过回包时点——
+    // 手动小步 pump 钉「合同已装载、字典在途」窗态。
+    await rig.pump(tester, settle: false);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('来源加载中…'), findsOneWidget);
+    expect(
+      find.byType(FilterChip),
+      findsNothing,
+      reason: 'sources 未装载不渲染候选墙（android BasisSectionContent 同门）',
+    );
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(button.onPressed, isNull, reason: 'sources 未装载保存禁用');
+
+    await tester.pump(const Duration(seconds: 6)); // 越过字典回包
+    await tester.pumpAndSettle();
+    expect(find.text('来源加载中…'), findsNothing);
+  });
+
+  testWidgets('⑫ 候选墙三级塌缩：报告关联塌缩→勾标准并集塌缩→参数 chip 勾选（// fn: M03.F01.I03）', (
+    tester,
+  ) async {
+    // fn: M03.F01.I03
+    final rig = _Rig();
+    await rig.pump(tester);
+
+    // 未选报告名称：依据两行空候选 + 三级兜底提示「（未选标准时显示全部）」。
+    expect(find.text('（该报告名称未关联标准）'), findsNWidgets(2));
+    expect(find.text('检测参数（未选标准时显示全部）'), findsOneWidget);
+
+    await _selectOption(tester, const Key('form_report_select'), '普通混凝土试块');
+    await tester.pumpAndSettle();
+
+    // 二级塌缩：reportParamCodes={P-1} → 墙只显 P-1；P-2 塌没；提示翻关联面。
+    expect(find.text('（该报告名称未关联标准）'), findsNothing, reason: '报告已关联 GB-1');
+    expect(
+      find.text('GB-1 GB/T 50081-2019'),
+      findsNWidgets(2),
+      reason: '依据候选 chip 文案 `code name` 双角色各一',
+    );
+    expect(find.text('检测参数（未选标准时显示报告关联参数）'), findsOneWidget);
+    expect(find.text('抗压强度'), findsOneWidget);
+    expect(find.text('坍落度（mm）'), findsNothing, reason: '二级塌缩：P-2 不在报告关联集→不可见');
+
+    // 一级塌缩：勾判定依据 GB-1 → 并集 {P-1,P-2} → 墙出全两枚，提示退位。
+    await tester.tap(find.text('GB-1 GB/T 50081-2019').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('坍落度（mm）'),
+      findsOneWidget,
+      reason: '一级塌缩：并集含 P-2（label=name（unit）全角括号）',
+    );
+    expect(find.text('抗压强度'), findsOneWidget);
+    expect(find.textContaining('未选标准'), findsNothing, reason: '并集非空→三态提示退位');
+
+    // 参数 chip 勾选：裸 code 存取落 VM state，FilterChip selected 翻转。
+    await tester.tap(find.text('坍落度（mm）'));
+    await tester.pumpAndSettle();
+    final chip = tester.widget<FilterChip>(
+      find.ancestor(
+        of: find.text('坍落度（mm）'),
+        matching: find.byType(FilterChip),
+      ),
+    );
+    expect(chip.selected, isTrue, reason: '墙 chip 勾选翻转（onToggleParameter）');
+  });
+
+  testWidgets('⑬ 参数字典空→墙「（无参数）」空文案（// fn: M03.F01.I03）', (tester) async {
+    // fn: M03.F01.I03
+    final rig = _Rig(emptyParameters: true);
+    await rig.pump(tester);
+
+    expect(find.text('（无参数）'), findsOneWidget);
   });
 }

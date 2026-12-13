@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lab_management_system_flutter/core/auth/auth_controller.dart';
 import 'package:lab_management_system_flutter/core/auth/auth_state.dart';
+import 'package:lab_management_system_flutter/features/receipts/param_candidates.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
@@ -10,8 +11,11 @@ import 'package:lab_management_system_flutter/generated/lab_shared_generated.dar
 import 'receipt_form_vm.dart';
 
 /// 创建/编辑共用表单（M03.F01.I02/I03/I04，android `ReceiptScreens.kt`
-/// 四分区形状镜像）。本任务落三区（基本信息/送检信息/备注），依据与参数
-/// 分区归表单镜像批 Task 7；create 同屏切 EDIT 流转本批落地：create 成功
+/// 四分区形状镜像）。四分区全量落地（基本信息/送检信息/依据与参数/备注）：
+/// 依据与参数分区=sources 门控行内 loading/失败红条 + 依据/参数 chip 组
+///（过滤引擎=param_candidates 纯函数，三级塌缩；候选关联面屏层拉取，
+/// android BasisLinkState 同构；选中标准并集装载在 VM——android 塌缩对齐
+/// 批形状）；create 同屏切 EDIT 流转本批落地：create 成功
 /// 翻「编辑接样单」标题、receiptId=新 id、**不导航**（VM success 分支切
 /// mode 由 Task 4 供），EDIT 态屏层按 receiptId 补拉 receipt 本体（android
 /// `rememberSampleReceipt` 同构——样品编号前缀真源，Task 8 样品分区挂点），
@@ -61,6 +65,16 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
   SampleReceipt? _sampleReceipt;
   String? _sampleReceiptInflight;
 
+  /// 依据/参数候选关联面（屏层拉取；android BasisLinkState 同构）：
+  /// 报告名称→角色标准/报告参数两面随 categoryCode 装载，选中标准并集
+  ///（selectedParamCodes）在 VM——本态只供过滤引擎纯函数消费。
+  _BasisLinkState _basisLinks = const _BasisLinkState();
+
+  /// 当前关联面对应的 categoryCode（同值在途/已装载不重发；stale 结果
+  /// 以此判废——categoryCode 已再变时本批作废，android LaunchedEffect
+  ///（categoryCode）取消语义同构）。
+  String _basisLinksCategory = '';
+
   @override
   void initState() {
     super.initState();
@@ -81,15 +95,23 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
       contracts = const <Contract>[];
     }
     if (!mounted) return;
+    // 选中标准并集装载缝（rules 域参数字典；android ReceiptScreens
+    // loadStandardParameterCodes 同构——屏层只装配 client，装载链在 VM）。
+    final dictionaryApi = ref.read(inspectionDictionaryApiProvider);
     final vm = ReceiptFormVm(
       receiptsApi: ref.read(receiptsApiProvider),
       contracts: contracts,
       currentUser: _identityOf(ref.read(authControllerProvider)),
+      standardParamLinks: (code) =>
+          _loadStandardParamCodes(dictionaryApi, code),
       onStateChanged: (s) {
         // 卸载守卫第一道（评审 Round 1 Important）：保存后立即返回、POST 在
         // pop 之后才回——success 流 onStateChanged 打到已 dispose 的 State，
         // ref.read=unhandled async 异常源；mounted 门必须先于补拉与 setState。
         if (!mounted) return;
+        // 依据/参数候选关联面随 categoryCode 装载（android
+        // rememberBasisLinkState 同构；防重入/stale 判废在 _ensureBasisLinks）。
+        _ensureBasisLinks(s.categoryCode);
         // EDIT 态（loadForEdit 或 create 同屏切 EDIT）id 到位即补拉 receipt
         // 本体（防重入守卫在 _ensureSampleReceipt，每次状态更新都过一道）。
         _ensureSampleReceipt(s);
@@ -133,6 +155,106 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
     } catch (_) {
       // 容错不抛（Task 3 _loadSource 同形）：补拉失败保持 null，主流程不受影响。
     }
+  }
+
+  /// 依据/参数候选关联面装载触发（android LaunchedEffect(categoryCode)
+  /// 同构）：categoryCode 未变（含同值在途）不重发；空=未选报告名称→
+  /// 三面全空（塌缩自然落三级「全部」/依据空候选）。
+  void _ensureBasisLinks(String categoryCode) {
+    if (_basisLinksCategory == categoryCode) return;
+    _basisLinksCategory = categoryCode;
+    _loadBasisLinks(categoryCode);
+  }
+
+  Future<void> _loadBasisLinks(String categoryCode) async {
+    if (categoryCode.isEmpty) {
+      if (!mounted) return;
+      setState(() => _basisLinks = const _BasisLinkState());
+      return;
+    }
+    final api = ref.read(reportNamesApiProvider);
+    // 顺序装载确定性（android LaunchedEffect 内顺序 await 同构）。
+    final judgmentCodes = await _loadRoleStandardCodes(
+      api,
+      categoryCode,
+      InspectionStandardRole.JUDGMENT,
+    );
+    if (!mounted) return;
+    final testingCodes = await _loadRoleStandardCodes(
+      api,
+      categoryCode,
+      InspectionStandardRole.TESTING,
+    );
+    if (!mounted) return;
+    final reportParamCodes = await _loadReportParameterCodes(api, categoryCode);
+    if (!mounted) return;
+    if (_basisLinksCategory != categoryCode) {
+      // categoryCode 已再变→本批作废（新链路已由 _ensureBasisLinks 重发）。
+      return;
+    }
+    setState(() {
+      _basisLinks = _BasisLinkState(
+        judgmentCodes: judgmentCodes,
+        testingCodes: testingCodes,
+        reportParamCodes: reportParamCodes,
+      );
+    });
+  }
+
+  /// 角色→标准 code 集装载（判定/检测依据候选真源；非 2xx/网络失败→空集，
+  /// android runCatching→emptySet 同构——空集与未关联三路同形，屏层提示
+  /// 「（该报告名称未关联标准）」）。
+  Future<Set<String>> _loadRoleStandardCodes(
+    ReportNamesApi api,
+    String reportNameCode,
+    InspectionStandardRole role,
+  ) async {
+    try {
+      final resp = await api.reportNamesListReportNameStandardLinks(
+        reportNameCode: reportNameCode,
+        role: role,
+      );
+      return <String>{
+        for (final link in resp.data?.items ?? const <ReportNameStandardLink>[])
+          link.inspectionStandardCode,
+      };
+    } catch (_) {
+      return <String>{};
+    }
+  }
+
+  /// 报告名称→参数 code 集装载（未选标准时的候选兜底面，塌缩第二级原料）。
+  Future<Set<String>> _loadReportParameterCodes(
+    ReportNamesApi api,
+    String reportNameCode,
+  ) async {
+    try {
+      final resp = await api.reportNamesListReportNameParameterLinks(
+        reportNameCode: reportNameCode,
+      );
+      return <String>{
+        for (final link
+            in resp.data?.items ?? const <ReportNameParameterLink>[])
+          link.inspectionParameterCode,
+      };
+    } catch (_) {
+      return <String>{};
+    }
+  }
+
+  /// 选中标准→参数 code 集装载（standardParameterLinks，VM 并集装载的
+  /// 原料；失败由 VM 按空组计，此处不吞——VM 缝 contract 已容错）。
+  Future<Set<String>> _loadStandardParamCodes(
+    InspectionDictionaryApi api,
+    String standardCode,
+  ) async {
+    final resp = await api.inspectionDictionaryListStandardParameterLinks(
+      inspectionStandardCode: standardCode,
+    );
+    return <String>{
+      for (final link in resp.data?.items ?? const <StandardParameterLink>[])
+        link.inspectionParameterCode,
+    };
   }
 
   /// 会话身份装配（android UserIdentity 装配同构）：displayName 允许空串
@@ -332,9 +454,8 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
             ),
           ],
         ),
-        // 依据与参数分区（sources 门控 + 候选墙三级塌缩）归表单镜像批 Task 7，
-        // 本任务只落骨架标题。
-        _FormSection(title: '依据与参数', children: const []),
+        // 依据与参数分区（sources 门控 + 候选墙三级塌缩，过滤引擎=纯函数）。
+        _FormSection(title: '依据与参数', children: _basisSectionChildren(vm, s)),
         _FormSection(
           title: '备注',
           children: [
@@ -359,9 +480,177 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
     }
     return s.categoryCode;
   }
+
+  /// 依据与参数分区内容（android BasisSectionContent 镜像）：sources 门控
+  ///（未装载=行内 loading；失败=红条不停加载态）+ 依据/参数三 chip 组，
+  /// 过滤全走 param_candidates 纯函数（三级塌缩：selectedParamCodes 并集 >
+  /// 报告关联 > 全部）。
+  List<Widget> _basisSectionChildren(ReceiptFormVm vm, ReceiptFormState s) {
+    final sources = s.sources;
+    if (sources == null) {
+      return const <Widget>[
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: <Widget>[
+              SizedBox(
+                height: 16,
+                width: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              SizedBox(width: 8),
+              Text('来源加载中…'),
+            ],
+          ),
+        ),
+      ];
+    }
+    return <Widget>[
+      if (sources.failed)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text(
+            '来源数据加载失败，部分选项可能缺失',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.error,
+              fontSize: 12,
+            ),
+          ),
+        ),
+      _ChipGroup(
+        label: '判定依据',
+        items: <_ChipItem>[
+          for (final std in candidatesForRole(
+            sources.standards,
+            _basisLinks.judgmentCodes,
+          ))
+            _ChipItem(std.code, '${std.code} ${std.name}'),
+        ],
+        selected: s.judgmentBasis,
+        emptyCopy: '（该报告名称未关联标准）',
+        onToggle: (code) => vm.onToggleBasis('JUDGMENT', code),
+      ),
+      _ChipGroup(
+        label: '检测依据',
+        items: <_ChipItem>[
+          for (final std in candidatesForRole(
+            sources.standards,
+            _basisLinks.testingCodes,
+          ))
+            _ChipItem(std.code, '${std.code} ${std.name}'),
+        ],
+        selected: s.testingBasis,
+        emptyCopy: '（该报告名称未关联标准）',
+        onToggle: (code) => vm.onToggleBasis('TESTING', code),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(
+          '检测参数${_paramHint(s.selectedParamCodes, _basisLinks.reportParamCodes)}',
+        ),
+      ),
+      _ChipGroup(
+        label: '',
+        items: <_ChipItem>[
+          for (final p in parameterCandidates(
+            sources.parameters,
+            s.selectedParamCodes,
+            _basisLinks.reportParamCodes,
+          ))
+            _ChipItem(p.code, parameterLabel(p)),
+        ],
+        selected: s.testParameters,
+        emptyCopy: '（无参数）',
+        onToggle: vm.onToggleParameter,
+      ),
+    ];
+  }
+
+  /// 检测参数 label 三态提示（android paramHint 同构：选中并集空时注明
+  /// 当前候选面）。
+  String _paramHint(Set<String> selectedUnion, Set<String> reportLinked) {
+    if (selectedUnion.isNotEmpty) return '';
+    return reportLinked.isNotEmpty ? '（未选标准时显示报告关联参数）' : '（未选标准时显示全部）';
+  }
 }
 
 // ---- 分区骨架与字段件（形状随 Flutter idiomatic，语义随 android 正典）----
+
+/// 依据/参数候选关联面（屏层拉取的三面 code 集；android BasisLinkState
+/// 同构）：judgmentCodes/testingCodes=报告名称→角色标准关联，reportParamCodes
+/// =报告名称→参数关联（塌缩第二级原料）。选中标准并集不在本态——VM
+/// selectedParamCodes（塌缩对齐批收进 VM，回填/手选同一触发链）。
+class _BasisLinkState {
+  const _BasisLinkState({
+    this.judgmentCodes = const <String>{},
+    this.testingCodes = const <String>{},
+    this.reportParamCodes = const <String>{},
+  });
+
+  final Set<String> judgmentCodes;
+  final Set<String> testingCodes;
+  final Set<String> reportParamCodes;
+}
+
+/// chip 项（code=提交值裸存取，label=显示文案）。
+class _ChipItem {
+  const _ChipItem(this.code, this.label);
+
+  final String code;
+  final String label;
+}
+
+/// chip 组（FilterChip Wrap 多选；空集显示 emptyCopy——「（该报告名称
+/// 未关联标准）」/「（无参数）」，android ChipGroup/web 空候选文案同款）。
+class _ChipGroup extends StatelessWidget {
+  const _ChipGroup({
+    required this.label,
+    required this.items,
+    required this.selected,
+    required this.emptyCopy,
+    required this.onToggle,
+  });
+
+  final String label;
+  final List<_ChipItem> items;
+  final List<String> selected;
+  final String emptyCopy;
+  final ValueChanged<String> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (label.isNotEmpty)
+            Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          if (items.isEmpty)
+            Text(
+              emptyCopy,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: <Widget>[
+                for (final item in items)
+                  FilterChip(
+                    label: Text(item.label),
+                    selected: selected.contains(item.code),
+                    onSelected: (_) => onToggle(item.code),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
 
 /// 可折叠分区（header 行点击翻转；默认展开，android FormSection 同语义）。
 class _FormSection extends StatefulWidget {

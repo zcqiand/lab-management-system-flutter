@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -575,5 +576,113 @@ void main() {
     expect(body['commissionCode'], 'WT-2026-011', reason: '手改值上 wire');
     expect(done.mode, ReceiptFormMode.edit, reason: 'update 成功保持 EDIT 态');
     expect(done.saving, isFalse);
+  });
+
+  test('selectedParamCodes 回填触发装载与手选同一触发链（// fn: M03.F01.I04）', () async {
+    // fn: M03.F01.I04
+    // android 塌缩对齐批钉面：编辑重进=回填即塌缩，回填（loadForEdit）与
+    // 手选（onToggleBasis）走**同一条** seam 触发链，落位形状一致。
+    final called = <String>[];
+    Future<Set<String>> seam(String code) async {
+      called.add(code);
+      return <String>{'P-$code'};
+    }
+
+    final rig = _Rig(standardParamLinks: seam);
+    await rig.vm.loadForEdit(
+      rig.editReceipt(),
+      ContractsApi(rig.dio, standardSerializers),
+    );
+    await rig.until(() => rig.vm.state.selectedParamCodes.isNotEmpty);
+
+    final backfillCodes = Set<String>.of(called);
+    expect(rig.vm.state.selectedParamCodes, <String>{
+      'P-GB-1',
+      'P-GB-2',
+      'P-GB-3',
+    }, reason: '回填即并集装载（GB-1/GB-2/GB-3 三标准跨组去重并集）');
+
+    called.clear();
+    final rig2 = _Rig(standardParamLinks: seam);
+    rig2.fillMinimum();
+    rig2.vm.onToggleBasis('JUDGMENT', 'GB-1');
+    rig2.vm.onToggleBasis('JUDGMENT', 'GB-2');
+    rig2.vm.onToggleBasis('TESTING', 'GB-3');
+    await rig2.until(() => rig2.vm.state.selectedParamCodes.isNotEmpty);
+
+    expect(
+      Set<String>.of(called),
+      backfillCodes,
+      reason: '手选与回填命中同一 seam 集合（同一触发链）',
+    );
+    expect(
+      rig2.vm.state.selectedParamCodes,
+      rig.vm.state.selectedParamCodes,
+      reason: '同触发链同落位形状',
+    );
+  });
+
+  test('两 basis 先后改→只有后者落位（快照防旧响应覆盖）（// fn: M03.F01.I03）', () async {
+    // fn: M03.F01.I03
+    // toggle=增删语义，第二次 toggle 后 basis=[GB-1,GB-2]；第一笔装载
+    // （basis=[GB-1]）慢回、第二笔快回——旧响应后到必须被快照比对拦下。
+    final slowFirst = Completer<void>();
+    var seamCalls = 0;
+    final rig = _Rig(
+      standardParamLinks: (code) async {
+        seamCalls++;
+        if (seamCalls == 1) {
+          await slowFirst.future; // 第一笔（basis=[GB-1]）慢回
+          return <String>{'P-1'};
+        }
+        return <String>{'P-2'}; // 后续全快
+      },
+    );
+    rig.vm.onToggleBasis('JUDGMENT', 'GB-1'); // 第一笔在途（慢）
+    rig.vm.onToggleBasis('JUDGMENT', 'GB-2'); // basis 再变（快）
+    await rig.until(() => rig.vm.state.selectedParamCodes.contains('P-2'));
+    expect(rig.vm.state.selectedParamCodes, <String>{
+      'P-2',
+    }, reason: '前置：后者落位（旧 basis=[GB-1] 的 {P-1} 未掺入）');
+
+    slowFirst.complete(); // 旧响应后到
+    for (var i = 0; i < 10; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(rig.vm.state.selectedParamCodes, <String>{
+      'P-2',
+    }, reason: '旧响应（basis=[GB-1]→{P-1}）落位前快照比对 basis 已再变→不得覆写新状态');
+  });
+
+  test('单标准失败→该组空集计不吞其余并集；唯一标准失败→空集不炸（// fn: M03.F01.I03）', () async {
+    // fn: M03.F01.I03
+    final rig = _Rig(
+      standardParamLinks: (code) async {
+        if (code == 'GB-2') {
+          throw DioException(requestOptions: RequestOptions(path: '/x'));
+        }
+        return <String>{'P-1'};
+      },
+    );
+    rig.vm.onToggleBasis('JUDGMENT', 'GB-1');
+    rig.vm.onToggleBasis('JUDGMENT', 'GB-2');
+    await rig.until(() => rig.vm.state.selectedParamCodes.isNotEmpty);
+    expect(rig.vm.state.selectedParamCodes, <String>{
+      'P-1',
+    }, reason: '单标准失败按空组计，不吞其余标准的并集');
+
+    final rig2 = _Rig(
+      standardParamLinks: (code) async =>
+          throw DioException(requestOptions: RequestOptions(path: '/x')),
+    );
+    rig2.vm.onToggleBasis('JUDGMENT', 'GB-1');
+    for (var i = 0; i < 10; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(
+      rig2.vm.state.selectedParamCodes,
+      isEmpty,
+      reason: '唯一标准失败→空集，VM 不外抛不炸',
+    );
   });
 }

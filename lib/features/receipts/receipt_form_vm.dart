@@ -2,6 +2,7 @@ import 'package:built_collection/built_collection.dart';
 
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart';
 
+import 'param_candidates.dart';
 import 'receipt_form_sources.dart';
 
 /// 表单当前用户身份（receivedBy 真源，从登录态装配，android
@@ -520,7 +521,9 @@ class ReceiptFormVm {
   Future<void> _refreshSelectedParamUnion() async {
     final basis = <String>[..._state.judgmentBasis, ..._state.testingBasis];
     final sets = await Future.wait(basis.map(_loadStandardParamLinks));
-    final union = <String>{for (final s in sets) ...s};
+    // 跨组去重并集收进引擎纯函数（android unionParamCodes 同构——dart 缝
+    // 已是 per-standard code 集，故入参取 List<Set<String>> 形状）。
+    final union = unionParamCodes(sets);
     final cur = _state;
     final curBasis = <String>[...cur.judgmentBasis, ...cur.testingBasis];
     if (curBasis.join('\u0000') == basis.join('\u0000')) {
