@@ -5,6 +5,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
+// rules 模型只在 rules 包 serializers 注册，构造须传本包（shared 的解码即空）。
+import 'package:lab_management_system_flutter/generated/rules_api/serializers.dart'
+    as rules_serializers;
 import 'package:lab_management_system_flutter/features/receipts/receipt_form_vm.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart';
 
@@ -188,8 +193,8 @@ void main() {
     expect(rig.vm.state.sources, isNull, reason: '装载前 sources 未就位');
 
     await rig.vm.loadSources(
-      ReportNamesApi(rig.dio, standardSerializers),
-      InspectionDictionaryApi(rig.dio, standardSerializers),
+      ReportNamesApi(rig.dio, rules_serializers.standardSerializers),
+      InspectionDictionaryApi(rig.dio, rules_serializers.standardSerializers),
     );
 
     final sources = rig.vm.state.sources!;

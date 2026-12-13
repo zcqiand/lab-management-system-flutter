@@ -4,8 +4,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
+// rules 模型只在 rules 包 serializers 注册，构造须传本包（shared 的解码即空）。
+import 'package:lab_management_system_flutter/generated/rules_api/serializers.dart'
+    as rules_serializers;
 import 'package:lab_management_system_flutter/features/receipts/receipt_form_sources.dart';
-import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart';
 
 const _now = '2026-12-12T00:00:00Z';
 
@@ -120,8 +124,11 @@ class _Rig {
       ..onGet(_pathReportNames, (server) => server.reply(200, _reportNamesBody))
       ..onGet(_pathStandards, (server) => server.reply(200, _standardsBody))
       ..onGet(_pathParameters, (server) => server.reply(200, _parametersBody));
-    reportNamesApi = ReportNamesApi(dio, standardSerializers);
-    dictionaryApi = InspectionDictionaryApi(dio, standardSerializers);
+    reportNamesApi = ReportNamesApi(dio, rules_serializers.standardSerializers);
+    dictionaryApi = InspectionDictionaryApi(
+      dio,
+      rules_serializers.standardSerializers,
+    );
   }
 
   final dio = Dio(BaseOptions(baseUrl: 'http://rules-host:5214'));

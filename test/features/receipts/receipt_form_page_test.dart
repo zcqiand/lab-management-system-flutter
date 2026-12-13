@@ -4,6 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
+// rules 模型只在 rules 包 serializers 注册，构造须传本包（shared 的解码即空）。
+import 'package:lab_management_system_flutter/generated/rules_api/serializers.dart'
+    as rules_serializers;
 import 'package:lab_management_system_flutter/core/auth/auth_controller.dart';
 import 'package:lab_management_system_flutter/core/auth/auth_state.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_form_page.dart';
@@ -164,10 +169,13 @@ class _Rig {
             ContractsApi(sessionDio, standardSerializers),
           ),
           reportNamesApiProvider.overrideWithValue(
-            ReportNamesApi(rulesDio, standardSerializers),
+            ReportNamesApi(rulesDio, rules_serializers.standardSerializers),
           ),
           inspectionDictionaryApiProvider.overrideWithValue(
-            InspectionDictionaryApi(rulesDio, standardSerializers),
+            InspectionDictionaryApi(
+              rulesDio,
+              rules_serializers.standardSerializers,
+            ),
           ),
           authControllerProvider.overrideWith(_StubAuthController.new),
         ],

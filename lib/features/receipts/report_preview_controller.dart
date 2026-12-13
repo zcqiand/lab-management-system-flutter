@@ -1,6 +1,8 @@
 import 'package:built_collection/built_collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
 

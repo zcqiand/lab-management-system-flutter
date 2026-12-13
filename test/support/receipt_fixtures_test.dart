@@ -1,3 +1,8 @@
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
+// rules 模型只在 rules 包 serializers 注册，解码须用本包（shared 的报 Unknown type）。
+import 'package:lab_management_system_flutter/generated/rules_api/serializers.dart'
+    as rules_serializers;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
@@ -50,7 +55,7 @@ void main() {
     // extFields 已随 2026-12-01 用户裁定从生成契约退役（生成模型无此字段）——
     // fixture 仍携带 legacy extFields 键（对齐 wire 容差），解码须忽略不炸，
     // items 正常落地（ext_field_def.dart KDoc / SampleExtController.load 注记在案）。
-    final resp = standardSerializers.deserializeWith(
+    final resp = rules_serializers.standardSerializers.deserializeWith(
       ReportNamesListReportNames200Response.serializer,
       reportNamesJson(
         extFieldDefs: [

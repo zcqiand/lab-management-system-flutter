@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
 import 'package:lab_management_system_flutter/features/receipts/param_candidates.dart';
-import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart';
 
 /// 纯函数引擎夹具（不碰 API）：标准/参数最小构造。
 InspectionStandard std(String code, String name, {int sortOrder = 1}) =>

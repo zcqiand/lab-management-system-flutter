@@ -1,4 +1,5 @@
-import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart';
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
 
 /// 接样单依据/参数候选过滤纯函数引擎（Task 7，android `core/ReceiptCandidates.kt`
 /// 镜像；不碰 API）。全部保 `all` 原序（过滤不重排——chip 组顺序稳定）。

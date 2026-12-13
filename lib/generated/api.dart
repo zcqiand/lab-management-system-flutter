@@ -10,20 +10,12 @@ import 'package:lab_management_system_flutter/generated/auth/basic_auth.dart';
 import 'package:lab_management_system_flutter/generated/auth/bearer_auth.dart';
 import 'package:lab_management_system_flutter/generated/auth/oauth.dart';
 import 'package:lab_management_system_flutter/generated/api/auth_api.dart';
-import 'package:lab_management_system_flutter/generated/api/calc_api.dart';
-import 'package:lab_management_system_flutter/generated/api/calculation_methods_api.dart';
 import 'package:lab_management_system_flutter/generated/api/contracts_api.dart';
 import 'package:lab_management_system_flutter/generated/api/frontend_bind_meta_api.dart';
-import 'package:lab_management_system_flutter/generated/api/inspection_catalog_api.dart';
-import 'package:lab_management_system_flutter/generated/api/inspection_dictionary_api.dart';
-import 'package:lab_management_system_flutter/generated/api/param_interfaces_api.dart';
 import 'package:lab_management_system_flutter/generated/api/print_api.dart';
 import 'package:lab_management_system_flutter/generated/api/receipts_api.dart';
-import 'package:lab_management_system_flutter/generated/api/report_name_interfaces_api.dart';
-import 'package:lab_management_system_flutter/generated/api/report_names_api.dart';
 import 'package:lab_management_system_flutter/generated/api/samples_api.dart';
 import 'package:lab_management_system_flutter/generated/api/summary_api.dart';
-import 'package:lab_management_system_flutter/generated/api/technical_requirements_api.dart';
 import 'package:lab_management_system_flutter/generated/api/test_records_api.dart';
 
 class LabSharedGenerated {
@@ -148,18 +140,6 @@ class LabSharedGenerated {
     return AuthApi(dio, serializers);
   }
 
-  /// Get CalcApi instance, base route and serializer can be overridden by a given but be careful,
-  /// by doing that all interceptors will not be executed
-  CalcApi getCalcApi() {
-    return CalcApi(dio, serializers);
-  }
-
-  /// Get CalculationMethodsApi instance, base route and serializer can be overridden by a given but be careful,
-  /// by doing that all interceptors will not be executed
-  CalculationMethodsApi getCalculationMethodsApi() {
-    return CalculationMethodsApi(dio, serializers);
-  }
-
   /// Get ContractsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   ContractsApi getContractsApi() {
@@ -170,24 +150,6 @@ class LabSharedGenerated {
   /// by doing that all interceptors will not be executed
   FrontendBindMetaApi getFrontendBindMetaApi() {
     return FrontendBindMetaApi(dio, serializers);
-  }
-
-  /// Get InspectionCatalogApi instance, base route and serializer can be overridden by a given but be careful,
-  /// by doing that all interceptors will not be executed
-  InspectionCatalogApi getInspectionCatalogApi() {
-    return InspectionCatalogApi(dio, serializers);
-  }
-
-  /// Get InspectionDictionaryApi instance, base route and serializer can be overridden by a given but be careful,
-  /// by doing that all interceptors will not be executed
-  InspectionDictionaryApi getInspectionDictionaryApi() {
-    return InspectionDictionaryApi(dio, serializers);
-  }
-
-  /// Get ParamInterfacesApi instance, base route and serializer can be overridden by a given but be careful,
-  /// by doing that all interceptors will not be executed
-  ParamInterfacesApi getParamInterfacesApi() {
-    return ParamInterfacesApi(dio, serializers);
   }
 
   /// Get PrintApi instance, base route and serializer can be overridden by a given but be careful,
@@ -202,18 +164,6 @@ class LabSharedGenerated {
     return ReceiptsApi(dio, serializers);
   }
 
-  /// Get ReportNameInterfacesApi instance, base route and serializer can be overridden by a given but be careful,
-  /// by doing that all interceptors will not be executed
-  ReportNameInterfacesApi getReportNameInterfacesApi() {
-    return ReportNameInterfacesApi(dio, serializers);
-  }
-
-  /// Get ReportNamesApi instance, base route and serializer can be overridden by a given but be careful,
-  /// by doing that all interceptors will not be executed
-  ReportNamesApi getReportNamesApi() {
-    return ReportNamesApi(dio, serializers);
-  }
-
   /// Get SamplesApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   SamplesApi getSamplesApi() {
@@ -224,12 +174,6 @@ class LabSharedGenerated {
   /// by doing that all interceptors will not be executed
   SummaryApi getSummaryApi() {
     return SummaryApi(dio, serializers);
-  }
-
-  /// Get TechnicalRequirementsApi instance, base route and serializer can be overridden by a given but be careful,
-  /// by doing that all interceptors will not be executed
-  TechnicalRequirementsApi getTechnicalRequirementsApi() {
-    return TechnicalRequirementsApi(dio, serializers);
   }
 
   /// Get TestRecordsApi instance, base route and serializer can be overridden by a given but be careful,

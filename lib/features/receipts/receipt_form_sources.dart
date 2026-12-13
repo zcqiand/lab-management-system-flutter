@@ -1,4 +1,5 @@
-import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart';
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
 
 /// 三源字典分页常量（spec 2026-12-12「三源字典启动加载」，android
 /// core/ReceiptFormSources.kt 镜像）。parameters=1000 钉死：>500 条，拉小了

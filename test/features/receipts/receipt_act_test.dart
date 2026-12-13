@@ -4,6 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
+// rules 模型只在 rules 包 serializers 注册，构造须传本包（shared 的解码即空）。
+import 'package:lab_management_system_flutter/generated/rules_api/serializers.dart'
+    as rules_serializers;
 import 'package:lab_management_system_flutter/core/auth/auth_controller.dart';
 import 'package:lab_management_system_flutter/core/auth/auth_state.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
@@ -58,10 +63,10 @@ void main() {
           // 无 dart-define 基址为空串，请求全落 DioException。表单页 fail-soft
           // 能扛，但重挂本 dio 让三源 mock 可控、用例面稳定）。
           reportNamesApiProvider.overrideWithValue(
-            ReportNamesApi(dio, standardSerializers),
+            ReportNamesApi(dio, rules_serializers.standardSerializers),
           ),
           inspectionDictionaryApiProvider.overrideWithValue(
-            InspectionDictionaryApi(dio, standardSerializers),
+            InspectionDictionaryApi(dio, rules_serializers.standardSerializers),
           ),
         ],
         child: const MaterialApp(home: ReceiptDetailPage(receiptId: 'r-1')),

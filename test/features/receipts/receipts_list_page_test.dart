@@ -6,13 +6,16 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 // riverpod 3 把 Override 挪到 misc 导出面（flutter_riverpod.dart 不再带它）。
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
+// rules 模型只在 rules 包 serializers 注册，构造须传本包（shared 的解码即空）。
+import 'package:lab_management_system_flutter/generated/rules_api/serializers.dart'
+    as rules_serializers;
 import 'package:lab_management_system_flutter/core/api/session_guard.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_form_page.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipts_list_page.dart';
-import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
-    hide AuthState;
 
 import '../../fakes/in_memory_token_store.dart';
 import '../../fakes/throwing_adapter.dart';
@@ -342,10 +345,13 @@ void main() {
           tokenStoreProvider.overrideWithValue(InMemoryTokenStore()),
           sessionGuardProvider.overrideWithValue(SessionGuard()),
           reportNamesApiProvider.overrideWithValue(
-            ReportNamesApi(rulesDio, standardSerializers),
+            ReportNamesApi(rulesDio, rules_serializers.standardSerializers),
           ),
           inspectionDictionaryApiProvider.overrideWithValue(
-            InspectionDictionaryApi(rulesDio, standardSerializers),
+            InspectionDictionaryApi(
+              rulesDio,
+              rules_serializers.standardSerializers,
+            ),
           ),
         ],
         child: const MaterialApp(home: ReceiptsListPage()),

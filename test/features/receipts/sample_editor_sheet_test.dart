@@ -6,6 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
+// rules 模型只在 rules 包 serializers 注册，构造须传本包（shared 的解码即空）。
+import 'package:lab_management_system_flutter/generated/rules_api/serializers.dart'
+    as rules_serializers;
 import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/sample_editor_sheet.dart';
 import 'package:lab_management_system_flutter/features/receipts/sample_manager_section.dart';
@@ -208,10 +213,13 @@ class _Rig {
             SamplesApi(sessionDio, standardSerializers),
           ),
           inspectionCatalogApiProvider.overrideWithValue(
-            InspectionCatalogApi(rulesDio, standardSerializers),
+            InspectionCatalogApi(
+              rulesDio,
+              rules_serializers.standardSerializers,
+            ),
           ),
           reportNamesApiProvider.overrideWithValue(
-            ReportNamesApi(rulesDio, standardSerializers),
+            ReportNamesApi(rulesDio, rules_serializers.standardSerializers),
           ),
         ],
         child: MaterialApp(

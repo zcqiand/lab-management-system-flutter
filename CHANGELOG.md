@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+- **M06/M04 摘面随波：rules 双源 gen + import 重映射 + serializers 归位
+  （REQ-2026-044 批②，2026-12-14；ADR-0061 2026-12-13 人裁）**：shared 契约
+  M06/M04 route 面已摘除（shared Task 2），本仓消费的 M06/M04 client 改由
+  rules 仓 OpenAPI 双源生成：
+  - `scripts/gen-shared.sh` step 4/4：rules 源 dart-dio gen 落
+    `lib/generated/rules_api/`（独立包 pubName=lab_rules_generated；修补①②/
+    自 import 改写/守卫/格式化全量复用 shared 侧形状；analysis_options include
+    路径差一级 `../../`→`../../../`；freshness 由 rules 仓 gate 承担，不入
+    ADR-0026 marker）。
+  - shared 生成物清零 M06/M04：calc/inspection_*/report_names/technical_
+    requirements/param_interfaces/report_name_interfaces 8 API + ~90 模型删除，
+    serializers 同步收缩；`lib/generated/rules_api/` 承接全部 8 API + 模型。
+  - 16 个消费文件 import 重映射：rules barrel（`lab_rules_generated.dart`
+    `hide standardSerializers`，standardSerializers 双包同名撞名 hide 掉 rules
+    侧保 shared 侧唯一）+ 3 个不再用 shared barrel 的 import 清除。
+  - **serializers 归位（L4 实锤指纹 2026-12-14）**：rules 生成物是独立 dart-dio
+    包，rules 模型只在其本包 standardSerializers 注册；构造第二位置参数必填
+    （可选缺省只在聚合类 LabRulesGenerated 上）——传 shared serializers 解码即
+    `Unknown type on deserialization` → 空列表/空响应（三源字典 ~24 用例 + 1
+    fixtures 用例红）。修法=14 处构造/解码点统一 `import .../rules_api/
+    serializers.dart as rules_serializers` 传 `rules_serializers.standardSerializers`
+    （receipt_providers 4 provider + 6 receipts 测试文件 + receipt_fixtures_test）。
+  - 门禁 L0-L5 全绿（gate exit 0，242 用例）；`.state/last-gen-shared.json`
+    marker 刷新（shared SHA）。
+  - 兄弟仓同步清单：shared（M06/M04 摘面，批①已入）；rules（OpenAPI 真源，
+    批①已入）；其余前端仓（nextjs/react/vue/angular）各自随批镜像。
+
 - **restore whoami 自愈收编身份位（2026-12-13 用户 live 实报：刷新页面后报告
   审核队列 act 三钮全灰）**：`AuthController.build()` restore 原为乐观式
   `const Authed()` 双空身份（userId/displayName 空）→ 队列页 `_resolveOperator`

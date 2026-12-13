@@ -1,6 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
+    hide standardSerializers;
+// rules 生成物是独立 dart-dio 包：rules 模型只在其本包 serializers 注册，
+// 构造 rules API 必须传 rules_serializers.standardSerializers——传 shared 的
+// 解码即空列表（L4 实锤 2026-12-14）。
+import 'package:lab_management_system_flutter/generated/rules_api/serializers.dart'
+    as rules_serializers;
 import 'package:lab_management_system_flutter/core/api/api_client.dart';
 import 'package:lab_management_system_flutter/core/api/auth_interceptor.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
@@ -106,29 +113,38 @@ Future<String?> _doRefreshSessionTokens(
   }
 }
 
-/// rules 域三 client（report-names/参数字典/技术要求）：字典 provider 重挂
+/// rules 域四 client（report-names/参数字典/四码表/技术要求）：字典 provider 重挂
 /// rulesDio——nextjs 同名路由 2026-11-24 物理删除，会话 dio 是死路径。
+/// REQ-2026-044 批②：四类 client 随摘面改由 rules 源生成（lib/generated/rules_api/），
+/// 构造传 rules 包 serializers（rules 模型只在 rules 包注册，shared 的解码即空）。
 final reportNamesApiProvider = Provider<ReportNamesApi>(
-  (ref) => ReportNamesApi(ref.watch(rulesDioProvider), standardSerializers),
+  (ref) => ReportNamesApi(
+    ref.watch(rulesDioProvider),
+    rules_serializers.standardSerializers,
+  ),
 );
 
 final inspectionDictionaryApiProvider = Provider<InspectionDictionaryApi>(
-  (ref) =>
-      InspectionDictionaryApi(ref.watch(rulesDioProvider), standardSerializers),
+  (ref) => InspectionDictionaryApi(
+    ref.watch(rulesDioProvider),
+    rules_serializers.standardSerializers,
+  ),
 );
 
 /// 四码表 client（样品编辑器四下拉选项源；rules 域直连——android
 /// SampleManagerApis 镜像：catalog/report-names 走 rules 基址，samples 走会话基址，
 /// 会话基址打 rules 路由=catch-all HTML 静默空选项 T7 live 指纹）。
 final inspectionCatalogApiProvider = Provider<InspectionCatalogApi>(
-  (ref) =>
-      InspectionCatalogApi(ref.watch(rulesDioProvider), standardSerializers),
+  (ref) => InspectionCatalogApi(
+    ref.watch(rulesDioProvider),
+    rules_serializers.standardSerializers,
+  ),
 );
 
 final technicalRequirementsApiProvider = Provider<TechnicalRequirementsApi>(
   (ref) => TechnicalRequirementsApi(
     ref.watch(rulesDioProvider),
-    standardSerializers,
+    rules_serializers.standardSerializers,
   ),
 );
 

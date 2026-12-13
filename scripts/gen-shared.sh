@@ -135,6 +135,95 @@ fi
 # 生成器已知缺陷守卫：swift5 有符号枚举非法 case 缺陷（family 记忆），dart-dio 首跑
 # 若发现同类缺陷，在此追加 fail-loud grep（同 swift 仓「case +=」守卫先例）。
 
+# —— step 4：rules 生成源（REQ-2026-044 批②，ADR-0061 2026-12-13 人裁）——
+# M06/M04 route 面已从 shared 契约摘除（shared Task 2 feat(contract)!）。本仓
+# 消费的 M06/M04 client（report-names / inspection-dictionary / inspection-catalog /
+# technical-requirements 四类 + 其模型）改由 rules 仓 OpenAPI 双源生成，落
+# lib/generated/rules_api/（独立 dart-dio 包 pubName=lab_rules_generated；
+# 与 shared 生成物同构的修补/改写/守卫/格式化全量复用）。rules 是本地源，
+# freshness 由 rules 仓自身 gate 承担，不入 ADR-0026 marker。
+echo "[gen-shared] step 4/4 — rules source: dart-dio → lib/generated/rules_api/..."
+RULES_DIR="$(cd "$ROOT/../lab-management-system-rules" && pwd)"
+RULES_OPENAPI="$RULES_DIR/generated/openapi/openapi.yaml"
+if [ ! -f "$RULES_OPENAPI" ]; then
+  echo "[gen-shared] ERROR: missing $RULES_OPENAPI（先跑 rules 仓 gen-shared）" >&2
+  exit 1
+fi
+rm -rf "$ROOT/.openapi-tmp-rules"
+npx --yes @openapitools/openapi-generator-cli generate \
+  -g dart-dio \
+  -i "$RULES_OPENAPI" \
+  -o "$ROOT/.openapi-tmp-rules/dart" \
+  --additional-properties=hideGenerationTimestamp=true,pubName=lab_rules_generated
+if grep -rq "part '" "$ROOT/.openapi-tmp-rules/dart/lib" 2>/dev/null; then
+  echo "[gen-shared] step 4.5/4 — rules 包 build_runner 补 .g.dart..."
+  # 枚举 mixin 触发行删除（shared 侧 step 2.5 同款修补，Dart 3 互斥）。
+  sed -i '/^abstract class .*Mixin = Object with _\$/d' "$ROOT"/.openapi-tmp-rules/dart/lib/src/model/*.dart
+  # RequirementComparison 符号值改名（shared 侧修补② 同款；wireName 保持符号）。
+  RC_RULES="$ROOT/.openapi-tmp-rules/dart/lib/src/model/requirement_comparison.dart"
+  if [ -f "$RC_RULES" ]; then
+    sed -i 's/static const RequirementComparison  = _\$/static const RequirementComparison gte = _\$gte/; s/static const RequirementComparison 2 = _\$2/static const RequirementComparison lte = _\$lte/' "$RC_RULES"
+    if ! grep -q 'static const RequirementComparison gte = _\$gte;' "$RC_RULES" \
+      || ! grep -q 'static const RequirementComparison lte = _\$lte;' "$RC_RULES" \
+      || grep -q 'static const RequirementComparison  = \|static const RequirementComparison 2 = ' "$RC_RULES"; then
+      echo "[gen-shared] fail-loud：rules 包修补② 失配——RequirementComparison 符号值改名未生效" >&2
+      exit 3
+    fi
+  fi
+  (cd "$ROOT/.openapi-tmp-rules/dart" && dart pub get)
+  (cd "$ROOT/.openapi-tmp-rules/dart" && dart run build_runner build --delete-conflicting-outputs)
+fi
+mkdir -p "$ROOT/lib/generated/rules_api"
+rm -rf "$ROOT/lib/generated/rules_api"/*
+cp -r "$ROOT/.openapi-tmp-rules/dart/lib/src/." "$ROOT/lib/generated/rules_api/"
+cp "$ROOT/.openapi-tmp-rules/dart/lib/lab_rules_generated.dart" "$ROOT/lib/generated/rules_api/"
+# 包名自 import 改写（shared 侧同款确定性 sed，指向 rules_api/ 子目录）。
+LC_ALL=C.UTF-8 grep -rl 'package:lab_rules_generated/src/' "$ROOT/lib/generated/rules_api" \
+  | xargs -r sed -i 's#package:lab_rules_generated/src/#package:lab_management_system_flutter/generated/rules_api/#g'
+if grep -rq 'package:lab_rules_generated/' "$ROOT/lib/generated/rules_api"; then
+  echo "[gen-shared] fail-loud：rules_api 残留 package:lab_rules_generated/ 自 import（改写规则失配）" >&2
+  exit 3
+fi
+if grep -rn "Mixin = Object with" "$ROOT/lib/generated/rules_api" >/dev/null 2>&1; then
+  echo "[gen-shared] fail-loud：rules_api 枚举 mixin 触发行残留（step 4.5 修补失配？）" >&2
+  exit 3
+fi
+# 生成物目录级 analyzer 配置（shared 侧同款 heredoc，幂等重写）。
+# include 路径差一级：rules_api 在 lib/generated/rules_api/（比 shared 的
+# lib/generated/ 深一层），回仓根 analysis_options 须三层 ..。
+cat > "$ROOT/lib/generated/rules_api/analysis_options.yaml" <<'EOF'
+# AUTO-WRITTEN BY scripts/gen-shared.sh — DO NOT EDIT (regen wipes this dir).
+# 生成物保留 error/warning 级分析（类型检查全量），linter 风格规则与生成器
+# 固有噪声告警在本目录关闭；手写代码沿用仓库根 analysis_options 严格档。
+include: ../../../analysis_options.yaml
+analyzer:
+  errors:
+    unused_import: ignore
+    strict_raw_type: ignore
+    unused_element_parameter: ignore
+linter:
+  rules:
+    no_leading_underscores_for_local_identifiers: false
+    use_function_type_syntax_for_parameters: false
+    unnecessary_this: false
+    unnecessary_lambdas: false
+    use_super_parameters: false
+    unnecessary_brace_in_string_interps: false
+    constant_identifier_names: false
+EOF
+if command -v dart >/dev/null 2>&1; then
+  dart format "$ROOT/lib/generated/rules_api" >/dev/null
+else
+  echo "[gen-shared] fail-loud：无 dart，无法格式化 rules_api 生成物（L1 门会红）" >&2
+  exit 3
+fi
+rm -rf "$ROOT/.openapi-tmp-rules"
+if [ -z "$(find "$ROOT/lib/generated/rules_api/api" -name '*.dart' 2>/dev/null)" ] \
+  || [ -z "$(find "$ROOT/lib/generated/rules_api/model" -name '*.dart' 2>/dev/null)" ]; then
+  echo "[gen-shared] fail-loud：lib/generated/rules_api/api|model 无 dart 文件（生成器输出结构漂移？）" >&2
+  exit 3
+fi
+
 # ADR-0026 marker（同 sha 零写入，5.77 同款）。
 SHARED_SHA=$(cd "$SHARED_DIR" && git rev-parse HEAD)
 MARKER="$ROOT/.state/last-gen-shared.json"
