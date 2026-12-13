@@ -37,6 +37,31 @@ Map<String, dynamic> receiptJson({
   };
 }
 
+/// 合同。必填 11 全量（生成模型 Contract 盘上核实：id/tenantId/contractCode/
+/// clientUnit/projectName/constructionUnit/witnessUnit/witness/status/createdAt/
+/// updatedAt 非空，其余可空键缺省即 null）；[overrides] 浅覆盖顶层键。
+Map<String, dynamic> contractJson({
+  String id = 'c-1',
+  Map<String, Object?> overrides = const {},
+}) => <String, dynamic>{
+  'id': id,
+  'tenantId': 't-1',
+  'contractCode': 'HT-001',
+  'clientUnit': '委托单位甲',
+  'projectName': '工程名称甲',
+  'constructionUnit': '施工单位甲',
+  'witnessUnit': '见证单位甲',
+  'witness': '王五',
+  'supervisorUnit': '监理单位甲',
+  'witnessPhone': '13900000000',
+  'inspectionPerson': '李四',
+  'inspectionPhone': '13800000000',
+  'status': 'active',
+  'createdAt': _now,
+  'updatedAt': _now,
+  ...overrides,
+};
+
 /// 样品。必填 7 全量。
 Map<String, dynamic> sampleJson({
   String id = 's-1',
