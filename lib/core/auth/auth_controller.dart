@@ -15,7 +15,10 @@ import 'token_store.dart';
 /// - 三分支错误映射（lab 契约无 423 锁定）：401 错凭据 / 无响应=网络不可达 /
 ///   其余带响应=登录失败；响应缺令牌单独文案（服务端契约破损，非传输问题）
 /// - displayName 回退链 controller 一次解析：displayName 空串→username（RF#1）
-/// - restore：accessToken 非空 → Authed（乐观式，无 whoami——M00.F01 不入 Phase 1）；空 → Anonymous
+/// - restore：accessToken 非空 → whoami（GET /auth/me）校验并水合身份位 →
+///   Authed；空 → Anonymous；whoami 失败（401/网络/缺 user）→ 清密回 Anonymous
+///   （android AuthViewModel.restore 同构，RF#5——双空 Authed 会让 operator
+///   解析链落 null，队列 act 三钮永久灰死）
 /// - sessionExpired：清 store（写侧故障不阻断）+ 回 anonymous（401 缝回调）
 /// - logout：best-effort 通知（有 token 才调，body=accessToken）+ 本地清必达
 class AuthController extends Notifier<AuthState> {
@@ -37,10 +40,43 @@ class AuthController extends Notifier<AuthState> {
 
     Future.microtask(() async {
       final token = await _store.readAccessToken();
-      if (state is AuthRestoring) {
-        state = (token != null && token.isNotEmpty)
-            ? const Authed()
-            : const AuthAnonymous();
+      if (state is! AuthRestoring) return;
+      if (token == null || token.isEmpty) {
+        state = const AuthAnonymous();
+        return;
+      }
+      // whoami 自愈（android AuthViewModel.restore 同构，RF#5）：持久化会话
+      // 先校验再收编身份位——双空 Authed 会让 operator 解析链落 null，队列
+      // act 三钮永久灰死（ADR-0019 禁 demo 字面量兜底，正解=GET /auth/me
+      // 水合）。displayName 回退链同 login 一处解析（RF#1）。whoami 失败
+      // （401 死会话/网络不可达/响应缺 user）清密回登录，不静默留死会话；
+      // restore 路径不经 guard（登录页回到位即重登录）。
+      Future<void> clearAndAnonymous() async {
+        try {
+          await _store.clear();
+        } catch (_) {
+          // 清失败不阻断回登录（logout/sessionExpired 同纪律）。
+        }
+        if (state is AuthRestoring) state = const AuthAnonymous();
+      }
+
+      try {
+        final resp = await _api.authGetCurrentUser();
+        final user = resp.data?.user;
+        if (state is! AuthRestoring) return; // dispose/重建竞态守卫
+        if (user == null) {
+          await clearAndAnonymous();
+          return;
+        }
+        state = Authed(
+          userId: user.id,
+          displayName: (user.displayName?.isNotEmpty == true)
+              ? user.displayName
+              : user.username,
+        );
+      } on Exception {
+        if (state is! AuthRestoring) return;
+        await clearAndAnonymous();
       }
     });
     return const AuthRestoring();

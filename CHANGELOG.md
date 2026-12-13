@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+- **restore whoami 自愈收编身份位（2026-12-13 用户 live 实报：刷新页面后报告
+  审核队列 act 三钮全灰）**：`AuthController.build()` restore 原为乐观式
+  `const Authed()` 双空身份（userId/displayName 空）→ 队列页 `_resolveOperator`
+  落 null → 审核通过/退回数据录入/撤回永久禁用。正解=镜像 android 正典
+  `AuthViewModel.restore()` whoami 自愈：有 token 先 GET /api/auth/me 校验并
+  水合身份位（displayName 空串回退 username，RF#1 同链）；whoami 失败
+  （401 死会话/网络不可达/响应缺 user）清密回 Anonymous，不静默留死会话；
+  restore 路径不经 guard。ADR-0019 禁 demo 字面量兜底，水合是唯一正解。
+  - 测试：auth_controller_test 4 新用例（水合/displayName 直用/401 清密/
+    网络清密）红转绿；account_page_test 两用例 meCount 期望 +1（tap 首读
+    AuthController 触发 restore whoami 计入）。全量 242 绿，gate L0-L5 全绿。
+  - 兄弟仓同步清单：android 正典本就有 whoami 自愈，无需同步；其余栈
+    restore 形状各自独立，不涉本修复面。
+
 - **跨仓 CORS 白名单补 flutter dev origin（表单镜像批 Task 14，2026-12-13）**：
   本批 flutter web dev（`http://localhost:5208`）直连 rules 5214 / print 5215，
   两后端 CORS 白名单同批补 origin：

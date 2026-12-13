@@ -21,7 +21,7 @@ class AuthSubmitting extends AuthState {
 class Authed extends AuthState {
   const Authed({this.userId, this.displayName});
 
-  /// restore 乐观式（M00.F01 不入 Phase 1，无 whoami）——两字段为空是合法态。
+  /// restore 经 whoami 水合（RF#5）；两字段为空仅测试桩可达（act 全禁合法态）。
   final String? userId;
   final String? displayName;
 

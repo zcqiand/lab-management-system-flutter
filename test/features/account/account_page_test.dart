@@ -135,8 +135,9 @@ void main() {
     expect(raw!['tenantId'], 't-2');
     // token 换发落 store（新租户数据域），保持 Authed 不回登录页。
     expect(store.readAccessToken(), completion('tok-t2'));
-    // 会话重取 + 接样列表整表刷新。
-    expect(meCount, 2);
+    // 会话重取 + 接样列表整表刷新；tap 首读 AuthController 触发 restore
+    // whoami（RF#5），计 1 次在先。
+    expect(meCount, 3);
     expect(receiptsPath, '/api/receipts');
     expect(find.text('已切换到 微生物检测部'), findsOneWidget);
   });
@@ -166,7 +167,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('切换失败，请重试'), findsOneWidget);
     expect(store.readAccessToken(), completion('tok-old'));
-    expect(meCount, 1);
+    // tap 首读 AuthController 触发 restore whoami（RF#5）计 1 次，切换失败
+    // 不重取会话。
+    expect(meCount, 2);
     expect(receiptsPath, isNull);
   });
 }

@@ -46,16 +46,86 @@ Future<AuthState> _settled(ProviderContainer c) async {
   return c.read(authControllerProvider);
 }
 
+const _meBody = <String, dynamic>{
+  // CurrentUserSession 必填面：user/tenants；displayName/currentTenantId 可选。
+  'user': {'id': 'u-1', 'username': 'alice', 'displayName': ''},
+  'tenants': <dynamic>[],
+};
+
 void main() {
-  test('restore：有 accessToken → Authed', () async {
+  test('restore：有 accessToken → whoami 水合身份 Authed（RF#5）', () async {
+    final (container, adapter, store, _) = _rig();
+    addTearDown(container.dispose);
+    await store.save(
+      accessToken: 'jwt-access-1',
+      refreshToken: 'jwt-refresh-1',
+    );
+    adapter.onGet('/api/auth/me', (server) => server.reply(200, _meBody));
+    await _settled(container);
+    // 身份位水合（android AuthViewModel.restore 同构）：displayName 空串回退
+    // username（RF#1 同链）——队列 act 按钮门 operator 非空不再灰死。
+    expect(
+      container.read(authControllerProvider),
+      const Authed(userId: 'u-1', displayName: 'alice'),
+    );
+    expect(await store.readAccessToken(), 'jwt-access-1'); // 会话保留
+  });
+
+  test('restore：whoami displayName 有值 → 直用不回退', () async {
+    final (container, adapter, store, _) = _rig();
+    addTearDown(container.dispose);
+    await store.save(
+      accessToken: 'jwt-access-1',
+      refreshToken: 'jwt-refresh-1',
+    );
+    adapter.onGet(
+      '/api/auth/me',
+      (server) => server.reply(200, {
+        'user': {
+          'id': 'u-1',
+          'username': 'alice',
+          'displayName': 'Alice Zhang',
+        },
+        'tenants': <dynamic>[],
+      }),
+    );
+    await _settled(container);
+    expect(
+      container.read(authControllerProvider),
+      const Authed(userId: 'u-1', displayName: 'Alice Zhang'),
+    );
+  });
+
+  test('restore：whoami 401（死会话）→ 清密回 Anonymous（RF#5）', () async {
+    final (container, adapter, store, guard) = _rig();
+    addTearDown(container.dispose);
+    var fired = 0;
+    guard.onUnauthorized = () => fired++;
+    await store.save(accessToken: 'jwt-expired', refreshToken: 'jwt-refresh-1');
+    adapter.onGet(
+      '/api/auth/me',
+      (server) => server.reply(401, <String, dynamic>{}),
+    );
+    await _settled(container);
+    // android 同构「不静默留死会话」：清密回登录；restore 路径不走 guard。
+    expect(container.read(authControllerProvider), const AuthAnonymous());
+    expect(await store.readAccessToken(), isNull);
+    expect(await store.readRefreshToken(), isNull);
+    expect(fired, 0);
+  });
+
+  test('restore：whoami 网络不可达 → 清密回 Anonymous', () async {
     final (container, _, store, _) = _rig();
     addTearDown(container.dispose);
     await store.save(
       accessToken: 'jwt-access-1',
       refreshToken: 'jwt-refresh-1',
     );
+    final dio = container.read(dioProvider);
+    dio.httpClientAdapter = ThrowingAdapter();
     await _settled(container);
-    expect(container.read(authControllerProvider), const Authed());
+    expect(container.read(authControllerProvider), const AuthAnonymous());
+    expect(await store.readAccessToken(), isNull);
   });
 
   test('restore：存储空 → Anonymous', () async {
