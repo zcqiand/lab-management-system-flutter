@@ -42,5 +42,14 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script src="flutter_bootstrap.js" async></script>
+  <!-- 报告 PDF 渲染屏（预览链 Task 12）：syncfusion_flutter_pdfviewer 35.2.17 web
+       侧 pdf.js 资产，照包 README 官方 web 注记落地（pdf.js 4.9.155 与锁版同注）；
+       dart 侧 @JS('pdfjsLib') 解析 window.pdfjsLib——ES module 作用域不落 window，
+       故末行显式挂全局（官方注记的功能等价补全，live 冒烟 T15 验证面）。 -->
+  <script type="module" async>
+    import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.min.mjs';
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.worker.min.mjs";
+    window.pdfjsLib = pdfjsLib;
+  </script>
 </body>
 </html>

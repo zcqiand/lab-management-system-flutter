@@ -7,6 +7,9 @@ import 'package:lab_management_system_flutter/core/auth/auth_controller.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
 
+import 'package:lab_management_system_flutter/features/report_preview/pdf_preview_page.dart';
+import 'package:lab_management_system_flutter/features/report_preview/pdf_preview_vm.dart';
+
 import 'report_phase_queue_controller.dart';
 import 'flow_status_label.dart';
 
@@ -68,7 +71,7 @@ class _ReportPhaseQueuePageState extends ConsumerState<ReportPhaseQueuePage> {
 
   /// 报告 PDF 预览目标（设计 D1，android ReportPhaseQueueScreen 同构）：行
   /// 「预览」钮置整行 receipt（id+categoryCode），非空即预览屏早退路由
-  /// （M03.F09.I03；正式渲染屏随预览链批 Task 12 落地）。
+  /// （M03.F09.I03；正式渲染屏=Task 12 PdfPreviewPage 已接）。
   SampleReceipt? _previewTarget;
 
   @override
@@ -96,15 +99,10 @@ class _ReportPhaseQueuePageState extends ConsumerState<ReportPhaseQueuePage> {
 
   @override
   Widget build(BuildContext context) {
-    // 报告 PDF 预览全屏早退路由（android previewTarget != null 早退同构）。
-    final preview = _previewTarget;
-    if (preview != null) {
-      return _PdfPreviewPlaceholder(
-        target: preview,
-        onClose: () => setState(() => _previewTarget = null),
-      );
-    }
-    final ui = _phaseUi(widget.phase);
+    // 队列 provider 订阅必须在预览早退分支之前挂（autoDispose 无监听即焚）：
+    // 预览 overlay 期间零订阅会把 controller 焚掉，关闭预览回来=全新 Loading
+    // 态且 initState 不重跑 → 永久 spinner（Task 12 实付指纹）。android 同位
+    // 的 collectAsState 也不进 when 分支条件。
     final queueState = ref.watch(
       reportPhaseQueueControllerProvider(widget.phase),
     );
@@ -120,6 +118,19 @@ class _ReportPhaseQueuePageState extends ConsumerState<ReportPhaseQueuePage> {
         }
       },
     );
+    // 报告 PDF 预览全屏早退路由（android previewTarget != null 早退同构）；
+    // 正式渲染屏 = Task 12 syncfusion PdfPreviewPage（占位屏已退役）。
+    final preview = _previewTarget;
+    if (preview != null) {
+      return PdfPreviewPage(
+        target: PdfPreviewTarget(
+          receiptId: preview.id,
+          categoryCode: preview.categoryCode,
+        ),
+        onClose: () => setState(() => _previewTarget = null),
+      );
+    }
+    final ui = _phaseUi(widget.phase);
     final operator = _resolveOperator(ref.watch(authControllerProvider));
     final acting = queueState is ReportPhaseQueueActing;
     final hasSelection =
@@ -294,33 +305,6 @@ class _ReportPhaseQueuePageState extends ConsumerState<ReportPhaseQueuePage> {
             },
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// 报告 PDF 预览占位屏（Task 11 队列入口路由面）：正式 syncfusion 渲染屏
-/// （pdf_preview_page.dart，消费 pdf_preview_vm PdfPreviewVm Ready(bytes)）
-/// 随预览链批 Task 12 落地后整体替换——占位只钉路由形状与关闭回路，
-/// 不预写渲染面。
-class _PdfPreviewPlaceholder extends StatelessWidget {
-  const _PdfPreviewPlaceholder({required this.target, required this.onClose});
-
-  final SampleReceipt target;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('报告预览'),
-        actions: [TextButton(onPressed: onClose, child: const Text('关闭'))],
-      ),
-      body: Center(
-        child: Text(
-          '报告 PDF 渲染屏接入中（${target.commissionCode}）',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
       ),
     );
   }

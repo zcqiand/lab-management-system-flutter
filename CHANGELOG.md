@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+- **报告 PDF 渲染屏落地（表单镜像批 Task 12，android `ReportPdfPreviewScreen`
+  同构）**：
+  - 新依赖 `syncfusion_flutter_pdfviewer: 35.2.17`（精确三段锁版；首例三方
+    PDF 依赖，2026-12-13 用户明裁接受；本机 Flutter 3.47.6/Dart 3.13.5 满足其
+    约束；pubspec.lock 随批）。
+  - `lib/features/report_preview/pdf_preview_page.dart`（新建）：全屏 overlay
+    消费 Task 11 `PdfPreviewVm` 三态——Loading→「生成预览中…」、Error→红字
+    「预览失败：message」（三文案 dart 侧 VM 先拦后渲染，屏层零请求兜底）、
+    Ready→`SfPdfViewer.memory` 内存 bytes 渲染；`viewerBuilder` 测试注入缝
+    （widget test 环境不挂 syncfusion 平台面，成功渲染真面留给 T15 live
+    冒烟）；ext 补录门=extFields 契约退役后显式空态，无门。
+  - `report_phase_queue_page.dart`：Task 11 占位屏退役换正式渲染屏；
+    **队列 provider 订阅上提**——早退分支前零订阅会把 autoDispose controller
+    焚掉，关闭预览回来=全新 Loading 态且 initState 不重跑→永久 spinner
+    （widget test 实付指纹，android collectAsState 不进 when 分支同构）。
+  - `web/index.html`：syncfusion 官方 web 注记 pdf.js 4.9.155（与锁版 README
+    同注）；dart 侧 `@JS('pdfjsLib')` 解析 window 全局，ES module 作用域不落
+    window 故末行显式挂 `window.pdfjsLib`（功能等价补全，T15 live 验证面）。
+  - 测试：`pdf_preview_page_test.dart` 5 例（Loading 文案/Error 三文案红字+
+    零兜底/Ready bytes 透传挂载契约/生产构造面=SfPdfViewer.memory 实例钉/
+    队列预览入口路由+关闭回路）；widget rig 双指纹在案——同型页连续 pump 须
+    页面+ProviderScope 双 UniqueKey（Element 复用不重跑 initState、scope 复用
+    保留旧容器 provider 值）。全量 239 例 + analyze 0 issue + gate exit 0。
+  - 兄弟仓同步清单：无（纯本仓 UI/依赖面，零契约变更）。
+
 - **create 同屏切 EDIT 流转 + pop 重载缝收口（表单镜像批 Task 6，android
   ReceiptScreens.kt/rememberSampleReceipt 镜像）**：
   - 表单页：create 成功 VM 切 EDIT（Task 4 供）→ 标题翻「编辑接样单」、
