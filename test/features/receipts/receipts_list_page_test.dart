@@ -150,6 +150,28 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('顶栏只留「新建」：队列/账户/登出 IconButton 退役（2026-12-13 用户令②）', (
+    tester,
+  ) async {
+    // fn: M03.F01.I01
+    final (dio, adapter) = receiptRig();
+    adapter.onGet(
+      '/api/receipts',
+      (server) => server.reply(200, receiptListJson([receiptJson(id: 'r-1')])),
+    );
+    await pumpList(tester, dio);
+
+    // 四 IconButton + 登出全撤；「新建」FilledButton 独留（导航不断头：
+    // 队列/审核/批准入口由首页工作台四入口卡承接）。
+    expect(find.byTooltip('任务分配'), findsNothing);
+    expect(find.byTooltip('报告审核'), findsNothing);
+    expect(find.byTooltip('报告批准'), findsNothing);
+    expect(find.byTooltip('账户'), findsNothing);
+    expect(find.byTooltip('登出'), findsNothing);
+    expect(find.byType(IconButton), findsNothing);
+    expect(find.widgetWithText(FilledButton, '新建'), findsOneWidget);
+  });
+
   testWidgets('新建入口回归：头部行尾右对齐 filled「新建」→ 创建表单（// fn: M03.F01.I03）', (
     tester,
   ) async {

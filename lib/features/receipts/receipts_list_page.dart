@@ -2,17 +2,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lab_management_system_flutter/core/auth/auth_controller.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
 
 import 'flow_status_label.dart';
-import '../account/account_page.dart';
 import 'receipt_detail_page.dart';
 import 'receipt_form_page.dart';
 import 'receipt_list_controller.dart';
-import 'report_phase_queue_page.dart';
-import 'task_queue_page.dart';
 
 /// 接样单列表（M03.F01.I01）。
 class ReceiptsListPage extends ConsumerStatefulWidget {
@@ -96,53 +92,9 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
             ),
             child: const Text('新建'),
           ),
-          // M03.F02.I01 队列入口（流程线第二环节）。
-          IconButton(
-            tooltip: '任务分配',
-            icon: const Icon(Icons.assignment_ind_outlined),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => const TaskQueuePage()),
-            ),
-          ),
-          // M03.F05/F06.I01 队列入口（审核/批准；F03 数据录入与 F07/F08
-          // 发放/归档入口已废弃——ADR-0059 镜像，2026-12-11）。
-          IconButton(
-            tooltip: '报告审核',
-            icon: const Icon(Icons.fact_check_outlined),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    const ReportPhaseQueuePage(phase: FlowStatus.review),
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: '报告批准',
-            icon: const Icon(Icons.verified_outlined),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    const ReportPhaseQueuePage(phase: FlowStatus.approval),
-              ),
-            ),
-          ),
-          // 账户入口（REQ-2026-011 M00.F01）：会话渲染 + 租户切换器。
-          IconButton(
-            tooltip: '账户',
-            icon: const Icon(Icons.person_outline),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => const AccountPage()),
-            ),
-          ),
-          IconButton(
-            tooltip: '登出',
-            icon: const Icon(Icons.logout),
-            onPressed: () => ref.read(authControllerProvider.notifier).logout(),
-          ),
+          // 2026-12-13 用户令②：任务分配/报告审核/报告批准/账户/登出五个
+          // IconButton 退役——顶栏只留「新建」；导航由首页工作台四入口卡
+          // + 退出登录承接（home_page.dart）。
         ],
       ),
       // 新建 FAB 退役（2026-12-11 用户令）已于 2026-12-13 翻转——入口回归至

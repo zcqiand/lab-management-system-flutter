@@ -153,19 +153,14 @@ void main() {
     expect(find.text('安排检测'), findsOneWidget);
   });
 
-  testWidgets('接样列表 appbar 入口 → 队列页入栈', (tester) async {
+  testWidgets('接样列表 appbar 入口已退役：顶栏无「任务分配」（2026-12-13 用户令②，翻转）', (
+    tester,
+  ) async {
     final (dio, adapter) = receiptRig();
-    // 同路径重注册是替换非排队：单 handler 按 query 分流——队列请求带
-    // flowStatus=task_assignment，接样列表首载不带过滤。
-    adapter.onGet('/api/receipts', (server) {
-      server.reply(200, (RequestOptions options) {
-        final isQueue =
-            options.uri.queryParameters['flowStatus'] == 'task_assignment';
-        return isQueue
-            ? taskQueueJson([receiptInTaskAssignmentJson()])
-            : receiptListJson([receiptJson(id: 'r-1')]);
-      });
-    });
+    adapter.onGet(
+      '/api/receipts',
+      (server) => server.reply(200, receiptListJson([receiptJson(id: 'r-1')])),
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -177,11 +172,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // 顶栏 IconButton 全撤（WP-B）：列表不再承载队列入口——导航由首页
+    // 工作台「任务分配」入口卡承接。
+    expect(find.byTooltip('任务分配'), findsNothing);
     expect(find.byType(TaskQueuePage), findsNothing);
-    await tester.tap(find.byTooltip('任务分配'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TaskQueuePage), findsOneWidget);
-    // 队列形状专属断言：已安排行的人员·日期 subtitle
-    expect(find.text('张检测 · 2026-10-10 · 分配中'), findsOneWidget);
   });
 }
