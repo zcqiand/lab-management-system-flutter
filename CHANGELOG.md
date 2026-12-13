@@ -64,6 +64,79 @@
     保留旧容器 provider 值）。全量 239 例 + analyze 0 issue + gate exit 0。
   - 兄弟仓同步清单：无（纯本仓 UI/依赖面，零契约变更）。
 
+- **报告预览 VM 编排链 + 队列行「预览」入口（表单镜像批 Task 11，android
+  ReportPdfPreviewViewModel 位级同构，M03.F09.I03）**：
+  - `pdf_preview_vm.dart` 八缝组（PdfPreviewSeams+PdfPreviewVm）——并发
+    receipt/reportNames/links/seed → samples → 逐样品 records →
+    templatePathFor → grid manifest → assemble → flatten → print 三步链；
+    DioPrintChain 错误映射（!ok 解 {message}，status≥500/解不动 →「打印
+    服务不可达」）；错误三文案逐字（模板未登记/暂无报告模板/打印服务
+    不可达）；队列行「预览」钮整行 receipt 早退路由（占位屏，Task 12
+    渲染屏替换）。
+  - 测试：10 例含真 AuthInterceptor 401 换发单重放不循环；全仓 234 例绿 +
+    gate L0-L5 exit 0。
+  - 兄弟仓同步清单：无。
+- **grid manifest 29 assets + template_registry（表单镜像批 Task 10，android
+  GridManifestStore 镜像，M03.F09.I03）**：assets/templates ×29 逐字节拷自
+  react src/data/templates（react 888e8f5 / android d9778ec 双源 diff 一致，
+  来源记录 _work）；pubspec 目录级登记；parseGridManifest fail-fast
+  （ignoreUnknownKeys 同构）+ loadGridManifests(open) 注入装载 +
+  gridManifestBasenameFor stem 全等反查（禁数字前缀推导，ADR-0019）。
+  测试 8 组钉数（盘面↔注册表全等 / 101 真件 92 cells / 全量 1981 cells /
+  rootBundle 登记证明 / 前缀推导红）；全量 224 例绿 + gate L0-L5 exit 0。
+  兄弟仓同步清单：无。
+- **模板数据位级移植 reportTemplateData/Seed → Dart（表单镜像批 Task 9）**：
+  react 正典 reportTemplateData.ts（828 行）/reportTemplateSeed.ts（259 行）
+  位级同构移植，android ReportTemplate.kt/ReportTemplateSeed.kt 第二参照；
+  期望值全部正典实跑 dump 钉数照抄（android T2/T3 dump + react canonical
+  node dump 补 hash/toFixed/宽度钉面），禁自算。
+  - report_template_seed.dart：stableHash `(h*31+charCodeAt)>>>0`（web 负值
+    归一）/toFixed HALF_UP（BigInt 精确 double 十进制展开）/jsNum 同形渲染/
+    requirement 族 + ReportTemplateSeed.init 幂等装载（parameters 200 全量 +
+    technicalRequirements 全量，截断禁）。
+  - report_template_data.dart：assembleConcreteReport（试件轴 15 行钉死 +
+    padLine 全角补位）/assembleReport（参数轴 RN→param）/flattenForDocx
+    （10 前缀 source 解析 + walkJsonPath + JS join 渲染 + 「—」空值兜底）/
+    resolveTemplateCode basename 全等反查（ADR-0019）/GridManifest 形状
+    （Task 10 装载上游）。
+  - 测试 12 组全对拍钉数（stableHash 8 / toFixed 12 含 1.005→1.00 边界 /
+    displayWidth 5 / concrete row 逐字 / flatten 定位 / 参数轴 / record
+    path）；全量 216 例绿 + analyze 0 + gate L0-L5 exit 0 + web release
+    build √。
+  - 兄弟仓同步清单：无。
+- **EDIT 态样品管理分区 + SampleEditorSheet（表单镜像批 Task 8，android
+  正典镜像，锚 M03.F01.I02）**：
+  - sample_manager_section.dart（分区+VM：autoDispose family 按 receipt 起
+    VM、bootstrap 由分区 initState 驱动——riverpod 3 family Notifier 跨
+    scope 复用实例+状态指纹；nextSampleCode=commissionCode-S(n+1)；
+    save/delete 失败红条双可视；四码表 rules 基址+links 失败退化全量；
+    payload 空值显式 "" / ext 显式 {}）。
+  - sample_editor_sheet.dart（ModalBottomSheet 14 字段+ext 恒空面板；
+    dictSelectItems 纯函数「——」清值哨兵+未知值追加；四码表纯下拉 loading
+    门控；sampleCode 唯一必填禁保存+内联红字；保存失败弹窗内红字+弹窗
+    不关）；EDIT 态挂载分区 + inspectionCatalogApiProvider（rulesDio）。
+  - 测试：8 例全锚 M03.F01.I02（flutter 树 F03 随手机端 descope 已废弃，
+    android 正典锚 M03.F03.* 不可移植）；UrlRequestMatcher(matchMethod:
+    true) 指纹在册（缺省不比 method，同路径 GET/POST 后注册者胜=假空列表
+    假红根因）；全量 204 例绿 + analyze 0 + gate L0-L5 exit 0。
+  - 兄弟仓同步清单：无。
+- **依据与参数分区 + 候选墙三级塌缩（表单镜像批 Task 7，android
+  BasisSectionContent / ReceiptCandidates.kt 镜像）**：
+  - param_candidates.dart 纯函数引擎：candidatesForRole 保序过滤 /
+    unionParamCodes 跨组去重并集 / parameterCandidates 三级塌缩（并集 >
+    报告关联 > 全部）/ parameterLabel chip 文案 name（unit）全角括号；VM
+    并集装载收进引擎（T4 装载链语义不动：快照比对/同触发链/单标准失败
+    空集；追加测三件：回填=手选同触发链、两 basis 先后改只有后者落位、
+    单标准失败空集不炸）。
+  - 表单页依据与参数分区全量落地：sources 门控行内 loading「来源加载中…」
+    + 失败红条；判定/检测依据 FilterChip 组（`code name`，空文案「（该
+    报告名称未关联标准）」）+ 检测参数墙（空文案「（无参数）」，三态提示
+    paramHint）；候选关联面屏层拉取（report-names/links/standard 双角色 +
+    links/parameter 随 categoryCode 顺序装载，stale 判废）；standardParamLinks
+    缝接真字典 inspectionDictionaryListStandardParameterLinks。
+  - 测试：widget 追加测 ⑪-⑬（sources 未装载 loading+保存禁用/塌缩链路
+    端到端/参数字典空「（无参数）」）；196 例绿 + gate L0-L5 exit 0。
+  - 兄弟仓同步清单：无。
 - **create 同屏切 EDIT 流转 + pop 重载缝收口（表单镜像批 Task 6，android
   ReceiptScreens.kt/rememberSampleReceipt 镜像）**：
   - 表单页：create 成功 VM 切 EDIT（Task 4 供）→ 标题翻「编辑接样单」、
@@ -108,6 +181,32 @@
     新表单面（委托书编号 * 回填 + 接收人缺席）；receipt_detail「保存重载」
     随 controller 退役（见上重载缝注）。新增 `contractsApiProvider`。
   - 测试：页面 7 例（六断言 + 创建提交防抖），全锚 `// fn: M03.F01.I03/I04`。
+- **表单 VM 状态机 ReceiptFormVm（表单镜像批 Task 4，android
+  ReceiptFormViewModel.kt 逐函数镜像，锚 M03.F01.I03/I04）**：
+  - 17 字段状态 + 默认值策略（委托日期=今天 UTC 取日构造/样品来源/检测
+    类别/复验方式固定首项）+ onContractSelected 四联系人覆写（witness 恒
+    覆写，contract 非 null 才覆写）+ onReportNameSelected 清空链（三列表+
+    selectedParamCodes 并集塌缩同步清）+ loadForEdit 回填（commissionDate
+    空串→今天；contractSummary 按 contractId 走 ContractsApi 带出；失败
+    loadFailed=true 表单仍可用）+ 省键提交编码（可选文本 trim 空→null/
+    三列表空→null/receivedBy displayName 空串回退 username）+ 必填三键
+    errors 文案逐字不发请求 + create 成功同屏切 edit receiptId 落位
+    （Task 6 UI 钩子）。
+  - 标准并集装载收进 VM（快照比对防旧响应覆盖；单标准失败按空组计）。
+  - 测试 12 例；contractJson fixture 进 receipt_fixtures.dart 共享面。
+  - 兄弟仓同步清单：无。
+- **三源字典装载 loadReceiptFormSources（表单镜像批 Task 3，android
+  ReceiptFormSources.kt 镜像，锚 M03.F01.I03）**：
+  - report-names/standards/parameters 三源并发装载（page=1，pageSize
+    200/200/1000——parameters=1000 钉死 IP-0548.. 高位编码参数分页截断
+    实付坑，query 全走生成 API 参数）；每源独立容错：单源失败（非 2xx
+    DioException/网络异常）→ 该源空列表 + failed=true，其余两源照常
+    （合并错误条 + 表单仍可用）；纯 dart 无 UI 依赖，Task 4 VM / Task 7
+    候选墙直接消费。
+  - 测试四件：三 query 钉面 wire 断言 / standards 500 / reportNames 连接
+    异常 / 三源并行在途（maxInFlight=3 latch，串行实现被钉红——
+    falsification 已验串行探针 maxInFlight=1 即红）。
+  - gate L0-L5 全绿（flutter test 161 全过）。兄弟仓同步清单：无。
 - **登录页后端选择器（表单镜像批 Task 2，android BackendSelector 同构，2026-12-13
   用户令「登录界面应该可以选后端」）**：
   - 新增 `lib/core/backend/known_backends.dart`（七栈注册表，key/label/dev 端口/
