@@ -14,7 +14,7 @@ import 'receipt_form_page.dart';
 import 'receipt_list_controller.dart';
 import 'sample_ext_page.dart';
 
-/// operator 解析链（M03.F01.I04/I08）：displayName 非空优先，否则 userId；
+/// operator 解析链（M03.F01.I08）：displayName 非空优先，否则 userId；
 /// 双空 = 无操作人身份 → act 按钮全禁。空串 displayName 不兜底（`??` 对空串
 /// 不回退，记忆 saas-no-displayname-empty-string-fallback-trap；ADR-0019）。
 String? _resolveOperator(AuthState auth) => switch (auth) {
@@ -49,7 +49,7 @@ class _ReceiptDetailPageState extends ConsumerState<ReceiptDetailPage> {
     });
   }
 
-  /// 删除确认弹窗（M03.F01.I03）：文案必须明示 CASCADE（同时删下属样品）。
+  /// 删除确认弹窗（M03.F01.I05）：文案必须明示 CASCADE（同时删下属样品）。
   Future<void> _confirmDelete() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -75,7 +75,7 @@ class _ReceiptDetailPageState extends ConsumerState<ReceiptDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    // 删除成功监听（M03.F01.I03）：回列表 silent 刷新（保过滤器）后 pop——
+    // 删除成功监听（M03.F01.I05）：回列表 silent 刷新（保过滤器）后 pop——
     // listen 必须挂在 build 内（Riverpod 契约）。
     ref.listen<ReceiptDetailState>(receiptDetailControllerProvider, (
       prev,
@@ -278,7 +278,7 @@ class _LoadedView extends ConsumerWidget {
               ),
               trailing: Text(e.at),
             ),
-        // act 三动作按钮组（M03.F01.I04 提交 / I08 三动作）：仅 receiving
+        // act 三动作按钮组（M03.F01.I08，含提交按钮语义）：仅 receiving
         // 阶段渲染；无操作人身份 → 禁用 + Tooltip（不兜底）。
         if (receipt.flowStatus == FlowStatus.receiving)
           Padding(
@@ -314,7 +314,7 @@ class _LoadedView extends ConsumerWidget {
               ],
             ),
           ),
-        // 编辑入口（M03.F01.I02，详情 → 编辑）：任意 Loaded 态可达，不随
+        // 编辑入口（M03.F01.I04 更新面，详情 → 编辑）：任意 Loaded 态可达，不随
         // receiving 显隐；身份门控不要求（act 专属）。表单保存成功同屏切
         // EDIT 不 pop（android 正典）——用户手动返回时按 id 重载详情
         //（Task 6 重载缝收口，旧 controller Success-pop 重载链的承接形状）。

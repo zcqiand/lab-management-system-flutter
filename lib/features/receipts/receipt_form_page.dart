@@ -11,7 +11,7 @@ import 'package:lab_management_system_flutter/generated/lab_shared_generated.dar
 
 import 'receipt_form_vm.dart';
 
-/// 创建/编辑共用表单（M03.F01.I02/I03/I04，android `ReceiptScreens.kt`
+/// 创建/编辑共用表单（M03.F01.I03 创建 / I04 更新，android `ReceiptScreens.kt`
 /// 四分区形状镜像）。四分区全量落地（基本信息/送检信息/依据与参数/备注）：
 /// 依据与参数分区=sources 门控行内 loading/失败红条 + 依据/参数 chip 组
 ///（过滤引擎=param_candidates 纯函数，三级塌缩；候选关联面屏层拉取，

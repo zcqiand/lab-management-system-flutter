@@ -30,7 +30,7 @@ class ReceiptDetailError extends ReceiptDetailState {
   ReceiptDetailError(this.message);
 }
 
-/// 删除成功（M03.F01.I03，后端 204 级联删样品）：页面监听此态 →
+/// 删除成功（M03.F01.I05，后端 204 级联删样品）：页面监听此态 →
 /// 列表 silent 刷新（保过滤器）+ pop 回列表。
 class ReceiptDetailDeleted extends ReceiptDetailState {
   const ReceiptDetailDeleted();
@@ -72,7 +72,7 @@ class ReceiptDetailController extends Notifier<ReceiptDetailState> {
 
   bool _deleting = false;
 
-  /// 删除接样单（M03.F01.I03）。防重入：删除进行期再点 = no-op；
+  /// 删除接样单（M03.F01.I05）。防重入：删除进行期再点 = no-op；
   /// 成功 → [ReceiptDetailDeleted]；失败 → [ReceiptDetailError]（G-10）。
   Future<void> delete() async {
     final id = _currentId;
@@ -96,7 +96,8 @@ class ReceiptDetailController extends Notifier<ReceiptDetailState> {
 
   bool _acting = false;
 
-  /// act 三动作（M03.F01.I04 提交 / I08 三动作）。进行期再调 = no-op（防抖）。
+  /// act 三动作（M03.F01.I08，含提交按钮语义 2026-12-13 自旧 I04 并入）。
+  /// 进行期再调 = no-op（防抖）。
   /// 成功 → `load` 重载（新 flowStatus + history 增量）；422（RETURN 无前置）→
   /// 专文案「当前阶段不可退回」；其余 DioException → G-10 三分支。
   Future<void> act(FlowAction action) async {

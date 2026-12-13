@@ -55,8 +55,11 @@ void main() {
     );
   }
 
-  testWidgets('详情字段表 + 样品区渲染（// fn: M03.F09.I01）', (tester) async {
+  testWidgets('详情字段表 + 样品区渲染（// fn: M03.F09.I01，双挂 M03.F01.I02）', (
+    tester,
+  ) async {
     // fn: M03.F09.I01
+    // fn: M03.F01.I02
     final dio = Dio();
     await pumpDetail(tester, dio);
     await tester.pumpAndSettle();

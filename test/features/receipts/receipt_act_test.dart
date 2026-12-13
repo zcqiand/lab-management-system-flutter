@@ -147,8 +147,8 @@ void main() {
     expect(find.text('撤回'), findsOneWidget);
   });
 
-  testWidgets('提交成功 → act 上发 + 详情重载（// fn: M03.F01.I04）', (tester) async {
-    // fn: M03.F01.I04
+  testWidgets('提交成功 → act 上发 + 详情重载（// fn: M03.F01.I08）', (tester) async {
+    // fn: M03.F01.I08
     await pumpDetail(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('提交'));
@@ -218,8 +218,8 @@ void main() {
     expect(find.byTooltip('无操作人身份'), findsWidgets);
   });
 
-  testWidgets('详情 → 编辑入口：进表单且预填（// fn: M03.F01.I02）', (tester) async {
-    // fn: M03.F01.I02
+  testWidgets('详情 → 编辑入口：进表单且预填（// fn: M03.F01.I04）', (tester) async {
+    // fn: M03.F01.I04
     await pumpDetail(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('编辑接样单'));

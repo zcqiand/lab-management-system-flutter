@@ -8,7 +8,7 @@ import 'package:lab_management_system_flutter/generated/lab_shared_generated.dar
 
 /// EDIT 态样品管理分区（android SampleManagerSection.kt + SampleManagerViewModel.kt
 /// 逐件镜像，M03.F03.I01 正典锚语义——flutter 树该段随 2026-12-13 手机端
-/// descope 已废弃，本分区作为编辑表单（M03.F01.I02）的 EDIT 态分区落地）：
+/// descope 已废弃，本分区作为编辑表单（M03.F01.I04 更新面）的 EDIT 态分区落地）：
 /// 标题「样品管理 — {commissionCode}」+ 报告类别副行 + 「新建样品」钮 +
 /// 样品卡片列表（空态「暂无样品，请新建」）+ 卡片级删除确认 + 编辑器弹窗。
 /// save/delete 失败→分区红条可视，禁静默（android 2026-12-13 控制器裁定同形）。

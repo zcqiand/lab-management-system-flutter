@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+- **M03 镜像树重排对齐 shared BASE 语义 + trace 锚换号（表单镜像批 Task 13，
+  2026-12-13 人裁 spec「已裁 1」走 tree-change --approve 正门）**：
+  - 树（docs/functions/function-tree.md，17 changes 提案已批已焚）：M03.F01
+    react 错位编号翻 BASE 正典——I02=接样单详情（双挂 F09.I01）/I03=创建/
+    I04=更新/I05=删除（新增）/I11=接样三态过滤器（新增，已上线凭
+    REQ-2026-002 GA）；I07 追平 BASE 改述（补录弹窗退役）；I08 并入提交
+    按钮语义；F05/F06 旧 I01（查询+标题）/I02（查看详情）错位语义退役入
+    废弃段，act 行语义归 I07/I05、三态过滤器新挂 I04（开发中）；F09.I03
+    描述翻转（数据面摘要→PDF 预览）+翻已上线。
+  - 锚迁移（lib @entry/注释 5 处 + 测试 6 文件全 `// fn:` 换号）：act 三动作
+    按钮组 I04→I08；删除链 I03→I05；详情→编辑入口 I02→I04；三态过滤
+    I01→I11（列表）/F05.I04、F06.I04（队列）；队列退回/驳回按钮
+    F05.I02→F05.I07、F06.I02→F06.I05；T8 挂账③ sample_editor_sheet 8 锚
+    按语义分挂——create 面 6 锚→I03、③编辑态追加面双挂 I04、⑦edit PUT→
+    I04、⑧删除→I05；详情字段表按 BASE shared-with 双挂（F09.I01 +
+    F01.I02）；队列查询/标题两测留 F05.I01/F06.I01 已废弃 client anchor
+    （react 先例）。
+  - 验收：trace_cmd 重跑 130 测挂 27 ID（react 语义旧号 F05.I02/F06.I02
+    清零）+ dart format 全仓 0 changed + 全量 239 例绿 + gate exit 0（L0-L5
+    全绿）。
+  - 兄弟仓同步清单：无（纯本仓镜像树/测试锚面；shared BASE 树零变更）。
+
 - **报告 PDF 渲染屏落地（表单镜像批 Task 12，android `ReportPdfPreviewScreen`
   同构）**：
   - 新依赖 `syncfusion_flutter_pdfviewer: 35.2.17`（精确三段锁版；首例三方

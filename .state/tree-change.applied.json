@@ -1,87 +1,125 @@
 {
   "schema": 1,
   "approved": false,
-  "base_sha": "48887ca8bc4323bc",
-  "summary": "lab 首页信息架构批：F03+F07+F08 废弃",
+  "base_sha": "76984ff83a277c75",
+  "summary": "M03 镜像树重排对齐 shared BASE 语义（2026-12-13 人裁 spec 已裁 1）：F01 react 系错位编号（I02=新建/编辑、I03=删除、I04=提交）归还 BASE（I02=详情/I03=创建/I04=更新/I05=删除/I11=三态过滤器）；F05/F06.I02 错位退役（通过/退回并入 act 行 I07/I05，队列行对齐 BASE 已废弃）；I07 描述追平 BASE 改述（补录弹窗退役）；F09.I03 描述翻转（数据面摘要→PDF 预览）+已上线；全仓 trace 锚随新编号同批迁移（先树后锚）",
   "changes": [
     {
-      "id": "M03.F03",
-      "action": "废弃",
-      "name": "数据录入",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "id": "M03.F01.I01",
+      "action": "变更",
+      "name": "接样单列表",
+      "reason": "REQ-2026-002 2026-12-13 树重排对齐 BASE：名称去「（三态过滤）」后缀，过滤语义拆出至新增 I11"
     },
     {
-      "id": "M03.F03.I01",
-      "action": "废弃",
-      "name": "样品列表",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "id": "M03.F01.I02",
+      "action": "变更",
+      "name": "接样单详情",
+      "reason": "REQ-2026-007 2026-12-13 人裁（spec 已裁 1）：react 系错位语义「新建/编辑接样单」归还 BASE 详情语义（与 M03.F09.I01 同一实现双挂）；创建/更新拆 I03/I04"
     },
     {
-      "id": "M03.F03.I02",
-      "action": "废弃",
-      "name": "样品详情",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "id": "M03.F01.I03",
+      "action": "变更",
+      "name": "创建接样单",
+      "reason": "REQ-2026-002 2026-12-13 人裁（spec 已裁 1）：旧错位语义「删除接样单」归还 BASE 创建语义；删除迁 I05"
     },
     {
-      "id": "M03.F03.I03",
-      "action": "废弃",
-      "name": "创建样品",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "id": "M03.F01.I04",
+      "action": "变更",
+      "name": "更新接样单",
+      "reason": "REQ-2026-002 2026-12-13 人裁（spec 已裁 1）：旧错位语义「提交接样单」归还 BASE 更新语义；提交 act 语义在 I08"
     },
     {
-      "id": "M03.F03.I12",
-      "action": "废弃",
-      "name": "数据录入-提交",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "id": "M03.F01.I05",
+      "action": "新增",
+      "name": "删除接样单",
+      "reason": "REQ-2026-002 2026-12-13 树重排对齐 BASE：镜像 BASE I05 登记；旧「删除」实现（确认弹窗明示 CASCADE）自 I03 迁此"
     },
     {
-      "id": "M03.F07",
-      "action": "废弃",
-      "name": "报告发放",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "id": "M03.F01.I07",
+      "action": "变更",
+      "name": "接样单 ext 字段维护",
+      "reason": "REQ-2026-008 I07 描述追平 BASE 2026-12-03 改述：补录弹窗退役（录入面=样品维护 extDefs 表单；ext:<key> 取数链不变）"
     },
     {
-      "id": "M03.F07.I01",
-      "action": "废弃",
-      "name": "报告发放队列",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "id": "M03.F01.I08",
+      "action": "变更",
+      "name": "接样-提交（act 三动作）",
+      "reason": "REQ-2026-002 2026-12-13 树重排：提交按钮语义（receiving→task_assignment，act SUBMIT）自旧 I04 错位行并入本行描述"
     },
     {
-      "id": "M03.F07.I02",
-      "action": "废弃",
-      "name": "报告发放-查看详情",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "id": "M03.F01.I11",
+      "action": "新增",
+      "name": "接样三态过滤器",
+      "reason": "REQ-2026-002 2026-12-13 树重排对齐 BASE：镜像 BASE I11 登记；REQ-2026-002 GA（2026-10-06 人工验收通过，三态过滤随 I01 交付）+2026-12-13 用户令④ 恰三枚收窄"
     },
     {
-      "id": "M03.F07.I05",
+      "id": "M03.F05.I01",
       "action": "废弃",
-      "name": "报告发放-提交",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "name": "审核队列",
+      "reason": "REQ-2026-006 2026-12-13 人裁（spec 已裁 1）：对齐 BASE 已废弃（2026-09-17 共享队列端点删除，前端列表筛选替代）；flutter 队列页=列表筛选形态，@entry/测试锚保留本号作客户端视角 anchor（react 同款先例）"
     },
     {
-      "id": "M03.F08",
+      "id": "M03.F05.I02",
       "action": "废弃",
-      "name": "报告归档",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "name": "报告审核-通过/驳回（旧错位语义）",
+      "reason": "REQ-2026-006 2026-12-13 人裁（spec 已裁 1）：旧错位语义（通过/驳回按钮）并入 M03.F05.I07（act 端点 body.action 区分）；BASE 本号=查看详情，flutter 队列页无详情打开动作，实现后按 BASE 语义登记"
     },
     {
-      "id": "M03.F08.I01",
-      "action": "废弃",
-      "name": "报告归档队列",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "id": "M03.F05.I04",
+      "action": "新增",
+      "name": "报告审核三态过滤器",
+      "reason": "REQ-2026-006 2026-12-13 树重排对齐 BASE：镜像 BASE I04 登记（2026-12-13 用户令 WP-E 已实现已测，GA 待人工验收记录，先挂开发中）"
     },
     {
-      "id": "M03.F08.I02",
-      "action": "废弃",
-      "name": "报告归档-查看详情",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "id": "M03.F05.I07",
+      "action": "变更",
+      "name": "报告审核-提交（act 三动作）",
+      "reason": "REQ-2026-006 2026-12-13 树重排：审核通过/退回按钮语义自旧 I02 错位行并入本行描述"
     },
     {
-      "id": "M03.F08.I05",
+      "id": "M03.F06.I01",
       "action": "废弃",
-      "name": "报告归档-提交",
-      "reason": "ADR-0059（2026-12-10 人裁）：数据录入功能级退役/报告发放·归档作废；读侧接口端点保留（F05/F06/F09 预览消费），先例 M01.F05.I01"
+      "name": "报告阶段审批推进",
+      "reason": "REQ-2026-006 2026-12-13 人裁（spec 已裁 1）：对齐 BASE 已废弃（2026-09-17 共享队列端点删除，前端列表筛选替代）；客户端 anchor 保留同 M03.F05.I01"
+    },
+    {
+      "id": "M03.F06.I02",
+      "action": "废弃",
+      "name": "报告批准-批准/驳回（旧错位语义）",
+      "reason": "REQ-2026-006 2026-12-13 人裁（spec 已裁 1）：旧错位语义并入 M03.F06.I05；BASE 本号=查看详情，处置同 M03.F05.I02"
+    },
+    {
+      "id": "M03.F06.I04",
+      "action": "新增",
+      "name": "报告批准三态过滤器",
+      "reason": "REQ-2026-006 2026-12-13 树重排对齐 BASE：镜像 BASE I04 登记（WP-E，先挂开发中同 M03.F05.I04）"
+    },
+    {
+      "id": "M03.F06.I05",
+      "action": "变更",
+      "name": "报告批准-提交（act 三动作）",
+      "reason": "REQ-2026-006 2026-12-13 树重排：批准/驳回按钮语义自旧 I02 错位行并入本行描述"
+    },
+    {
+      "id": "M03.F09.I03",
+      "action": "变更",
+      "name": "报告预览（PDF 预览）",
+      "reason": "REQ-2026-016 2026-12-13 人裁（spec 已裁 1/5）：描述翻转（数据面摘要→PDF 预览，队列行预览入口→全屏 PDF overlay）+开发中→已上线（T10-T12 PDF 预览链收官）"
     }
   ],
-  "applied_at": "2026-12-10T22:22:00+0800"
+  "sync_files": [
+    "lib/features/receipts/receipts_list_page.dart",
+    "lib/features/receipts/receipt_detail_controller.dart",
+    "lib/features/receipts/receipt_detail_page.dart",
+    "lib/features/receipts/receipt_form_page.dart",
+    "lib/features/receipts/sample_manager_section.dart",
+    "test/features/receipts/receipt_act_test.dart",
+    "test/features/receipts/receipt_delete_test.dart",
+    "test/features/receipts/receipts_list_page_test.dart",
+    "test/features/receipts/report_phase_queue_test.dart",
+    "test/features/receipts/sample_editor_sheet_test.dart",
+    "test/features/receipts/receipt_detail_page_test.dart",
+    "CHANGELOG.md"
+  ],
+  "applied_at": "2026-12-13T20:09:04+0800"
 }

@@ -3,6 +3,7 @@
 > 建筑工程实验室管理系统 — Flutter 客户端（Android + Web）。consumes `lab-management-system-shared` TypeSpec SSOT（需求与 API 基线；API 只用 shared 生成物）。
 > **范围**：与 lab-swift 同源裁剪 **M00 租户管理 / M01 认证管理 / M03 试验过程管理**（2026-10-04 人裁）；M02/M04/M05/M06 不在范围
 > （M/F 编号沿用 react 仓功能树 = shared BASE 双账本，扩范围时按该编号对齐，不另起编号）。
+> **2026-12-13 树重排**：M03 react 系错位编号归还 shared BASE 语义（F01：I02=详情/I03=创建/I04=更新/I05=删除/I11=三态过滤器；F05/F06 通过/退回并入 act 行；F09.I03=PDF 预览），全仓 trace 锚同批迁移，人批凭据=2026-12-13 问答记录（spec 已裁 1）。
 > **前端 only 仓**：不实现任何后端；后端可在 `lab-management-system-nextjs` / `-springboot` / `-aspnetcore` 之间切换（同契约异实现）。
 > 状态推进路径：规划 → 开发中 → 已上线。子项级（I 级）等第一个需求落地时再拆，不预拆。
 > 本仓为客户端交付镜像：全部功能行初始「规划」态，随学习路线分期推进（Phase 1 认证 → Phase 2 接收登记 → Phase 3 SSO）。
@@ -44,13 +45,15 @@
 | 功能 ID | 功能名称 | 说明 | 状态 |
 |---|---|---|---|
 | M03.F01 | 接样管理（CRUD + 三态过滤） | 接样单列表/新建/编辑/删除 + act 提交/退回/撤回；REQ-2026-001 | 已上线 |
-| M03.F01.I01 | 接样单列表（三态过滤） | 页面：`GET /receipts` + filter 三态（全部/未提交/已提交） | 已上线 |
-| M03.F01.I02 | 新建/编辑接样单 | 按钮：POST/PUT `/receipts`（PATCH 语义） | 已上线 |
-| M03.F01.I03 | 删除接样单 | 按钮：DELETE `/receipts/{id}` | 已上线 |
-| M03.F01.I04 | 提交接样单（receiving → task_assignment） | 按钮：act `action=SUBMIT` | 已上线 |
+| M03.F01.I01 | 接样单列表 | 页面：`GET /receipts` + keyword 搜索 + 下拉刷新（三态过滤拆至 I11；2026-12-13 树重排对齐 BASE）；REQ-2026-002 | 已上线 |
+| M03.F01.I02 | 接样单详情 | 接口：`GET /receipts/{id}` 渲染接样单本体，与 M03.F09.I01 同一实现双挂（BASE shared-with：F05/F06/F07/F08.I02 / F09.I01）；2026-12-13 树重排：本号自 react 系错位语义（新建/编辑）归还 BASE 详情语义，创建/更新拆 I03/I04；REQ-2026-007 | 已上线 |
+| M03.F01.I03 | 创建接样单 | 表单：`POST /receipts`（30 字段全参；三源字典装载 + 候选墙三级塌缩 + create 同屏切 EDIT；EDIT 态样品管理分区随表单）；2026-12-13 树重排：本号自旧「删除」错位语义归还 BASE 创建语义；REQ-2026-002 | 已上线 |
+| M03.F01.I04 | 更新接样单 | 表单：`PUT /receipts/{id}`（PATCH 语义，EDIT 态补拉回填）；2026-12-13 树重排：本号自旧「提交」错位语义归还 BASE 更新语义（提交 act 语义在 I08）；REQ-2026-002 | 已上线 |
+| M03.F01.I05 | 删除接样单 | 按钮：`DELETE /receipts/{id}`，确认弹窗明示 CASCADE 删除下属 samples；2026-12-13 树重排：镜像 BASE I05 登记，旧「删除」实现自 I03 迁此；REQ-2026-002 | 已上线 |
 | M03.F01.I06 | 接样单流程历史 | 接口：`GET /receipts/{id}/history` 渲染时间线 | 已上线 |
-| M03.F01.I07 | 接样单 ext 字段补录 | 接口：`GET /api/report-names`（取类别 extFields 定义）+ `PUT /api/samples/{id}/ext`（合并提交）；预览前补录门（家族 SampleExtFieldsModal 同款）；REQ-2026-008 | 已上线 |
-| M03.F01.I08 | 接样-提交（act 三动作） | 接口：`POST /receipts/receiving/act`，body.action={SUBMIT、RETURN、WITHDRAW} | 已上线 |
+| M03.F01.I07 | 接样单 ext 字段维护 | 接口：`PUT /api/samples/{id}/ext`（UpdateSampleExtRequest{ext} 持久化到 Sample.ext；ext:&lt;key&gt; 取数链不变）；2026-12-03 BASE 改述：补录弹窗退役（录入面=样品维护 extDefs 表单），flutter 面=样品 ext 维护页；REQ-2026-008 | 已上线 |
+| M03.F01.I08 | 接样-提交（act 三动作） | 接口：`POST /receipts/receiving/act`，body.action={SUBMIT、RETURN、WITHDRAW}；提交按钮语义（receiving → task_assignment，act SUBMIT）2026-12-13 自旧 I04 错位行并入 | 已上线 |
+| M03.F01.I11 | 接样三态过滤器 | 按钮：全部/接样中/已接样 恰三枚，按 filter 过滤接样列表（wire 带 filter=not_yet/submitted；2026-12-13 用户令④ 收窄重钉）；REQ-2026-002 | 已上线 |
 | M03.F02 | 任务分配（安排检测人员/计划日期） | 分配队列 + 安排/重安排 + act 三动作；REQ-2026-004 | 已上线 |
 | M03.F02.I01 | 任务分配队列 | 页面：`GET /receipts`（flowStatus=task_assignment）+ keyword + 多选；REQ-2026-004 | 已上线 |
 | M03.F02.I02 | 安排/重安排检测人员与计划日期 | 弹窗（行「安排」按钮入）：`PUT /receipts/{id}/assign-task`，手填姓名+日期（assigneeId 不传，预填当前值支持重安排）；REQ-2026-004 | 已上线 |
@@ -61,13 +64,11 @@
 | M03.F03.I03 | 人工改判 verdict | 按钮：录入 sheet verdict 选择器改值随保存请求体提交（不走专用 setVerdict，家族同款）；REQ-2026-005 | 已废弃 |
 | M03.F03.I12 | 数据录入-提交（act 三动作） | 接口：`POST /receipts/data-entry/act`，body.action={submit、return、withdraw}；operator=会话身份 | 已废弃 |
 | M03.F05 | 报告审核流程 | 审核队列 + 审核通过/驳回 + act 三动作；REQ-2026-006 | 已上线 |
-| M03.F05.I01 | 审核队列（review 阶段） | 页面：`GET /receipts`（flowStatus=review）+ keyword，ReportPhaseView 复用；REQ-2026-006 | 已上线 |
-| M03.F05.I02 | 审核通过/驳回 | 按钮：选中行 submit（审核通过）/return（退回） | 已上线 |
-| M03.F05.I07 | 报告审核-提交（act 三动作） | 接口：`POST /receipts/review/act`，body.action={submit、return、withdraw}；operator=会话身份（I08 退回/I09 撤回家族已废弃语义并入，号不回收） | 已上线 |
+| M03.F05.I04 | 报告审核三态过滤器 | 按钮：全部/审核中/已审核 恰三枚（2026-12-13 用户令 WP-E）；镜像 BASE 登记，GA 待人工验收记录 | 开发中 |
+| M03.F05.I07 | 报告审核-提交（act 三动作） | 接口：`POST /receipts/review/act`，body.action={submit、return、withdraw}；审核通过/退回按钮（选中行 submit/return）随本行，2026-12-13 自旧 I02 错位行并入（I08 退回/I09 撤回家族已废弃语义并入，号不回收）；REQ-2026-006 | 已上线 |
 | M03.F06 | 报告批准流程 | 批准队列 + 批准/驳回 + act 三动作；REQ-2026-006 | 已上线 |
-| M03.F06.I01 | 批准队列（approval 阶段） | 页面：`GET /receipts`（flowStatus=approval）+ keyword，ReportPhaseView 复用；REQ-2026-006 | 已上线 |
-| M03.F06.I02 | 批准/驳回 | 按钮：选中行 submit（批准）/return（驳回） | 已上线 |
-| M03.F06.I05 | 报告批准-提交（act 三动作） | 接口：`POST /receipts/approve/act`，body.action={submit、return、withdraw}；operator=会话身份（I06 退回/I07 撤回家族已废弃语义并入，号不回收） | 已上线 |
+| M03.F06.I04 | 报告批准三态过滤器 | 按钮：全部/批准中/已批准 恰三枚（2026-12-13 用户令 WP-E）；镜像 BASE 登记，GA 待人工验收记录 | 开发中 |
+| M03.F06.I05 | 报告批准-提交（act 三动作） | 接口：`POST /receipts/approve/act`，body.action={submit、return、withdraw}；批准/驳回按钮随本行，2026-12-13 自旧 I02 错位行并入（I06 退回/I07 撤回家族已废弃语义并入，号不回收）；REQ-2026-006 | 已上线 |
 | M03.F07 | 报告发放流程 | 发放队列 + 发放（生成报告编号）+ act 三动作；REQ-2026-006 | 已废弃 |
 | M03.F07.I01 | 发放队列（issuance 阶段） | 页面：`GET /receipts`（flowStatus=issuance）+ keyword，ReportPhaseView 复用；REQ-2026-006 | 已废弃 |
 | M03.F07.I02 | 发放（生成报告编号） | 按钮：本阶段 act submit；编号后端 act 语义生成，行上呈现 reportCode | 已废弃 |
@@ -79,7 +80,7 @@
 | M03.F09 | 接样单详情（接样+样品+检测数据+预览） | 详情页 + 流程历史时间线 + 报告预览；REQ-2026-007 | 已上线 |
 | M03.F09.I01 | 接样单详情页（接样信息全字段） | 接口：`GET /receipts/{id}` 渲染接样信息全字段表（委托/工程/四单位/见证/送检/取样/类别/流程状态/检测结果/负责人/计划日期/报告编号/报告日期）；REQ-2026-007 | 已上线 |
 | M03.F09.I02 | 流程历史时间线（按 at 倒序） | 接口：`GET /receipts/{id}/history`，与 M03.F01.I06 同一实现双挂；REQ-2026-007 | 已上线 |
-| M03.F09.I03 | 报告预览（数据面摘要） | 接口：`GET /api/samples?receiptId` + `GET /api/test-records?sampleId` 逐样品归集，SwiftUI 报告式摘要（docx 模板/打印套打为家族 Web 专属，非范围）；REQ-2026-007 | 开发中 |
+| M03.F09.I03 | 报告预览（PDF 预览） | 按钮：队列行「预览」入口 → 全屏 PDF overlay（syncfusion 双平台渲染；print 三步链 manifest→schema→fields 拍平，错误三文案逐字；android 同构）；2026-12-13 树重排：描述翻转（数据面摘要→PDF 预览）+ 已上线（人裁 spec 已裁 1/5）；REQ-2026-016 | 已上线 |
 
 ---
 
@@ -91,6 +92,10 @@
 |---|---|---|---|---|
 | M03.F01.I09 | 接样-退回 | M03 | 语义并入 M03.F01.I08（act 端点 body.action=RETURN 区分，无独立端点） | 已废弃 |
 | M03.F01.I10 | 接样-撤回 | M03 | 语义并入 M03.F01.I08（act 端点 body.action=WITHDRAW 区分，无独立端点） | 已废弃 |
+| M03.F05.I01 | 审核队列 | M03 | 2026-12-13 树重排对齐 BASE 已废弃（2026-09-17 共享队列端点删除，前端列表筛选替代）；flutter 队列页=列表筛选形态，@entry/测试锚保留本号作客户端视角 anchor（react 同款先例） | 已废弃 |
+| M03.F05.I02 | 报告审核-通过/驳回（旧错位语义） | M03 | 2026-12-13 树重排：通过/退回语义并入 M03.F05.I07（act 端点 body.action 区分）；BASE 本号=查看详情，flutter 队列页无详情打开动作，实现后按 BASE 语义登记 | 已废弃 |
+| M03.F06.I01 | 报告阶段审批推进 | M03 | 2026-12-13 树重排对齐 BASE 已废弃（前端列表筛选替代）；客户端 anchor 保留同 M03.F05.I01 | 已废弃 |
+| M03.F06.I02 | 报告批准-批准/驳回（旧错位语义） | M03 | 2026-12-13 树重排：批准/驳回语义并入 M03.F06.I05；BASE 本号=查看详情，处置同 M03.F05.I02 | 已废弃 |
 
 ---
 

@@ -10,10 +10,10 @@ import 'package:lab_management_system_flutter/features/receipts/receipts_list_pa
 import '../../support/receipt_fixtures.dart';
 
 void main() {
-  testWidgets('删除确认弹窗明示 CASCADE → 204 → 回列表刷新（// fn: M03.F01.I03）', (
+  testWidgets('删除确认弹窗明示 CASCADE → 204 → 回列表刷新（// fn: M03.F01.I05）', (
     tester,
   ) async {
-    // fn: M03.F01.I03
+    // fn: M03.F01.I05
     var listCalls = 0;
     var deleteCalls = 0;
     final dio = Dio();

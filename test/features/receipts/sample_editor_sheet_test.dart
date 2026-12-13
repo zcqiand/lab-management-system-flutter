@@ -251,8 +251,8 @@ Map<String, dynamic> _richSample({String model = 'HRB400'}) => sampleJson(
 );
 
 void main() {
-  testWidgets('①样品编号空→保存禁用+「样品编号必填」内联红字（// fn: M03.F01.I02）', (tester) async {
-    // fn: M03.F01.I02
+  testWidgets('①样品编号空→保存禁用+「样品编号必填」内联红字（// fn: M03.F01.I03）', (tester) async {
+    // fn: M03.F01.I03
     final rig = _Rig();
     await rig.pump(tester);
 
@@ -270,10 +270,10 @@ void main() {
     expect(rig.reqs('POST', '/api/samples'), 0, reason: '禁用=零请求');
   });
 
-  testWidgets('②create 预填序号规则：空列表=S1，已有 1 样=S2（// fn: M03.F01.I02）', (
+  testWidgets('②create 预填序号规则：空列表=S1，已有 1 样=S2（// fn: M03.F01.I03）', (
     tester,
   ) async {
-    // fn: M03.F01.I02
+    // fn: M03.F01.I03
     final empty = _Rig();
     await empty.pump(tester);
     expect(find.text('暂无样品，请新建'), findsOneWidget);
@@ -306,71 +306,77 @@ void main() {
     );
   });
 
-  testWidgets('③四码表纯下拉：「——」清值=写空串、未知值追加、loading 门控（// fn: M03.F01.I02）', (
+  testWidgets(
+    '③四码表纯下拉：「——」清值=写空串、未知值追加、loading 门控（// fn: M03.F01.I03，编辑态追加面双挂 M03.F01.I04）',
+    (tester) async {
+      // fn: M03.F01.I03
+      // fn: M03.F01.I04
+      // 纯函数锚（android dictSelectItems JVM 单测同构）。
+      expect(dictSelectItems('', <String>['A']), <String>['——', 'A']);
+      expect(dictSelectItems('OLD', <String>['A', 'B']), <String>[
+        '——',
+        'OLD',
+        'A',
+        'B',
+      ]);
+      expect(dictSelectItems('A', <String>['A', 'B']), <String>[
+        '——',
+        'A',
+        'B',
+      ]);
+
+      final rig = _Rig(dictDelay: const Duration(seconds: 5));
+      await rig.pump(tester, settle: false);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.widgetWithText(FilledButton, '新建样品'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // loading 门控：字典源在途→行内「加载中…」，下拉区不渲染（禁静默空渲染）。
+      expect(find.text('型号 加载中…'), findsOneWidget);
+
+      // 四码表串行装载：4 码表各 delay 5s + links，一次 pump 灌足假时钟。
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+      expect(find.text('型号 加载中…'), findsNothing);
+
+      // 选值：纯下拉菜单=「——」+links 过滤去重后选项。
+      await tester.tap(find.byKey(const Key('sample_dict_select_型号')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sample_dict_menu')), findsOneWidget);
+      expect(find.text('C30'), findsOneWidget, reason: '跨对象重名去重保首现序');
+      await tester.tap(find.text('C40'));
+      await tester.pumpAndSettle();
+      expect(find.text('C40'), findsOneWidget, reason: '选中回显');
+
+      // 「——」清值=写空串（显示退空白）。
+      await tester.tap(find.byKey(const Key('sample_dict_select_型号')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('——').last);
+      await tester.pumpAndSettle();
+      expect(find.text('C40'), findsNothing);
+
+      // 既有值不在选项集→追加呈现（不静默丢值）。
+      final edit = _Rig(existingSamples: [_richSample(model: 'HRB400-X')]);
+      await edit.pump(tester);
+      await tester.tap(find.text('WT-2026-001-S1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('sample_dict_select_型号')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('sample_dict_menu')),
+          matching: find.text('HRB400-X'),
+        ),
+        findsOneWidget,
+        reason: '未知值追加进菜单（显示行+菜单项各一）',
+      );
+    },
+  );
+
+  testWidgets('④保存失败：弹窗内红字+分区红条双可视且弹窗不关可重试（// fn: M03.F01.I03）', (
     tester,
   ) async {
-    // fn: M03.F01.I02
-    // 纯函数锚（android dictSelectItems JVM 单测同构）。
-    expect(dictSelectItems('', <String>['A']), <String>['——', 'A']);
-    expect(dictSelectItems('OLD', <String>['A', 'B']), <String>[
-      '——',
-      'OLD',
-      'A',
-      'B',
-    ]);
-    expect(dictSelectItems('A', <String>['A', 'B']), <String>['——', 'A', 'B']);
-
-    final rig = _Rig(dictDelay: const Duration(seconds: 5));
-    await rig.pump(tester, settle: false);
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.widgetWithText(FilledButton, '新建样品'));
-    await tester.pump(const Duration(milliseconds: 400));
-
-    // loading 门控：字典源在途→行内「加载中…」，下拉区不渲染（禁静默空渲染）。
-    expect(find.text('型号 加载中…'), findsOneWidget);
-
-    // 四码表串行装载：4 码表各 delay 5s + links，一次 pump 灌足假时钟。
-    await tester.pump(const Duration(seconds: 30));
-    await tester.pumpAndSettle();
-    expect(find.text('型号 加载中…'), findsNothing);
-
-    // 选值：纯下拉菜单=「——」+links 过滤去重后选项。
-    await tester.tap(find.byKey(const Key('sample_dict_select_型号')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('sample_dict_menu')), findsOneWidget);
-    expect(find.text('C30'), findsOneWidget, reason: '跨对象重名去重保首现序');
-    await tester.tap(find.text('C40'));
-    await tester.pumpAndSettle();
-    expect(find.text('C40'), findsOneWidget, reason: '选中回显');
-
-    // 「——」清值=写空串（显示退空白）。
-    await tester.tap(find.byKey(const Key('sample_dict_select_型号')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('——').last);
-    await tester.pumpAndSettle();
-    expect(find.text('C40'), findsNothing);
-
-    // 既有值不在选项集→追加呈现（不静默丢值）。
-    final edit = _Rig(existingSamples: [_richSample(model: 'HRB400-X')]);
-    await edit.pump(tester);
-    await tester.tap(find.text('WT-2026-001-S1'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('sample_dict_select_型号')));
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('sample_dict_menu')),
-        matching: find.text('HRB400-X'),
-      ),
-      findsOneWidget,
-      reason: '未知值追加进菜单（显示行+菜单项各一）',
-    );
-  });
-
-  testWidgets('④保存失败：弹窗内红字+分区红条双可视且弹窗不关可重试（// fn: M03.F01.I02）', (
-    tester,
-  ) async {
-    // fn: M03.F01.I02
+    // fn: M03.F01.I03
     final rig = _Rig(saveOk: false);
     await rig.pump(tester);
 
@@ -389,9 +395,9 @@ void main() {
   });
 
   testWidgets(
-    '⑤ext 空 schema 不渲染扩展属性面板（2026-12-01 契约退役恒空）（// fn: M03.F01.I02）',
+    '⑤ext 空 schema 不渲染扩展属性面板（2026-12-01 契约退役恒空）（// fn: M03.F01.I03）',
     (tester) async {
-      // fn: M03.F01.I02
+      // fn: M03.F01.I03
       final rig = _Rig();
       await rig.pump(tester);
 
@@ -402,10 +408,10 @@ void main() {
     },
   );
 
-  testWidgets('⑥取消/滑动关不算失败不挂红条；create 成功弹窗关+列表刷新（// fn: M03.F01.I02）', (
+  testWidgets('⑥取消/滑动关不算失败不挂红条；create 成功弹窗关+列表刷新（// fn: M03.F01.I03）', (
     tester,
   ) async {
-    // fn: M03.F01.I02
+    // fn: M03.F01.I03
     final rig = _Rig();
     await rig.pump(tester);
 
@@ -438,10 +444,10 @@ void main() {
     expect(find.text('样品管理 — WT-2026-001'), findsOneWidget);
   });
 
-  testWidgets('⑦edit 回填现值→PUT 同形状原样发（receiptId 照带）（// fn: M03.F01.I02）', (
+  testWidgets('⑦edit 回填现值→PUT 同形状原样发（receiptId 照带）（// fn: M03.F01.I04）', (
     tester,
   ) async {
-    // fn: M03.F01.I02
+    // fn: M03.F01.I04
     final rig = _Rig(existingSamples: [_richSample()]);
     await rig.pump(tester);
 
@@ -467,10 +473,10 @@ void main() {
     expect(body['model'], 'HRB400');
   });
 
-  testWidgets('⑧样品卡片摘要+删除确认→DELETE 204→列表刷新空态（// fn: M03.F01.I02）', (
+  testWidgets('⑧样品卡片摘要+删除确认→DELETE 204→列表刷新空态（// fn: M03.F01.I05）', (
     tester,
   ) async {
-    // fn: M03.F01.I02
+    // fn: M03.F01.I05
     final rig = _Rig(
       existingSamples: [
         _richSample(),

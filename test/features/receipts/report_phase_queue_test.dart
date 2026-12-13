@@ -194,12 +194,13 @@ void main() {
     expect(captured!.operator_, '测试用户');
   });
 
-  // ---- I02 ×2：按钮半边——return 动作打到本阶段端点 ----
+  // ---- act 行按钮半边 ×2——return 动作打到本阶段端点（2026-12-13 树重排：
+  // 旧 I02 错位语义并入 act 行：F05=I07 / F06=I05）----
 
-  testWidgets('审核退回：按钮 return → POST review/act action=return（I02 证明）', (
+  testWidgets('审核退回：按钮 return → POST review/act action=return（I07 证明）', (
     tester,
   ) async {
-    // fn: M03.F05.I02
+    // fn: M03.F05.I07
     final spec = _specs[0];
     FlowActionRequest? captured;
     final (dio, adapter) = receiptRig();
@@ -231,10 +232,10 @@ void main() {
     expect(captured!.operator_, '测试用户');
   });
 
-  testWidgets('批准驳回：按钮 return → POST approve/act action=return（I02 证明）', (
+  testWidgets('批准驳回：按钮 return → POST approve/act action=return（I05 证明）', (
     tester,
   ) async {
-    // fn: M03.F06.I02
+    // fn: M03.F06.I05
     final spec = _specs[1];
     FlowActionRequest? captured;
     final (dio, adapter) = receiptRig();
@@ -378,7 +379,7 @@ void main() {
   testWidgets(
     '审核队列三态过滤：恰三枚（全部/审核中/已审核），选「已审核」filter=submitted（2026-12-13 用户令 WP-E）',
     (tester) async {
-      // fn: M03.F05.I01
+      // fn: M03.F05.I04
       // 文案按用户令逐字（android 正典=未审核/已审核，覆令差异挂账）；wire 走
       // 生成 API `filter` 参数，队列钉死 flowStatus=review 不变。
       final spec = _specs[0];
@@ -419,7 +420,7 @@ void main() {
   testWidgets(
     '批准队列三态过滤：恰三枚（全部/批准中/已批准），选「批准中」filter=not_yet（2026-12-13 用户令 WP-E）',
     (tester) async {
-      // fn: M03.F06.I01
+      // fn: M03.F06.I04
       final spec = _specs[1];
       final (dio, adapter) = receiptRig();
       final queries = <Map<String, String>>[];
