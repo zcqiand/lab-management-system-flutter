@@ -10,8 +10,6 @@ class _$InspectionSpec extends InspectionSpec {
   @override
   final String code;
   @override
-  final String tenantId;
-  @override
   final String? inspectionObjectCode;
   @override
   final String name;
@@ -29,7 +27,6 @@ class _$InspectionSpec extends InspectionSpec {
 
   _$InspectionSpec._({
     required this.code,
-    required this.tenantId,
     this.inspectionObjectCode,
     required this.name,
     this.remark,
@@ -49,7 +46,6 @@ class _$InspectionSpec extends InspectionSpec {
     if (identical(other, this)) return true;
     return other is InspectionSpec &&
         code == other.code &&
-        tenantId == other.tenantId &&
         inspectionObjectCode == other.inspectionObjectCode &&
         name == other.name &&
         remark == other.remark &&
@@ -62,7 +58,6 @@ class _$InspectionSpec extends InspectionSpec {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, code.hashCode);
-    _$hash = $jc(_$hash, tenantId.hashCode);
     _$hash = $jc(_$hash, inspectionObjectCode.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, remark.hashCode);
@@ -77,7 +72,6 @@ class _$InspectionSpec extends InspectionSpec {
   String toString() {
     return (newBuiltValueToStringHelper(r'InspectionSpec')
           ..add('code', code)
-          ..add('tenantId', tenantId)
           ..add('inspectionObjectCode', inspectionObjectCode)
           ..add('name', name)
           ..add('remark', remark)
@@ -95,10 +89,6 @@ class InspectionSpecBuilder
   String? _code;
   String? get code => _$this._code;
   set code(String? code) => _$this._code = code;
-
-  String? _tenantId;
-  String? get tenantId => _$this._tenantId;
-  set tenantId(String? tenantId) => _$this._tenantId = tenantId;
 
   String? _inspectionObjectCode;
   String? get inspectionObjectCode => _$this._inspectionObjectCode;
@@ -133,7 +123,6 @@ class InspectionSpecBuilder
     final $v = _$v;
     if ($v != null) {
       _code = $v.code;
-      _tenantId = $v.tenantId;
       _inspectionObjectCode = $v.inspectionObjectCode;
       _name = $v.name;
       _remark = $v.remark;
@@ -166,11 +155,6 @@ class InspectionSpecBuilder
             code,
             r'InspectionSpec',
             'code',
-          ),
-          tenantId: BuiltValueNullFieldError.checkNotNull(
-            tenantId,
-            r'InspectionSpec',
-            'tenantId',
           ),
           inspectionObjectCode: inspectionObjectCode,
           name: BuiltValueNullFieldError.checkNotNull(

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **码表批② tenantId 摘键 regen（2026-12-13，shared 4d42191）**：gen-shared 对齐
+  shared 4d42191——四码表（InspectionBrand/Model/Spec/Grade）required tenantId
+  摘键（平台级全局共享，DB 无 tenant_id 列），生成区 4 模型×2 文件纯摘键 diff；
+  手写面零修（仓内 tenantId 引用均属租户切换链，不涉四码表）。
 - **CI 格式门修复（2026-12-12）**：`test/features/receipts/sample_ext_page_test.dart`
   未过 `dart format --set-exit-if-changed`（661eedc 随批漏格式化，CI run
   48928595606 L1 红）；`dart format` 落格式，gate 复跑 exit 0。

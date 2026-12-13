@@ -12,7 +12,6 @@ part 'inspection_spec.g.dart';
 ///
 /// Properties:
 /// * [code] - 规格 code（主键）
-/// * [tenantId] - 租户 ID
 /// * [inspectionObjectCode] - 归属检测对象 code（逻辑 FK → inspection_objects，不强制）
 /// * [name] - 规格名称
 /// * [remark] - 备注
@@ -25,10 +24,6 @@ abstract class InspectionSpec
   /// 规格 code（主键）
   @BuiltValueField(wireName: r'code')
   String get code;
-
-  /// 租户 ID
-  @BuiltValueField(wireName: r'tenantId')
-  String get tenantId;
 
   /// 归属检测对象 code（逻辑 FK → inspection_objects，不强制）
   @BuiltValueField(wireName: r'inspectionObjectCode')
@@ -83,11 +78,6 @@ class _$InspectionSpecSerializer
     yield r'code';
     yield serializers.serialize(
       object.code,
-      specifiedType: const FullType(String),
-    );
-    yield r'tenantId';
-    yield serializers.serialize(
-      object.tenantId,
       specifiedType: const FullType(String),
     );
     if (object.inspectionObjectCode != null) {
@@ -157,13 +147,6 @@ class _$InspectionSpecSerializer
             specifiedType: const FullType(String),
           ) as String;
           result.code = valueDes;
-          break;
-        case r'tenantId':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.tenantId = valueDes;
           break;
         case r'inspectionObjectCode':
           final valueDes = serializers.deserialize(
