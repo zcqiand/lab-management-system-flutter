@@ -18,19 +18,37 @@ String? _resolveOperator(AuthState auth) => switch (auth) {
   _ => null,
 };
 
-/// 阶段页 UI 文案表（树 M03.F05/F06 I01/I02）：标题 + act 按钮文案。
+/// 阶段页 UI 文案表（树 M03.F05/F06 I01/I02）：标题 + act 按钮文案 + 三态
+/// 过滤选项文案（2026-12-13 用户令 WP-E 逐字：审核中/已审核、批准中/已批准；
+/// android 正典=未审核/已审核、未批准/已批准，覆令差异挂账）。
 /// F07/F08 发放/归档臂已废弃（ADR-0059 镜像，2026-12-11）。
 class _PhaseUi {
-  const _PhaseUi(this.title, this.submitLabel, this.returnLabel);
+  const _PhaseUi(
+    this.title,
+    this.submitLabel,
+    this.returnLabel,
+    this.notYetLabel,
+    this.submittedLabel,
+  );
   final String title;
   final String submitLabel;
   final String returnLabel;
+
+  /// 三态过滤的 not_yet / submitted 两态展示文案（'全部' 同文共用）。
+  final String notYetLabel;
+  final String submittedLabel;
 }
 
 _PhaseUi _phaseUi(FlowStatus phase) => switch (phase) {
-  FlowStatus.review => const _PhaseUi('报告审核', '审核通过', '退回数据录入'),
-  FlowStatus.approval => const _PhaseUi('报告批准', '批准', '退回审核'),
-  _ => const _PhaseUi('报告流程', '提交', '退回'),
+  FlowStatus.review => const _PhaseUi(
+    '报告审核',
+    '审核通过',
+    '退回数据录入',
+    '审核中',
+    '已审核',
+  ),
+  FlowStatus.approval => const _PhaseUi('报告批准', '批准', '退回审核', '批准中', '已批准'),
+  _ => const _PhaseUi('报告流程', '提交', '退回', '进行中', '已完成'),
 };
 
 /// 报告阶段队列页（M03.F05/F06 I01 通用：审核/批准两入口共用）。keyword
@@ -49,6 +67,10 @@ class ReportPhaseQueuePage extends ConsumerStatefulWidget {
 
 class _ReportPhaseQueuePageState extends ConsumerState<ReportPhaseQueuePage> {
   final _keywordCtrl = TextEditingController();
+
+  /// 三态粗过滤（2026-12-13 用户令 WP-E）：null=全部 / 'not_yet' /
+  /// 'submitted'；队列钉死阶段不变，filter 叠加。
+  String? _filter;
 
   @override
   void initState() {
@@ -70,7 +92,7 @@ class _ReportPhaseQueuePageState extends ConsumerState<ReportPhaseQueuePage> {
     final kw = _keywordCtrl.text.trim();
     ref
         .read(reportPhaseQueueControllerProvider(widget.phase).notifier)
-        .load(keyword: kw.isEmpty ? null : kw);
+        .load(keyword: kw.isEmpty ? null : kw, filter: _filter);
   }
 
   @override
@@ -148,6 +170,41 @@ class _ReportPhaseQueuePageState extends ConsumerState<ReportPhaseQueuePage> {
               onSubmitted: (_) => _submitKeyword(),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: DropdownButtonFormField<String?>(
+                // 三态过滤（2026-12-13 用户令 WP-E）：全部/not_yet/submitted，
+                // 两态文案随阶段（审核中/已审核、批准中/已批准）；initialValue
+                // 同义替换废弃 value（sample_ext_page 同注）。
+                initialValue: _filter,
+                decoration: const InputDecoration(
+                  labelText: '状态',
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('全部'),
+                  ),
+                  DropdownMenuItem<String?>(
+                    value: 'not_yet',
+                    child: Text(ui.notYetLabel),
+                  ),
+                  DropdownMenuItem<String?>(
+                    value: 'submitted',
+                    child: Text(ui.submittedLabel),
+                  ),
+                ],
+                onChanged: (v) {
+                  setState(() => _filter = v);
+                  _submitKeyword();
+                },
+              ),
+            ),
+          ),
           Expanded(
             child: switch (queueState) {
               ReportPhaseQueueLoading() => const Center(
@@ -176,7 +233,11 @@ class _ReportPhaseQueuePageState extends ConsumerState<ReportPhaseQueuePage> {
                           reportPhaseQueueControllerProvider(widget.phase)
                               .notifier,
                         )
-                        .load(keyword: kw.isEmpty ? null : kw, silent: true);
+                        .load(
+                          keyword: kw.isEmpty ? null : kw,
+                          filter: _filter,
+                          silent: true,
+                        );
                   },
                   child: ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),

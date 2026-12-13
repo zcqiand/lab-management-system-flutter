@@ -25,11 +25,17 @@ class ReportPhaseQueueLoaded extends ReportPhaseQueueState {
     required this.items,
     required this.selectedIds,
     this.keyword,
+    this.filter,
     this.actFeedback,
   });
   final BuiltList<SampleReceipt> items;
   final BuiltSet<String> selectedIds;
   final String? keyword;
+
+  /// 三态粗过滤（2026-12-13 用户令 WP-E，android ReceiptFilter 同语义）：
+  /// null=全部 / 'not_yet' / 'submitted'——生成 API `filter` 参数直通；
+  /// 队列钉死 flowStatus=<阶段> 不变，filter 叠加。
+  final String? filter;
 
   /// act 批量反馈（F02/F03 同款）：422 专文案或逐条失败项「id：message」；
   /// null = 无。页侧 ref.listen（prev is Acting）转 SnackBar。
@@ -42,13 +48,15 @@ class ReportPhaseQueueActing extends ReportPhaseQueueLoaded {
     required super.items,
     required super.selectedIds,
     super.keyword,
+    super.filter,
     super.actFeedback,
   });
 }
 
 class ReportPhaseQueueEmpty extends ReportPhaseQueueState {
-  const ReportPhaseQueueEmpty({this.keyword});
+  const ReportPhaseQueueEmpty({this.keyword, this.filter});
   final String? keyword;
+  final String? filter;
 }
 
 class ReportPhaseQueueError extends ReportPhaseQueueState {
@@ -72,23 +80,30 @@ class ReportPhaseQueueController extends Notifier<ReportPhaseQueueState> {
     return const ReportPhaseQueueLoading();
   }
 
-  /// 队列固定 flowStatus=<阶段>。silent=true 不闪 loading（act 成功后回刷）。
-  Future<void> load({String? keyword, bool silent = false}) async {
+  /// 队列固定 flowStatus=<阶段>；filter 三态粗过滤叠加（2026-12-13 用户令
+  /// WP-E）。silent=true 不闪 loading（act 成功后回刷）。
+  Future<void> load({
+    String? keyword,
+    String? filter,
+    bool silent = false,
+  }) async {
     if (!silent) state = const ReportPhaseQueueLoading();
     try {
       final response = await _api.receiptsListReceipts(
         flowStatus: phase,
+        filter: filter,
         keyword: keyword,
       );
       if (!ref.mounted) return;
       final items = response.data?.items ?? BuiltList<SampleReceipt>();
       if (items.isEmpty) {
-        state = ReportPhaseQueueEmpty(keyword: keyword);
+        state = ReportPhaseQueueEmpty(keyword: keyword, filter: filter);
       } else {
         state = ReportPhaseQueueLoaded(
           items: items,
           selectedIds: BuiltSet<String>(),
           keyword: keyword,
+          filter: filter,
         );
       }
     } on DioException catch (e) {
@@ -106,6 +121,7 @@ class ReportPhaseQueueController extends Notifier<ReportPhaseQueueState> {
       items: cur.items,
       selectedIds: builder.build(),
       keyword: cur.keyword,
+      filter: cur.filter,
       actFeedback: cur.actFeedback,
     );
   }
@@ -134,6 +150,7 @@ class ReportPhaseQueueController extends Notifier<ReportPhaseQueueState> {
       items: cur.items,
       selectedIds: cur.selectedIds,
       keyword: cur.keyword,
+      filter: cur.filter,
     );
     try {
       final request = FlowActionRequest(
@@ -163,17 +180,19 @@ class ReportPhaseQueueController extends Notifier<ReportPhaseQueueState> {
         items: cur.items,
         selectedIds: BuiltSet<String>(),
         keyword: cur.keyword,
+        filter: cur.filter,
         actFeedback: failures.isEmpty
             ? null
             : failures.map((r) => '${r.id}：${r.message ?? '操作失败'}').join('；'),
       );
-      await load(keyword: cur.keyword, silent: true);
+      await load(keyword: cur.keyword, filter: cur.filter, silent: true);
     } on DioException catch (e) {
       if (!ref.mounted) return;
       state = ReportPhaseQueueLoaded(
         items: cur.items,
         selectedIds: cur.selectedIds,
         keyword: cur.keyword,
+        filter: cur.filter,
         actFeedback: e.response?.statusCode == 422 ? '当前阶段不可退回' : _mapError(e),
       );
     }

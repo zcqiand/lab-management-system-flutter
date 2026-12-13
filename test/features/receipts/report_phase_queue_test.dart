@@ -375,6 +375,80 @@ void main() {
     expect(actCalls, 1);
   });
 
+  testWidgets('审核队列三态过滤：恰三枚（全部/审核中/已审核），选「已审核」filter=submitted（2026-12-13 用户令 WP-E）', (
+    tester,
+  ) async {
+    // fn: M03.F05.I01
+    // 文案按用户令逐字（android 正典=未审核/已审核，覆令差异挂账）；wire 走
+    // 生成 API `filter` 参数，队列钉死 flowStatus=review 不变。
+    final spec = _specs[0];
+    final (dio, adapter) = receiptRig();
+    final queries = <Map<String, String>>[];
+    adapter.onGet('/api/receipts', (server) {
+      server.reply(200, (RequestOptions options) {
+        queries.add(options.uri.queryParameters);
+        return receiptListJson([receiptJson(id: 'r-1', flowStatus: spec.wire)]);
+      });
+    });
+    await pumpPhase(tester, dio, spec);
+    expect(queries.single['flowStatus'], 'review');
+    expect(queries.single.containsKey('filter'), isFalse); // 初载=全部
+
+    await tester.tap(find.byType(DropdownButtonFormField<String?>));
+    await tester.pumpAndSettle();
+    final optionTexts = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(DropdownMenuItem<String?>),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((t) => t.data)
+        .toSet();
+    expect(optionTexts, {'全部', '审核中', '已审核'});
+
+    await tester.tap(find.text('已审核').last);
+    await tester.pumpAndSettle();
+    expect(queries.last['filter'], 'submitted');
+    expect(queries.last['flowStatus'], 'review');
+  });
+
+  testWidgets('批准队列三态过滤：恰三枚（全部/批准中/已批准），选「批准中」filter=not_yet（2026-12-13 用户令 WP-E）', (
+    tester,
+  ) async {
+    // fn: M03.F06.I01
+    final spec = _specs[1];
+    final (dio, adapter) = receiptRig();
+    final queries = <Map<String, String>>[];
+    adapter.onGet('/api/receipts', (server) {
+      server.reply(200, (RequestOptions options) {
+        queries.add(options.uri.queryParameters);
+        return receiptListJson([receiptJson(id: 'r-1', flowStatus: spec.wire)]);
+      });
+    });
+    await pumpPhase(tester, dio, spec);
+    expect(queries.single['flowStatus'], 'approval');
+    expect(queries.single.containsKey('filter'), isFalse);
+
+    await tester.tap(find.byType(DropdownButtonFormField<String?>));
+    await tester.pumpAndSettle();
+    final optionTexts = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(DropdownMenuItem<String?>),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((t) => t.data)
+        .toSet();
+    expect(optionTexts, {'全部', '批准中', '已批准'});
+
+    await tester.tap(find.text('批准中').last);
+    await tester.pumpAndSettle();
+    expect(queries.last['filter'], 'not_yet');
+    expect(queries.last['flowStatus'], 'approval');
+  });
+
   testWidgets('接样列表 appbar 审核/批准两入口已退役：顶栏无入口 tooltip（2026-12-13 用户令②，翻转）', (
     tester,
   ) async {
