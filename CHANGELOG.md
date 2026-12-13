@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- **跨仓 CORS 白名单补 flutter dev origin（表单镜像批 Task 14，2026-12-13）**：
+  本批 flutter web dev（`http://localhost:5208`）直连 rules 5214 / print 5215，
+  两后端 CORS 白名单同批补 origin：
+  - rules（`.env.example` 补 `localhost:5208` + `127.0.0.1:5208` 双形态，镜像
+    2026-12-12「127.0.0.1≠localhost」指纹；`tests/routes/cors.test.ts` 新钉 5208
+    双形态预检 204 + 回显 Allow-Origin + credentials:true，vitest 3/3 绿）；
+  - print（`.env.example`/`.env.test` 补 `localhost:5208`；PrintApiTest test
+    property 白名单补 5208 + 新钉 `corsPreflightFlutterOriginAllowed`，mvn test
+    60/60 绿）。
+  两仓服务端代码零改动（逗号/CSV 拆分白名单本就支持多 origin）；deploy 脚本
+  prod 白名单（lab-flutter.xiangru.uk）未动——flutter prod 直连 rules/print
+  属后续批，本批仅 dev origin。
+  - 兄弟仓同步清单：rules、print（上述 CORS 件）；shared/contract-test 无仓内
+    改动（CORS 非端点/DTO 契约面）。
+
 - **M03 镜像树重排对齐 shared BASE 语义 + trace 锚换号（表单镜像批 Task 13，
   2026-12-13 人裁 spec「已裁 1」走 tree-change --approve 正门）**：
   - 树（docs/functions/function-tree.md，17 changes 提案已批已焚）：M03.F01
