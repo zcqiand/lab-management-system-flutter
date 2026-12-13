@@ -5,6 +5,7 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import 'package:lab_management_system_flutter/core/api/session_guard.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
+import 'package:lab_management_system_flutter/core/auth/token_store.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 
 import '../../fakes/in_memory_token_store.dart';
@@ -27,8 +28,16 @@ class _Probe extends Interceptor {
   }
 }
 
+/// Important 1 缝：readRefreshToken 平台异常（flutter_secure_storage 现实路径）。
+class _ThrowingRefreshReadStore extends InMemoryTokenStore {
+  @override
+  Future<String?> readRefreshToken() async =>
+      throw StateError('storage read failed');
+}
+
 class _Rig {
-  _Rig() {
+  _Rig({InMemoryTokenStore? storeOverride})
+    : store = storeOverride ?? InMemoryTokenStore() {
     sessionDio.interceptors.add(sessionProbe);
     sessionAdapter = DioAdapter(
       dio: sessionDio,
@@ -46,18 +55,22 @@ class _Rig {
     rulesDio = container.read(rulesDioProvider);
     printDio = container.read(printDioProvider);
     rulesDio.interceptors.add(rulesProbe);
+    printDio.interceptors.add(printProbe);
     // 401→重放同路径需按 Authorization 头分流（UrlRequestMatcher 只比 path，
     // 后注册顶掉前者）；GET 无体，FullHttpRequestMatcher 按头子集匹配可分流。
     rulesAdapter = DioAdapter(dio: rulesDio);
+    printAdapter = DioAdapter(dio: printDio);
   }
 
-  final store = InMemoryTokenStore();
+  final TokenStore store;
   final guard = SessionGuard();
   final sessionDio = Dio(BaseOptions(baseUrl: 'http://session-host:5201'));
   final sessionProbe = _Probe();
   final rulesProbe = _Probe();
+  final printProbe = _Probe();
   late final DioAdapter sessionAdapter;
   late final DioAdapter rulesAdapter;
+  late final DioAdapter printAdapter;
   late final ProviderContainer container;
   late final Dio rulesDio;
   late final Dio printDio;
@@ -150,5 +163,86 @@ void main() {
       Uri.parse('http://session-host:5201/api/auth/refresh'),
     ]);
     expect(fired, 1);
+  });
+
+  test('store 读 RT 抛错 → 原请求不挂死，按换发失败落 guard', () async {
+    // trace: refresh-read-throw
+    final rig = _Rig(storeOverride: _ThrowingRefreshReadStore());
+    addTearDown(rig.dispose);
+    await rig.store.save(accessToken: 'jwt-access-1');
+    rig.rulesAdapter.onGet(
+      '/api/rules-ping',
+      (server) => server.reply(401, {'message': 'expired'}),
+    );
+    // refresh 路由给了成功应答——但读 RT 就炸，根本不该发 refresh。
+    rig.sessionAdapter.onPost(
+      '/api/auth/refresh',
+      (server) => server.reply(200, _refreshBody),
+    );
+    var fired = 0;
+    rig.guard.onUnauthorized = () => fired++;
+
+    // timeout 护栏：挂死（future 永不完成）也是失败，不只 401 形状错。
+    await expectLater(
+      rig.rulesDio
+          .get<dynamic>('/api/rules-ping')
+          .timeout(const Duration(seconds: 5)),
+      throwsA(isA<DioException>()),
+    );
+    expect(rig.sessionProbe.uris, isEmpty);
+    expect(fired, 1);
+  });
+
+  test('rules+print 并发 401 → 共享单飞只发一次 refresh，双方都拿到新 token', () async {
+    // trace: refresh-shared-inflight
+    final rig = _Rig();
+    addTearDown(rig.dispose);
+    await rig.store.save(
+      accessToken: 'jwt-access-1',
+      refreshToken: 'jwt-refresh-1',
+    );
+    final routes = [
+      (rig.rulesAdapter, '/api/rules-ping'),
+      (rig.printAdapter, '/api/print-ping'),
+    ];
+    for (final (adapter, path) in routes) {
+      adapter.onGet(
+        path,
+        (server) => server.reply(401, {'message': 'expired'}),
+        headers: const {'Authorization': 'Bearer jwt-access-1'},
+      );
+      adapter.onGet(
+        path,
+        (server) => server.reply(200, {'ok': true}),
+        headers: const {'Authorization': 'Bearer jwt-access-2'},
+      );
+    }
+    // delay 拉宽并发窗：两 401 都落进同一换发批，单飞断言确定性。
+    rig.sessionAdapter.onPost(
+      '/api/auth/refresh',
+      (server) => server.reply(
+        200,
+        _refreshBody,
+        delay: const Duration(milliseconds: 50),
+      ),
+    );
+    var fired = 0;
+    rig.guard.onUnauthorized = () => fired++;
+
+    final results = await Future.wait<dynamic>([
+      rig.rulesDio.get<dynamic>('/api/rules-ping').then<dynamic>((r) => r.data),
+      rig.printDio.get<dynamic>('/api/print-ping').then<dynamic>((r) => r.data),
+    ]);
+
+    expect(results[0], {'ok': true});
+    expect(results[1], {'ok': true});
+    expect(rig.sessionProbe.uris.length, 1);
+    expect(
+      rig.sessionProbe.uris.single,
+      Uri.parse('http://session-host:5201/api/auth/refresh'),
+    );
+    expect(rig.rulesProbe.lastAuthHeader, 'Bearer jwt-access-2');
+    expect(rig.printProbe.lastAuthHeader, 'Bearer jwt-access-2');
+    expect(fired, 0);
   });
 }

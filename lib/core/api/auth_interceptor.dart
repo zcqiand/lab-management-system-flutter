@@ -35,10 +35,6 @@ class AuthInterceptor extends Interceptor {
   /// 重放防死循环旗标：重放后的请求再 401 不再二次换发（extra 面随请求走）。
   static const String refreshRetriedExtraKey = 'lab_refresh_retried';
 
-  /// 并发 401 单飞：共享同一换发 Future（saas 轮换后第二个 refresh 携已废
-  /// RT 必 401——react/vue/nextjs 拦截器同纪律）。
-  Future<String?>? _inflightRefresh;
-
   /// auth 端点自身不参与 401 会话失效（react http-client 排除段同形）。
   static bool isAuthPath(String path) => path.contains('/api/auth/');
 
@@ -75,13 +71,22 @@ class AuthInterceptor extends Interceptor {
   }
 
   /// 换发 + 单次重放；任何一步不成返回 null（落 guard 清会话）。
+  /// 并发 401 单飞由回调层持有（refreshSessionTokens 按 store 去重，跨
+  /// rules/print 两条 dio 共享一把 inflight——本层不自持，避免双把去重各
+  /// 偏一方）；回调契约禁 throw，这里仍兜一层：契约外抛错按换发失败归
+  /// null，原请求照常走 401 落 guard，不挂死（2026-12-13 评审 Important 1）。
   Future<Response<dynamic>?> _refreshAndReplay(DioException err) async {
     final cb = refresh;
     final client = _client;
     if (cb == null || client == null) return null;
     final opts = err.requestOptions;
     if (opts.extra[refreshRetriedExtraKey] == true) return null;
-    final newToken = await _refreshOnce(cb);
+    String? newToken;
+    try {
+      newToken = await cb();
+    } catch (_) {
+      newToken = null;
+    }
     if (newToken == null || newToken.isEmpty) return null;
     try {
       opts.extra[refreshRetriedExtraKey] = true;
@@ -90,17 +95,5 @@ class AuthInterceptor extends Interceptor {
     } catch (_) {
       return null;
     }
-  }
-
-  Future<String?> _refreshOnce(SessionRefresh cb) {
-    final inflight = _inflightRefresh;
-    if (inflight != null) return inflight;
-    final f = cb();
-    _inflightRefresh = f;
-    // 换发完成即腾位：后续新 401 可再换发（token 已新，不属并发批）。
-    f.whenComplete(() {
-      if (identical(_inflightRefresh, f)) _inflightRefresh = null;
-    });
-    return f;
   }
 }

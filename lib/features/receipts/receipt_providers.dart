@@ -56,12 +56,34 @@ Dio _independentDio(Ref ref, String baseUrl) {
 
 /// 会话 refresh 回调（rules/print 独立 dio 共用）：POST /api/auth/refresh 走
 /// 会话 dio（基址=API_BASE_URL 域）——刷新域=会话基址不变式的唯一落点。
-/// 成功：新 token 对落 store，返回新 access；无 RT/换发失败/响应缺令牌一律
-/// 返回 null（拦截器落 guard 清会话），本回调不 throw（SessionRefresh 契约）。
-Future<String?> refreshSessionTokens(TokenStore store, Dio sessionDio) async {
-  final refreshToken = await store.readRefreshToken();
-  if (refreshToken == null || refreshToken.isEmpty) return null;
+/// **跨 dio 共享单飞**（2026-12-13 评审 Important 2）：按 store 实例去重——
+/// rules/print 两条 dio 并发 401 共用同一把 inflight，第二把等第一把的
+/// 结果（saas RT 轮换契约下第二个独立 refresh 携已废 RT 必 401 → 误清
+/// 成功会话）。成功：新 token 对落 store，返回新 access；无 RT/换发失败/
+/// 读 RT 抛错/响应缺令牌一律返回 null（拦截器落 guard 清会话），本回调
+/// 不 throw（SessionRefresh 契约，2026-12-13 评审 Important 1）。
+final Map<TokenStore, Future<String?>> _refreshInflights =
+    <TokenStore, Future<String?>>{};
+
+Future<String?> refreshSessionTokens(TokenStore store, Dio sessionDio) {
+  final inflight = _refreshInflights[store];
+  if (inflight != null) return inflight;
+  final f = _doRefreshSessionTokens(store, sessionDio);
+  _refreshInflights[store] = f;
+  // 换发完成即腾位：后续新 401 可再换发（token 已新，不属并发批）。
+  f.whenComplete(() {
+    if (identical(_refreshInflights[store], f)) _refreshInflights.remove(store);
+  });
+  return f;
+}
+
+Future<String?> _doRefreshSessionTokens(
+  TokenStore store,
+  Dio sessionDio,
+) async {
   try {
+    final refreshToken = await store.readRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty) return null;
     final resp = await AuthApi(sessionDio, standardSerializers).authRefresh(
       refreshTokenRequest: RefreshTokenRequest(
         (b) => b..refreshToken = refreshToken,
@@ -73,6 +95,7 @@ Future<String?> refreshSessionTokens(TokenStore store, Dio sessionDio) async {
     await store.save(accessToken: access, refreshToken: body.refreshToken);
     return access;
   } catch (_) {
+    // 读 RT 存储平台异常也归 null（同 AuthInterceptor.onRequest 无头继续形态）。
     return null;
   }
 }
