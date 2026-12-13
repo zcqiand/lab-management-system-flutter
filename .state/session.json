@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "project": "lab-management-system-flutter",
- "current_task": "SDD 全字段表单镜像批（android 正典 + PDF 预览 + 登录页后端选择器）15/15 收官——T15 gate exit 0 + live 冒烟全绿，待控制器台账收口与 push 人批",
+ "current_task": "SDD 表单镜像批 15/15 收官 + 终审 merge-yes；收口后 restore whoami 自愈 bug 修复（032cd62，用户 live 二报 act 三钮全灰）已 gate 绿待 push 人批",
  "done": [
   "Phase 0b 仓复刻（镜像登记 M00/M01/M03 + 全门绿）",
   "REQ-2026-001 原生登录切片 GA（tag v0.2.0-20261006）",
@@ -11,9 +11,10 @@
   "REQ-2026-016 M03.F09.I03 报告预览数据面（28821a6+4536ef1；152 测）",
   "WP 小批收官（SSO/顶栏/搜索/三态过滤/WP-E，BASE 207e53a）",
   "表单镜像批 T1-T14：rules/print 独立基址 2aa4478..4e4692d / 登录页后端选择器+API_BASE_URL 退役 9a7a59e / 三源字典 c0a7b10 / 表单 VM 23e2b77 / 表单 UI 三分区 / create 同屏切 EDIT d59602e / 依据与参数+候选墙 b49c3ca / 样品管理 5f76fc9 / 模板数据位级移植 581c5c1 / grid manifest 29 assets 2e58fbb / 预览 VM 编排链 2b24454 / syncfusion 渲染屏 6b66fae / 树重排+锚换号 69e5617 / 跨仓 CORS+CHANGELOG 888c48d+5fba0fa（rules c60332e / print 027e088 同批各自 gate 绿）",
-  "T15 收官（本任务）：全量 gate exit 0（L0-L5 全 PASS，54 功能条目引用完整，软告警 40 既有基线面）+ live 冒烟全绿——五端口探活 / 5201 native-login 会话链 / rules 三源字典 111/727/111 非空 / print 渲染链 30 模板→schema 89 键→render 224KB %PDF-1.7 / 5208 装载+window.pdfjsLib 面 / 5208 origin CORS 双后端预检通过；冒烟过程件 _work/t15/（gitignored）"
+  "T15 收官（本任务）：全量 gate exit 0（L0-L5 全 PASS，54 功能条目引用完整，软告警 40 既有基线面）+ live 冒烟全绿——五端口探活 / 5201 native-login 会话链 / rules 三源字典 111/727/111 非空 / print 渲染链 30 模板→schema 89 键→render 224KB %PDF-1.7 / 5208 装载+window.pdfjsLib 面 / 5208 origin CORS 双后端预检通过；冒烟过程件 _work/t15/（gitignored）",
+  "restore whoami 自愈修复（032cd62）：restore 原 const Authed() 双空身份→队列 act 三钮全灰（android 正典 AuthViewModel.restore 有 whoami 自愈，flutter 漏镜像）；4 新用例红转绿+account 两用例 meCount +1；242 测绿+gate L0-L5 绿"
  ],
- "next": "①控制器台账 progress.md 收口 + commit；②push 等用户点头（open_questions）；③人工开 http://localhost:5208 抽查 pdf.js 真浏览器渲染面（T15 curl 降级面已验，canvas 出图未覆盖）与候选墙塌缩 UI；④prod origin 白名单（rules/print 补 flutter prod origin）挂人批面，下次后端 tag deploy 前照 angular 先例补+reconcile",
+ "next": "①push 等用户点头；②人工开 http://localhost:5208 复验：刷新后勾选审核中行→审核通过应可用（032cd62 已上 5208）；③终审搭车 12 项归拢 follow-up 小批（优先 T8②/T9③）；④prod origin 白名单（rules/print 补 flutter prod origin）下次后端 tag deploy 前补+reconcile",
  "open_questions": [
   "本批 15 任务 commit 是否 push 远端——等用户点头（先例 master 直提已批，push 未批）"
  ],
@@ -25,8 +26,8 @@
   "riverpod 3 family Notifier 同 arg 跨 scope 复用、二次挂载 build 不重跑——EEDIT 态初始化用 initState→bootstrap 驱动 + ref.read getter 规避（T8 实证指纹）",
   "autoDispose provider 早退焚毁：关 PDF 预览回永久 spinner——订阅须上提宿主层（T12 实付指纹）"
  ],
- "last_gate_passed_at": "2026-12-13（T15 全量 gate exit 0：L0-L5 全 PASS / L2 web release 230s / L4 测试 67s / 54 功能条目 / 软告警 40 既有基线）",
- "last_slice": "SDD 表单镜像批 T15 收官（BASE 207e53a..5fba0fa）",
+ "last_gate_passed_at": "2026-12-13（032cd62 全量 gate exit 0：L0-L5 全 PASS / L2 web release 111s / L4 测试 42s / 54 功能条目 / 软告警 40 既有基线）",
+ "last_slice": "SDD 表单镜像批 T15 收官（207e53a..5fba0fa）+ restore whoami 修复（af5824f..032cd62）",
  "pending": "GA 候选批待人工验收：REQ-2026-011 / 015 / 016（旧账不变）；表单镜像批 GA 面待人工 5208 抽查后另批",
  "updated": "2026-12-13"
 }
