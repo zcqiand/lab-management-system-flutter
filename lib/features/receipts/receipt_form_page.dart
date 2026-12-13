@@ -5,6 +5,7 @@ import 'package:lab_management_system_flutter/core/auth/auth_controller.dart';
 import 'package:lab_management_system_flutter/core/auth/auth_state.dart';
 import 'package:lab_management_system_flutter/features/receipts/param_candidates.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
+import 'package:lab_management_system_flutter/features/receipts/sample_manager_section.dart';
 import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
     hide AuthState;
 
@@ -466,6 +467,10 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
             ),
           ],
         ),
+        // EDIT 态追加样品管理分区（android FormScrollSections 编辑态
+        // sampleSection 同位；不套 _FormSection——分区自带标题行）。
+        if (s.mode == ReceiptFormMode.edit && _sampleReceipt != null)
+          SampleManagerSection(receipt: _sampleReceipt!),
       ],
     );
   }

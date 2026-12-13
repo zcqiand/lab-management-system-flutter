@@ -117,6 +117,14 @@ final inspectionDictionaryApiProvider = Provider<InspectionDictionaryApi>(
       InspectionDictionaryApi(ref.watch(rulesDioProvider), standardSerializers),
 );
 
+/// 四码表 client（样品编辑器四下拉选项源；rules 域直连——android
+/// SampleManagerApis 镜像：catalog/report-names 走 rules 基址，samples 走会话基址，
+/// 会话基址打 rules 路由=catch-all HTML 静默空选项 T7 live 指纹）。
+final inspectionCatalogApiProvider = Provider<InspectionCatalogApi>(
+  (ref) =>
+      InspectionCatalogApi(ref.watch(rulesDioProvider), standardSerializers),
+);
+
 final technicalRequirementsApiProvider = Provider<TechnicalRequirementsApi>(
   (ref) => TechnicalRequirementsApi(
     ref.watch(rulesDioProvider),
