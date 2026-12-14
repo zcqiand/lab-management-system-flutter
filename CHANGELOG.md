@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- chore(gen-shared): M06/M04 双过滤接入 + rules 生成源切 shared keep 产物（REQ-2026-044 批④ ADR-0062 SSOT 回归 shared，2026-12-14）——本仓双消费：shared 面 gen 源经家族单一 filter `--drop-tags` 裁回批②摘面形状（零 diff 维持）；rules 面（step 4）源从 rules 仓本地 yaml（批④ 已删）切到 shared 全量 spec 的 `--keep-tags` 过滤产物 `_work/gen/rules-openapi.yaml`（语义≡原 rules yaml 三向验证在案），rules_api 包布局/import/修补全链不动；lib/generated/rules_api/analysis_options.yaml 随重写一次性格式归一（旧 committed 件带 BOM+mojibake 编码伤，新件净 UTF-8）。gate L0-L5 全绿。兄弟仓同步：8 后端栈 drop 同形状同批；swift/android/harmonyos 不进过滤波（全量 spec 直吃零 diff）。
 - **M06/M04 摘面随波：rules 双源 gen + import 重映射 + serializers 归位
   （REQ-2026-044 批②，2026-12-14；ADR-0061 2026-12-13 人裁）**：shared 契约
   M06/M04 route 面已摘除（shared Task 2），本仓消费的 M06/M04 client 改由

@@ -23,12 +23,19 @@ if [ ! -f "$OPENAPI" ]; then
   exit 1
 fi
 
+# REQ-2026-044 批④（ADR-0062）：gen 面经 drop 过滤维持批②摘面形状（家族单一 filter）
+M06_TAGS="calc,calculation-methods,inspection-catalog,inspection-dictionary,report-name-interfaces,param-interfaces,report-names,technical-requirements"
+FILTERED="$ROOT/_work/gen/openapi.yaml"
+mkdir -p "$ROOT/_work/gen"
+python "$SHARED_DIR/scripts/codegen/filter-openapi.py" \
+  "$OPENAPI" "$FILTERED" --drop-tags "$M06_TAGS"
+
 echo "[gen-shared] step 2/3 — dart-dio: openapi-generator → .openapi-tmp..."
 # hideGenerationTimestamp=true（swift 5.70 同教训）：不关则每次 regen 全量 diff 污染 commit。
 rm -rf "$ROOT/.openapi-tmp"
 npx --yes @openapitools/openapi-generator-cli generate \
   -g dart-dio \
-  -i "$OPENAPI" \
+  -i "$FILTERED" \
   -o "$ROOT/.openapi-tmp/dart" \
   --additional-properties=hideGenerationTimestamp=true,pubName=lab_shared_generated
 
@@ -143,12 +150,13 @@ fi
 # 与 shared 生成物同构的修补/改写/守卫/格式化全量复用）。rules 是本地源，
 # freshness 由 rules 仓自身 gate 承担，不入 ADR-0026 marker。
 echo "[gen-shared] step 4/4 — rules source: dart-dio → lib/generated/rules_api/..."
-RULES_DIR="$(cd "$ROOT/../lab-management-system-rules" && pwd)"
-RULES_OPENAPI="$RULES_DIR/generated/openapi/openapi.yaml"
-if [ ! -f "$RULES_OPENAPI" ]; then
-  echo "[gen-shared] ERROR: missing $RULES_OPENAPI（先跑 rules 仓 gen-shared）" >&2
-  exit 1
-fi
+# REQ-2026-044 批④（ADR-0062）SSOT 回归 shared：rules 仓不再持有 openapi.yaml——
+# M06/M04 源改由 shared 全量 spec 经 keep-tags 过滤裁出（语义≡原 rules 本地 yaml，
+# 三向验证在案），rules_api 包布局/import/修补全链不动。
+RULES_OPENAPI="$ROOT/_work/gen/rules-openapi.yaml"
+mkdir -p "$ROOT/_work/gen"
+python "$SHARED_DIR/scripts/codegen/filter-openapi.py" \
+  "$OPENAPI" "$RULES_OPENAPI" --keep-tags "$M06_TAGS"
 rm -rf "$ROOT/.openapi-tmp-rules"
 npx --yes @openapitools/openapi-generator-cli generate \
   -g dart-dio \

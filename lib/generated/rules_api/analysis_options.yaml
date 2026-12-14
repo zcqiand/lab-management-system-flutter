@@ -1,6 +1,7 @@
-﻿# AUTO-WRITTEN BY scripts/gen-shared.sh 鈥?DO NOT EDIT (regen wipes this dir).
-# 鐢熸垚鐗╀繚鐣?error/warning 绾у垎鏋愶紙绫诲瀷妫€鏌ュ叏閲忥級锛宭inter 椋庢牸瑙勫垯涓庣敓鎴愬櫒
-# 鍥烘湁鍣０鍛婅鍦ㄦ湰鐩綍鍏抽棴锛涙墜鍐欎唬鐮佹部鐢ㄤ粨搴撴牴 analysis_options 涓ユ牸妗ｃ€?include: ../../../analysis_options.yaml
+# AUTO-WRITTEN BY scripts/gen-shared.sh — DO NOT EDIT (regen wipes this dir).
+# 生成物保留 error/warning 级分析（类型检查全量），linter 风格规则与生成器
+# 固有噪声告警在本目录关闭；手写代码沿用仓库根 analysis_options 严格档。
+include: ../../../analysis_options.yaml
 analyzer:
   errors:
     unused_import: ignore
