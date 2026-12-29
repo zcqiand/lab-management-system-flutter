@@ -20,6 +20,7 @@ part 'test_record.g.dart';
 /// * [standardCode] - 检测依据标准 code（逻辑引用 M06，不强制）
 /// * [ext] - 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。
 /// * [requirement] - 技术要求快照（录入时点的要求文案，报告/列表直读）
+/// * [requirementI18n] - 技术要求快照五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
 /// * [result] - 实测结果快照
 /// * [verdict] - 判定结论快照（自动/人工判定产物）
 /// * [createdAt] - 创建时间
@@ -53,6 +54,10 @@ abstract class TestRecord implements Built<TestRecord, TestRecordBuilder> {
   /// 技术要求快照（录入时点的要求文案，报告/列表直读）
   @BuiltValueField(wireName: r'requirement')
   String get requirement;
+
+  /// 技术要求快照五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+  @BuiltValueField(wireName: r'requirementI18n')
+  BuiltMap<String, String>? get requirementI18n;
 
   /// 实测结果快照
   @BuiltValueField(wireName: r'result')
@@ -133,6 +138,16 @@ class _$TestRecordSerializer implements PrimitiveSerializer<TestRecord> {
       object.requirement,
       specifiedType: const FullType(String),
     );
+    if (object.requirementI18n != null) {
+      yield r'requirementI18n';
+      yield serializers.serialize(
+        object.requirementI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     yield r'result';
     yield serializers.serialize(
       object.result,
@@ -234,6 +249,17 @@ class _$TestRecordSerializer implements PrimitiveSerializer<TestRecord> {
             specifiedType: const FullType(String),
           ) as String;
           result.requirement = valueDes;
+          break;
+        case r'requirementI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.requirementI18n.replace(valueDes);
           break;
         case r'result':
           final valueDes = serializers.deserialize(

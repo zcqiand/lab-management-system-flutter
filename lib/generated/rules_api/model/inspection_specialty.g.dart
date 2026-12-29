@@ -14,6 +14,8 @@ class _$InspectionSpecialty extends InspectionSpecialty {
   @override
   final String name;
   @override
+  final BuiltMap<String, String>? nameI18n;
+  @override
   final bool isOfficial;
   @override
   final bool enabled;
@@ -32,6 +34,7 @@ class _$InspectionSpecialty extends InspectionSpecialty {
     required this.code,
     required this.officialNo,
     required this.name,
+    this.nameI18n,
     required this.isOfficial,
     required this.enabled,
     required this.sortOrder,
@@ -54,6 +57,7 @@ class _$InspectionSpecialty extends InspectionSpecialty {
         code == other.code &&
         officialNo == other.officialNo &&
         name == other.name &&
+        nameI18n == other.nameI18n &&
         isOfficial == other.isOfficial &&
         enabled == other.enabled &&
         sortOrder == other.sortOrder &&
@@ -67,6 +71,7 @@ class _$InspectionSpecialty extends InspectionSpecialty {
     _$hash = $jc(_$hash, code.hashCode);
     _$hash = $jc(_$hash, officialNo.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, nameI18n.hashCode);
     _$hash = $jc(_$hash, isOfficial.hashCode);
     _$hash = $jc(_$hash, enabled.hashCode);
     _$hash = $jc(_$hash, sortOrder.hashCode);
@@ -82,6 +87,7 @@ class _$InspectionSpecialty extends InspectionSpecialty {
           ..add('code', code)
           ..add('officialNo', officialNo)
           ..add('name', name)
+          ..add('nameI18n', nameI18n)
           ..add('isOfficial', isOfficial)
           ..add('enabled', enabled)
           ..add('sortOrder', sortOrder)
@@ -106,6 +112,12 @@ class InspectionSpecialtyBuilder
   String? _name;
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
+
+  MapBuilder<String, String>? _nameI18n;
+  MapBuilder<String, String> get nameI18n =>
+      _$this._nameI18n ??= MapBuilder<String, String>();
+  set nameI18n(MapBuilder<String, String>? nameI18n) =>
+      _$this._nameI18n = nameI18n;
 
   bool? _isOfficial;
   bool? get isOfficial => _$this._isOfficial;
@@ -137,6 +149,7 @@ class InspectionSpecialtyBuilder
       _code = $v.code;
       _officialNo = $v.officialNo;
       _name = $v.name;
+      _nameI18n = $v.nameI18n?.toBuilder();
       _isOfficial = $v.isOfficial;
       _enabled = $v.enabled;
       _sortOrder = $v.sortOrder;
@@ -161,50 +174,67 @@ class InspectionSpecialtyBuilder
   InspectionSpecialty build() => _build();
 
   _$InspectionSpecialty _build() {
-    final _$result =
-        _$v ??
-        _$InspectionSpecialty._(
-          code: BuiltValueNullFieldError.checkNotNull(
-            code,
-            r'InspectionSpecialty',
-            'code',
-          ),
-          officialNo: BuiltValueNullFieldError.checkNotNull(
-            officialNo,
-            r'InspectionSpecialty',
-            'officialNo',
-          ),
-          name: BuiltValueNullFieldError.checkNotNull(
-            name,
-            r'InspectionSpecialty',
-            'name',
-          ),
-          isOfficial: BuiltValueNullFieldError.checkNotNull(
-            isOfficial,
-            r'InspectionSpecialty',
-            'isOfficial',
-          ),
-          enabled: BuiltValueNullFieldError.checkNotNull(
-            enabled,
-            r'InspectionSpecialty',
-            'enabled',
-          ),
-          sortOrder: BuiltValueNullFieldError.checkNotNull(
-            sortOrder,
-            r'InspectionSpecialty',
-            'sortOrder',
-          ),
-          createdAt: BuiltValueNullFieldError.checkNotNull(
-            createdAt,
-            r'InspectionSpecialty',
-            'createdAt',
-          ),
-          updatedAt: BuiltValueNullFieldError.checkNotNull(
-            updatedAt,
-            r'InspectionSpecialty',
-            'updatedAt',
-          ),
+    _$InspectionSpecialty _$result;
+    try {
+      _$result =
+          _$v ??
+          _$InspectionSpecialty._(
+            code: BuiltValueNullFieldError.checkNotNull(
+              code,
+              r'InspectionSpecialty',
+              'code',
+            ),
+            officialNo: BuiltValueNullFieldError.checkNotNull(
+              officialNo,
+              r'InspectionSpecialty',
+              'officialNo',
+            ),
+            name: BuiltValueNullFieldError.checkNotNull(
+              name,
+              r'InspectionSpecialty',
+              'name',
+            ),
+            nameI18n: _nameI18n?.build(),
+            isOfficial: BuiltValueNullFieldError.checkNotNull(
+              isOfficial,
+              r'InspectionSpecialty',
+              'isOfficial',
+            ),
+            enabled: BuiltValueNullFieldError.checkNotNull(
+              enabled,
+              r'InspectionSpecialty',
+              'enabled',
+            ),
+            sortOrder: BuiltValueNullFieldError.checkNotNull(
+              sortOrder,
+              r'InspectionSpecialty',
+              'sortOrder',
+            ),
+            createdAt: BuiltValueNullFieldError.checkNotNull(
+              createdAt,
+              r'InspectionSpecialty',
+              'createdAt',
+            ),
+            updatedAt: BuiltValueNullFieldError.checkNotNull(
+              updatedAt,
+              r'InspectionSpecialty',
+              'updatedAt',
+            ),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'nameI18n';
+        _nameI18n?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'InspectionSpecialty',
+          _$failedField,
+          e.toString(),
         );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

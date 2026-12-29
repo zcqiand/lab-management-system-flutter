@@ -14,7 +14,11 @@ class _$InspectionSpec extends InspectionSpec {
   @override
   final String name;
   @override
+  final BuiltMap<String, String>? nameI18n;
+  @override
   final String? remark;
+  @override
+  final BuiltMap<String, String>? remarkI18n;
   @override
   final int sortOrder;
   @override
@@ -29,7 +33,9 @@ class _$InspectionSpec extends InspectionSpec {
     required this.code,
     this.inspectionObjectCode,
     required this.name,
+    this.nameI18n,
     this.remark,
+    this.remarkI18n,
     required this.sortOrder,
     required this.createdAt,
     required this.updatedAt,
@@ -48,7 +54,9 @@ class _$InspectionSpec extends InspectionSpec {
         code == other.code &&
         inspectionObjectCode == other.inspectionObjectCode &&
         name == other.name &&
+        nameI18n == other.nameI18n &&
         remark == other.remark &&
+        remarkI18n == other.remarkI18n &&
         sortOrder == other.sortOrder &&
         createdAt == other.createdAt &&
         updatedAt == other.updatedAt;
@@ -60,7 +68,9 @@ class _$InspectionSpec extends InspectionSpec {
     _$hash = $jc(_$hash, code.hashCode);
     _$hash = $jc(_$hash, inspectionObjectCode.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, nameI18n.hashCode);
     _$hash = $jc(_$hash, remark.hashCode);
+    _$hash = $jc(_$hash, remarkI18n.hashCode);
     _$hash = $jc(_$hash, sortOrder.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, updatedAt.hashCode);
@@ -74,7 +84,9 @@ class _$InspectionSpec extends InspectionSpec {
           ..add('code', code)
           ..add('inspectionObjectCode', inspectionObjectCode)
           ..add('name', name)
+          ..add('nameI18n', nameI18n)
           ..add('remark', remark)
+          ..add('remarkI18n', remarkI18n)
           ..add('sortOrder', sortOrder)
           ..add('createdAt', createdAt)
           ..add('updatedAt', updatedAt))
@@ -99,9 +111,21 @@ class InspectionSpecBuilder
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
 
+  MapBuilder<String, String>? _nameI18n;
+  MapBuilder<String, String> get nameI18n =>
+      _$this._nameI18n ??= MapBuilder<String, String>();
+  set nameI18n(MapBuilder<String, String>? nameI18n) =>
+      _$this._nameI18n = nameI18n;
+
   String? _remark;
   String? get remark => _$this._remark;
   set remark(String? remark) => _$this._remark = remark;
+
+  MapBuilder<String, String>? _remarkI18n;
+  MapBuilder<String, String> get remarkI18n =>
+      _$this._remarkI18n ??= MapBuilder<String, String>();
+  set remarkI18n(MapBuilder<String, String>? remarkI18n) =>
+      _$this._remarkI18n = remarkI18n;
 
   int? _sortOrder;
   int? get sortOrder => _$this._sortOrder;
@@ -125,7 +149,9 @@ class InspectionSpecBuilder
       _code = $v.code;
       _inspectionObjectCode = $v.inspectionObjectCode;
       _name = $v.name;
+      _nameI18n = $v.nameI18n?.toBuilder();
       _remark = $v.remark;
+      _remarkI18n = $v.remarkI18n?.toBuilder();
       _sortOrder = $v.sortOrder;
       _createdAt = $v.createdAt;
       _updatedAt = $v.updatedAt;
@@ -148,37 +174,58 @@ class InspectionSpecBuilder
   InspectionSpec build() => _build();
 
   _$InspectionSpec _build() {
-    final _$result =
-        _$v ??
-        _$InspectionSpec._(
-          code: BuiltValueNullFieldError.checkNotNull(
-            code,
-            r'InspectionSpec',
-            'code',
-          ),
-          inspectionObjectCode: inspectionObjectCode,
-          name: BuiltValueNullFieldError.checkNotNull(
-            name,
-            r'InspectionSpec',
-            'name',
-          ),
-          remark: remark,
-          sortOrder: BuiltValueNullFieldError.checkNotNull(
-            sortOrder,
-            r'InspectionSpec',
-            'sortOrder',
-          ),
-          createdAt: BuiltValueNullFieldError.checkNotNull(
-            createdAt,
-            r'InspectionSpec',
-            'createdAt',
-          ),
-          updatedAt: BuiltValueNullFieldError.checkNotNull(
-            updatedAt,
-            r'InspectionSpec',
-            'updatedAt',
-          ),
+    _$InspectionSpec _$result;
+    try {
+      _$result =
+          _$v ??
+          _$InspectionSpec._(
+            code: BuiltValueNullFieldError.checkNotNull(
+              code,
+              r'InspectionSpec',
+              'code',
+            ),
+            inspectionObjectCode: inspectionObjectCode,
+            name: BuiltValueNullFieldError.checkNotNull(
+              name,
+              r'InspectionSpec',
+              'name',
+            ),
+            nameI18n: _nameI18n?.build(),
+            remark: remark,
+            remarkI18n: _remarkI18n?.build(),
+            sortOrder: BuiltValueNullFieldError.checkNotNull(
+              sortOrder,
+              r'InspectionSpec',
+              'sortOrder',
+            ),
+            createdAt: BuiltValueNullFieldError.checkNotNull(
+              createdAt,
+              r'InspectionSpec',
+              'createdAt',
+            ),
+            updatedAt: BuiltValueNullFieldError.checkNotNull(
+              updatedAt,
+              r'InspectionSpec',
+              'updatedAt',
+            ),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'nameI18n';
+        _nameI18n?.build();
+
+        _$failedField = 'remarkI18n';
+        _remarkI18n?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'InspectionSpec',
+          _$failedField,
+          e.toString(),
         );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

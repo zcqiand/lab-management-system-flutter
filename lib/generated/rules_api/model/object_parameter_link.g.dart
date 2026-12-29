@@ -17,6 +17,8 @@ class _$ObjectParameterLink extends ObjectParameterLink {
   final int? sourcePage;
   @override
   final String? remark;
+  @override
+  final BuiltMap<String, String>? remarkI18n;
 
   factory _$ObjectParameterLink([
     void Function(ObjectParameterLinkBuilder)? updates,
@@ -28,6 +30,7 @@ class _$ObjectParameterLink extends ObjectParameterLink {
     required this.qualificationLevel,
     this.sourcePage,
     this.remark,
+    this.remarkI18n,
   }) : super._();
   @override
   ObjectParameterLink rebuild(
@@ -46,7 +49,8 @@ class _$ObjectParameterLink extends ObjectParameterLink {
         inspectionParameterCode == other.inspectionParameterCode &&
         qualificationLevel == other.qualificationLevel &&
         sourcePage == other.sourcePage &&
-        remark == other.remark;
+        remark == other.remark &&
+        remarkI18n == other.remarkI18n;
   }
 
   @override
@@ -57,6 +61,7 @@ class _$ObjectParameterLink extends ObjectParameterLink {
     _$hash = $jc(_$hash, qualificationLevel.hashCode);
     _$hash = $jc(_$hash, sourcePage.hashCode);
     _$hash = $jc(_$hash, remark.hashCode);
+    _$hash = $jc(_$hash, remarkI18n.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -68,7 +73,8 @@ class _$ObjectParameterLink extends ObjectParameterLink {
           ..add('inspectionParameterCode', inspectionParameterCode)
           ..add('qualificationLevel', qualificationLevel)
           ..add('sourcePage', sourcePage)
-          ..add('remark', remark))
+          ..add('remark', remark)
+          ..add('remarkI18n', remarkI18n))
         .toString();
   }
 }
@@ -100,6 +106,12 @@ class ObjectParameterLinkBuilder
   String? get remark => _$this._remark;
   set remark(String? remark) => _$this._remark = remark;
 
+  MapBuilder<String, String>? _remarkI18n;
+  MapBuilder<String, String> get remarkI18n =>
+      _$this._remarkI18n ??= MapBuilder<String, String>();
+  set remarkI18n(MapBuilder<String, String>? remarkI18n) =>
+      _$this._remarkI18n = remarkI18n;
+
   ObjectParameterLinkBuilder() {
     ObjectParameterLink._defaults(this);
   }
@@ -112,6 +124,7 @@ class ObjectParameterLinkBuilder
       _qualificationLevel = $v.qualificationLevel;
       _sourcePage = $v.sourcePage;
       _remark = $v.remark;
+      _remarkI18n = $v.remarkI18n?.toBuilder();
       _$v = null;
     }
     return this;
@@ -131,27 +144,44 @@ class ObjectParameterLinkBuilder
   ObjectParameterLink build() => _build();
 
   _$ObjectParameterLink _build() {
-    final _$result =
-        _$v ??
-        _$ObjectParameterLink._(
-          inspectionObjectCode: BuiltValueNullFieldError.checkNotNull(
-            inspectionObjectCode,
-            r'ObjectParameterLink',
-            'inspectionObjectCode',
-          ),
-          inspectionParameterCode: BuiltValueNullFieldError.checkNotNull(
-            inspectionParameterCode,
-            r'ObjectParameterLink',
-            'inspectionParameterCode',
-          ),
-          qualificationLevel: BuiltValueNullFieldError.checkNotNull(
-            qualificationLevel,
-            r'ObjectParameterLink',
-            'qualificationLevel',
-          ),
-          sourcePage: sourcePage,
-          remark: remark,
+    _$ObjectParameterLink _$result;
+    try {
+      _$result =
+          _$v ??
+          _$ObjectParameterLink._(
+            inspectionObjectCode: BuiltValueNullFieldError.checkNotNull(
+              inspectionObjectCode,
+              r'ObjectParameterLink',
+              'inspectionObjectCode',
+            ),
+            inspectionParameterCode: BuiltValueNullFieldError.checkNotNull(
+              inspectionParameterCode,
+              r'ObjectParameterLink',
+              'inspectionParameterCode',
+            ),
+            qualificationLevel: BuiltValueNullFieldError.checkNotNull(
+              qualificationLevel,
+              r'ObjectParameterLink',
+              'qualificationLevel',
+            ),
+            sourcePage: sourcePage,
+            remark: remark,
+            remarkI18n: _remarkI18n?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'remarkI18n';
+        _remarkI18n?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'ObjectParameterLink',
+          _$failedField,
+          e.toString(),
         );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

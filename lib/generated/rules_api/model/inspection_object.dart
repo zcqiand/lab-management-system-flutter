@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -15,7 +16,9 @@ part 'inspection_object.g.dart';
 /// * [inspectionSpecialtyCode] - 所属检测专项 code（逻辑 FK → inspection_specialties）
 /// * [sourceProjectNo] - 来源项目编号（标准原文条目号）
 /// * [sourceProjectName] - 来源项目名称（标准原文条目名）
+/// * [sourceProjectNameI18n] - 来源项目名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
 /// * [name] - 项目名称
+/// * [nameI18n] - 项目名称五语孪生（refdata-i18n ①）
 /// * [isOptionalForQualification] - 是否资质可选项目
 /// * [isOfficial] - 是否官方项目
 /// * [enabled] - 是否启用
@@ -41,9 +44,17 @@ abstract class InspectionObject
   @BuiltValueField(wireName: r'sourceProjectName')
   String get sourceProjectName;
 
+  /// 来源项目名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+  @BuiltValueField(wireName: r'sourceProjectNameI18n')
+  BuiltMap<String, String>? get sourceProjectNameI18n;
+
   /// 项目名称
   @BuiltValueField(wireName: r'name')
   String get name;
+
+  /// 项目名称五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'nameI18n')
+  BuiltMap<String, String>? get nameI18n;
 
   /// 是否资质可选项目
   @BuiltValueField(wireName: r'isOptionalForQualification')
@@ -115,11 +126,31 @@ class _$InspectionObjectSerializer
       object.sourceProjectName,
       specifiedType: const FullType(String),
     );
+    if (object.sourceProjectNameI18n != null) {
+      yield r'sourceProjectNameI18n';
+      yield serializers.serialize(
+        object.sourceProjectNameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     yield r'name';
     yield serializers.serialize(
       object.name,
       specifiedType: const FullType(String),
     );
+    if (object.nameI18n != null) {
+      yield r'nameI18n';
+      yield serializers.serialize(
+        object.nameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     yield r'isOptionalForQualification';
     yield serializers.serialize(
       object.isOptionalForQualification,
@@ -205,12 +236,34 @@ class _$InspectionObjectSerializer
           ) as String;
           result.sourceProjectName = valueDes;
           break;
+        case r'sourceProjectNameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.sourceProjectNameI18n.replace(valueDes);
+          break;
         case r'name':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
           result.name = valueDes;
+          break;
+        case r'nameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.nameI18n.replace(valueDes);
           break;
         case r'isOptionalForQualification':
           final valueDes = serializers.deserialize(

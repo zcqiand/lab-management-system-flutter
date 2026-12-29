@@ -12,6 +12,8 @@ class _$InspectionStandard extends InspectionStandard {
   @override
   final String name;
   @override
+  final BuiltMap<String, String>? nameI18n;
+  @override
   final String? version;
   @override
   final InspectionStandardStatus status;
@@ -33,6 +35,7 @@ class _$InspectionStandard extends InspectionStandard {
   _$InspectionStandard._({
     required this.code,
     required this.name,
+    this.nameI18n,
     this.version,
     required this.status,
     this.sourceDocumentId,
@@ -56,6 +59,7 @@ class _$InspectionStandard extends InspectionStandard {
     return other is InspectionStandard &&
         code == other.code &&
         name == other.name &&
+        nameI18n == other.nameI18n &&
         version == other.version &&
         status == other.status &&
         sourceDocumentId == other.sourceDocumentId &&
@@ -70,6 +74,7 @@ class _$InspectionStandard extends InspectionStandard {
     var _$hash = 0;
     _$hash = $jc(_$hash, code.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, nameI18n.hashCode);
     _$hash = $jc(_$hash, version.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, sourceDocumentId.hashCode);
@@ -86,6 +91,7 @@ class _$InspectionStandard extends InspectionStandard {
     return (newBuiltValueToStringHelper(r'InspectionStandard')
           ..add('code', code)
           ..add('name', name)
+          ..add('nameI18n', nameI18n)
           ..add('version', version)
           ..add('status', status)
           ..add('sourceDocumentId', sourceDocumentId)
@@ -108,6 +114,12 @@ class InspectionStandardBuilder
   String? _name;
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
+
+  MapBuilder<String, String>? _nameI18n;
+  MapBuilder<String, String> get nameI18n =>
+      _$this._nameI18n ??= MapBuilder<String, String>();
+  set nameI18n(MapBuilder<String, String>? nameI18n) =>
+      _$this._nameI18n = nameI18n;
 
   String? _version;
   String? get version => _$this._version;
@@ -147,6 +159,7 @@ class InspectionStandardBuilder
     if ($v != null) {
       _code = $v.code;
       _name = $v.name;
+      _nameI18n = $v.nameI18n?.toBuilder();
       _version = $v.version;
       _status = $v.status;
       _sourceDocumentId = $v.sourceDocumentId;
@@ -173,43 +186,60 @@ class InspectionStandardBuilder
   InspectionStandard build() => _build();
 
   _$InspectionStandard _build() {
-    final _$result =
-        _$v ??
-        _$InspectionStandard._(
-          code: BuiltValueNullFieldError.checkNotNull(
-            code,
-            r'InspectionStandard',
-            'code',
-          ),
-          name: BuiltValueNullFieldError.checkNotNull(
-            name,
-            r'InspectionStandard',
-            'name',
-          ),
-          version: version,
-          status: BuiltValueNullFieldError.checkNotNull(
-            status,
-            r'InspectionStandard',
-            'status',
-          ),
-          sourceDocumentId: sourceDocumentId,
-          sourceHash: sourceHash,
-          sortOrder: BuiltValueNullFieldError.checkNotNull(
-            sortOrder,
-            r'InspectionStandard',
-            'sortOrder',
-          ),
-          createdAt: BuiltValueNullFieldError.checkNotNull(
-            createdAt,
-            r'InspectionStandard',
-            'createdAt',
-          ),
-          updatedAt: BuiltValueNullFieldError.checkNotNull(
-            updatedAt,
-            r'InspectionStandard',
-            'updatedAt',
-          ),
+    _$InspectionStandard _$result;
+    try {
+      _$result =
+          _$v ??
+          _$InspectionStandard._(
+            code: BuiltValueNullFieldError.checkNotNull(
+              code,
+              r'InspectionStandard',
+              'code',
+            ),
+            name: BuiltValueNullFieldError.checkNotNull(
+              name,
+              r'InspectionStandard',
+              'name',
+            ),
+            nameI18n: _nameI18n?.build(),
+            version: version,
+            status: BuiltValueNullFieldError.checkNotNull(
+              status,
+              r'InspectionStandard',
+              'status',
+            ),
+            sourceDocumentId: sourceDocumentId,
+            sourceHash: sourceHash,
+            sortOrder: BuiltValueNullFieldError.checkNotNull(
+              sortOrder,
+              r'InspectionStandard',
+              'sortOrder',
+            ),
+            createdAt: BuiltValueNullFieldError.checkNotNull(
+              createdAt,
+              r'InspectionStandard',
+              'createdAt',
+            ),
+            updatedAt: BuiltValueNullFieldError.checkNotNull(
+              updatedAt,
+              r'InspectionStandard',
+              'updatedAt',
+            ),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'nameI18n';
+        _nameI18n?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'InspectionStandard',
+          _$failedField,
+          e.toString(),
         );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

@@ -12,7 +12,11 @@ class _$ParamInterface extends ParamInterface {
   @override
   final String? name;
   @override
+  final BuiltMap<String, String>? nameI18n;
+  @override
   final String? description;
+  @override
+  final BuiltMap<String, String>? descriptionI18n;
   @override
   final int version;
   @override
@@ -28,7 +32,9 @@ class _$ParamInterface extends ParamInterface {
   _$ParamInterface._({
     required this.code,
     this.name,
+    this.nameI18n,
     this.description,
+    this.descriptionI18n,
     required this.version,
     this.config,
     required this.createdAt,
@@ -47,7 +53,9 @@ class _$ParamInterface extends ParamInterface {
     return other is ParamInterface &&
         code == other.code &&
         name == other.name &&
+        nameI18n == other.nameI18n &&
         description == other.description &&
+        descriptionI18n == other.descriptionI18n &&
         version == other.version &&
         config == other.config &&
         createdAt == other.createdAt &&
@@ -59,7 +67,9 @@ class _$ParamInterface extends ParamInterface {
     var _$hash = 0;
     _$hash = $jc(_$hash, code.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, nameI18n.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
+    _$hash = $jc(_$hash, descriptionI18n.hashCode);
     _$hash = $jc(_$hash, version.hashCode);
     _$hash = $jc(_$hash, config.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
@@ -73,7 +83,9 @@ class _$ParamInterface extends ParamInterface {
     return (newBuiltValueToStringHelper(r'ParamInterface')
           ..add('code', code)
           ..add('name', name)
+          ..add('nameI18n', nameI18n)
           ..add('description', description)
+          ..add('descriptionI18n', descriptionI18n)
           ..add('version', version)
           ..add('config', config)
           ..add('createdAt', createdAt)
@@ -94,9 +106,21 @@ class ParamInterfaceBuilder
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
 
+  MapBuilder<String, String>? _nameI18n;
+  MapBuilder<String, String> get nameI18n =>
+      _$this._nameI18n ??= MapBuilder<String, String>();
+  set nameI18n(MapBuilder<String, String>? nameI18n) =>
+      _$this._nameI18n = nameI18n;
+
   String? _description;
   String? get description => _$this._description;
   set description(String? description) => _$this._description = description;
+
+  MapBuilder<String, String>? _descriptionI18n;
+  MapBuilder<String, String> get descriptionI18n =>
+      _$this._descriptionI18n ??= MapBuilder<String, String>();
+  set descriptionI18n(MapBuilder<String, String>? descriptionI18n) =>
+      _$this._descriptionI18n = descriptionI18n;
 
   int? _version;
   int? get version => _$this._version;
@@ -125,7 +149,9 @@ class ParamInterfaceBuilder
     if ($v != null) {
       _code = $v.code;
       _name = $v.name;
+      _nameI18n = $v.nameI18n?.toBuilder();
       _description = $v.description;
+      _descriptionI18n = $v.descriptionI18n?.toBuilder();
       _version = $v.version;
       _config = $v.config?.toBuilder();
       _createdAt = $v.createdAt;
@@ -160,7 +186,9 @@ class ParamInterfaceBuilder
               'code',
             ),
             name: name,
+            nameI18n: _nameI18n?.build(),
             description: description,
+            descriptionI18n: _descriptionI18n?.build(),
             version: BuiltValueNullFieldError.checkNotNull(
               version,
               r'ParamInterface',
@@ -181,6 +209,12 @@ class ParamInterfaceBuilder
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'nameI18n';
+        _nameI18n?.build();
+
+        _$failedField = 'descriptionI18n';
+        _descriptionI18n?.build();
+
         _$failedField = 'config';
         _config?.build();
       } catch (e) {

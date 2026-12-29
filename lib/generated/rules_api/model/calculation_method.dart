@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:lab_management_system_flutter/generated/rules_api/model/calculation_algorithm_type.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -19,7 +20,9 @@ part 'calculation_method.g.dart';
 /// * [formula] - 公式表达式（algorithmType=formula 时使用）
 /// * [conditions] - 适用条件（判定该计算方法是否命中的守卫表达式）
 /// * [roundingRule] - 修约规则（展示/判定前的数值修约口径）
+/// * [roundingRuleI18n] - 修约规则五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
 /// * [remark] - 备注
+/// * [remarkI18n] - 备注五语孪生（refdata-i18n ①）
 /// * [sortOrder] - 排序号
 /// * [createdAt] - 创建时间
 /// * [updatedAt] - 更新时间
@@ -55,9 +58,17 @@ abstract class CalculationMethod
   @BuiltValueField(wireName: r'roundingRule')
   String? get roundingRule;
 
+  /// 修约规则五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+  @BuiltValueField(wireName: r'roundingRuleI18n')
+  BuiltMap<String, String>? get roundingRuleI18n;
+
   /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
+
+  /// 备注五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'remarkI18n')
+  BuiltMap<String, String>? get remarkI18n;
 
   /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
@@ -140,11 +151,31 @@ class _$CalculationMethodSerializer
         specifiedType: const FullType(String),
       );
     }
+    if (object.roundingRuleI18n != null) {
+      yield r'roundingRuleI18n';
+      yield serializers.serialize(
+        object.roundingRuleI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     if (object.remark != null) {
       yield r'remark';
       yield serializers.serialize(
         object.remark,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.remarkI18n != null) {
+      yield r'remarkI18n';
+      yield serializers.serialize(
+        object.remarkI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     yield r'sortOrder';
@@ -242,6 +273,17 @@ class _$CalculationMethodSerializer
           if (valueDes == null) continue;
           result.roundingRule = valueDes;
           break;
+        case r'roundingRuleI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.roundingRuleI18n.replace(valueDes);
+          break;
         case r'remark':
           final valueDes = serializers.deserialize(
             value,
@@ -249,6 +291,17 @@ class _$CalculationMethodSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.remark = valueDes;
+          break;
+        case r'remarkI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.remarkI18n.replace(valueDes);
           break;
         case r'sortOrder':
           final valueDes = serializers.deserialize(

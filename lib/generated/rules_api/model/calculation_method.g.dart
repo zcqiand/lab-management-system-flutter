@@ -22,7 +22,11 @@ class _$CalculationMethod extends CalculationMethod {
   @override
   final String? roundingRule;
   @override
+  final BuiltMap<String, String>? roundingRuleI18n;
+  @override
   final String? remark;
+  @override
+  final BuiltMap<String, String>? remarkI18n;
   @override
   final int sortOrder;
   @override
@@ -42,7 +46,9 @@ class _$CalculationMethod extends CalculationMethod {
     this.formula,
     this.conditions,
     this.roundingRule,
+    this.roundingRuleI18n,
     this.remark,
+    this.remarkI18n,
     required this.sortOrder,
     required this.createdAt,
     required this.updatedAt,
@@ -66,7 +72,9 @@ class _$CalculationMethod extends CalculationMethod {
         formula == other.formula &&
         conditions == other.conditions &&
         roundingRule == other.roundingRule &&
+        roundingRuleI18n == other.roundingRuleI18n &&
         remark == other.remark &&
+        remarkI18n == other.remarkI18n &&
         sortOrder == other.sortOrder &&
         createdAt == other.createdAt &&
         updatedAt == other.updatedAt;
@@ -82,7 +90,9 @@ class _$CalculationMethod extends CalculationMethod {
     _$hash = $jc(_$hash, formula.hashCode);
     _$hash = $jc(_$hash, conditions.hashCode);
     _$hash = $jc(_$hash, roundingRule.hashCode);
+    _$hash = $jc(_$hash, roundingRuleI18n.hashCode);
     _$hash = $jc(_$hash, remark.hashCode);
+    _$hash = $jc(_$hash, remarkI18n.hashCode);
     _$hash = $jc(_$hash, sortOrder.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, updatedAt.hashCode);
@@ -100,7 +110,9 @@ class _$CalculationMethod extends CalculationMethod {
           ..add('formula', formula)
           ..add('conditions', conditions)
           ..add('roundingRule', roundingRule)
+          ..add('roundingRuleI18n', roundingRuleI18n)
           ..add('remark', remark)
+          ..add('remarkI18n', remarkI18n)
           ..add('sortOrder', sortOrder)
           ..add('createdAt', createdAt)
           ..add('updatedAt', updatedAt))
@@ -144,9 +156,21 @@ class CalculationMethodBuilder
   String? get roundingRule => _$this._roundingRule;
   set roundingRule(String? roundingRule) => _$this._roundingRule = roundingRule;
 
+  MapBuilder<String, String>? _roundingRuleI18n;
+  MapBuilder<String, String> get roundingRuleI18n =>
+      _$this._roundingRuleI18n ??= MapBuilder<String, String>();
+  set roundingRuleI18n(MapBuilder<String, String>? roundingRuleI18n) =>
+      _$this._roundingRuleI18n = roundingRuleI18n;
+
   String? _remark;
   String? get remark => _$this._remark;
   set remark(String? remark) => _$this._remark = remark;
+
+  MapBuilder<String, String>? _remarkI18n;
+  MapBuilder<String, String> get remarkI18n =>
+      _$this._remarkI18n ??= MapBuilder<String, String>();
+  set remarkI18n(MapBuilder<String, String>? remarkI18n) =>
+      _$this._remarkI18n = remarkI18n;
 
   int? _sortOrder;
   int? get sortOrder => _$this._sortOrder;
@@ -174,7 +198,9 @@ class CalculationMethodBuilder
       _formula = $v.formula;
       _conditions = $v.conditions;
       _roundingRule = $v.roundingRule;
+      _roundingRuleI18n = $v.roundingRuleI18n?.toBuilder();
       _remark = $v.remark;
+      _remarkI18n = $v.remarkI18n?.toBuilder();
       _sortOrder = $v.sortOrder;
       _createdAt = $v.createdAt;
       _updatedAt = $v.updatedAt;
@@ -197,45 +223,66 @@ class CalculationMethodBuilder
   CalculationMethod build() => _build();
 
   _$CalculationMethod _build() {
-    final _$result =
-        _$v ??
-        _$CalculationMethod._(
-          inspectionObjectCode: BuiltValueNullFieldError.checkNotNull(
-            inspectionObjectCode,
-            r'CalculationMethod',
-            'inspectionObjectCode',
-          ),
-          inspectionParameterCode: BuiltValueNullFieldError.checkNotNull(
-            inspectionParameterCode,
-            r'CalculationMethod',
-            'inspectionParameterCode',
-          ),
-          testingStandardCode: testingStandardCode,
-          algorithmType: BuiltValueNullFieldError.checkNotNull(
-            algorithmType,
-            r'CalculationMethod',
-            'algorithmType',
-          ),
-          formula: formula,
-          conditions: conditions,
-          roundingRule: roundingRule,
-          remark: remark,
-          sortOrder: BuiltValueNullFieldError.checkNotNull(
-            sortOrder,
-            r'CalculationMethod',
-            'sortOrder',
-          ),
-          createdAt: BuiltValueNullFieldError.checkNotNull(
-            createdAt,
-            r'CalculationMethod',
-            'createdAt',
-          ),
-          updatedAt: BuiltValueNullFieldError.checkNotNull(
-            updatedAt,
-            r'CalculationMethod',
-            'updatedAt',
-          ),
+    _$CalculationMethod _$result;
+    try {
+      _$result =
+          _$v ??
+          _$CalculationMethod._(
+            inspectionObjectCode: BuiltValueNullFieldError.checkNotNull(
+              inspectionObjectCode,
+              r'CalculationMethod',
+              'inspectionObjectCode',
+            ),
+            inspectionParameterCode: BuiltValueNullFieldError.checkNotNull(
+              inspectionParameterCode,
+              r'CalculationMethod',
+              'inspectionParameterCode',
+            ),
+            testingStandardCode: testingStandardCode,
+            algorithmType: BuiltValueNullFieldError.checkNotNull(
+              algorithmType,
+              r'CalculationMethod',
+              'algorithmType',
+            ),
+            formula: formula,
+            conditions: conditions,
+            roundingRule: roundingRule,
+            roundingRuleI18n: _roundingRuleI18n?.build(),
+            remark: remark,
+            remarkI18n: _remarkI18n?.build(),
+            sortOrder: BuiltValueNullFieldError.checkNotNull(
+              sortOrder,
+              r'CalculationMethod',
+              'sortOrder',
+            ),
+            createdAt: BuiltValueNullFieldError.checkNotNull(
+              createdAt,
+              r'CalculationMethod',
+              'createdAt',
+            ),
+            updatedAt: BuiltValueNullFieldError.checkNotNull(
+              updatedAt,
+              r'CalculationMethod',
+              'updatedAt',
+            ),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'roundingRuleI18n';
+        _roundingRuleI18n?.build();
+
+        _$failedField = 'remarkI18n';
+        _remarkI18n?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'CalculationMethod',
+          _$failedField,
+          e.toString(),
         );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

@@ -22,6 +22,8 @@ class _$TestRecord extends TestRecord {
   @override
   final String requirement;
   @override
+  final BuiltMap<String, String>? requirementI18n;
+  @override
   final String result;
   @override
   final String? verdict;
@@ -41,6 +43,7 @@ class _$TestRecord extends TestRecord {
     this.standardCode,
     required this.ext,
     required this.requirement,
+    this.requirementI18n,
     required this.result,
     this.verdict,
     required this.createdAt,
@@ -64,6 +67,7 @@ class _$TestRecord extends TestRecord {
         standardCode == other.standardCode &&
         ext == other.ext &&
         requirement == other.requirement &&
+        requirementI18n == other.requirementI18n &&
         result == other.result &&
         verdict == other.verdict &&
         createdAt == other.createdAt &&
@@ -80,6 +84,7 @@ class _$TestRecord extends TestRecord {
     _$hash = $jc(_$hash, standardCode.hashCode);
     _$hash = $jc(_$hash, ext.hashCode);
     _$hash = $jc(_$hash, requirement.hashCode);
+    _$hash = $jc(_$hash, requirementI18n.hashCode);
     _$hash = $jc(_$hash, result.hashCode);
     _$hash = $jc(_$hash, verdict.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
@@ -98,6 +103,7 @@ class _$TestRecord extends TestRecord {
           ..add('standardCode', standardCode)
           ..add('ext', ext)
           ..add('requirement', requirement)
+          ..add('requirementI18n', requirementI18n)
           ..add('result', result)
           ..add('verdict', verdict)
           ..add('createdAt', createdAt)
@@ -139,6 +145,12 @@ class TestRecordBuilder implements Builder<TestRecord, TestRecordBuilder> {
   String? get requirement => _$this._requirement;
   set requirement(String? requirement) => _$this._requirement = requirement;
 
+  MapBuilder<String, String>? _requirementI18n;
+  MapBuilder<String, String> get requirementI18n =>
+      _$this._requirementI18n ??= MapBuilder<String, String>();
+  set requirementI18n(MapBuilder<String, String>? requirementI18n) =>
+      _$this._requirementI18n = requirementI18n;
+
   String? _result;
   String? get result => _$this._result;
   set result(String? result) => _$this._result = result;
@@ -169,6 +181,7 @@ class TestRecordBuilder implements Builder<TestRecord, TestRecordBuilder> {
       _standardCode = $v.standardCode;
       _ext = $v.ext.toBuilder();
       _requirement = $v.requirement;
+      _requirementI18n = $v.requirementI18n?.toBuilder();
       _result = $v.result;
       _verdict = $v.verdict;
       _createdAt = $v.createdAt;
@@ -220,6 +233,7 @@ class TestRecordBuilder implements Builder<TestRecord, TestRecordBuilder> {
               r'TestRecord',
               'requirement',
             ),
+            requirementI18n: _requirementI18n?.build(),
             result: BuiltValueNullFieldError.checkNotNull(
               result,
               r'TestRecord',
@@ -242,6 +256,9 @@ class TestRecordBuilder implements Builder<TestRecord, TestRecordBuilder> {
       try {
         _$failedField = 'ext';
         ext.build();
+
+        _$failedField = 'requirementI18n';
+        _requirementI18n?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
           r'TestRecord',

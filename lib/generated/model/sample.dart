@@ -17,16 +17,23 @@ part 'sample.g.dart';
 /// * [receiptId] - 所属接样单 ID（逻辑 FK → sample_receipts）
 /// * [sampleCode] - 样品编号（业务唯一标识，如 YP-2026-0001）
 /// * [sampleName] - 样品名称
+/// * [sampleNameI18n] - 样品名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
 /// * [model] - 型号（逻辑引用 M04 检测字典型号码表，不强制）
 /// * [specification] - 规格（逻辑引用 M04 规格码表）
+/// * [specificationI18n] - 规格五语孪生（refdata-i18n ①）
 /// * [grade] - 等级（逻辑引用 M04 等级码表）
 /// * [brand] - 品牌（逻辑引用 M04 品牌码表）
 /// * [manufacturer] - 生产单位
+/// * [manufacturerI18n] - 生产单位五语孪生（refdata-i18n ①）
 /// * [structuralPart] - 结构部位
+/// * [structuralPartI18n] - 结构部位五语孪生（refdata-i18n ①）
 /// * [representQuantity] - 代表数量（该样品代表的工程量，如 250 m³）
+/// * [representQuantityI18n] - 代表数量五语孪生（refdata-i18n ①）
 /// * [sampleQuantity] - 样品数量
+/// * [sampleQuantityI18n] - 样品数量五语孪生（refdata-i18n ①）
 /// * [batchNumber] - 批号
 /// * [supplyUnit] - 供应单位
+/// * [supplyUnitI18n] - 供应单位五语孪生（refdata-i18n ①）
 /// * [arrivalDate] - 进场日期
 /// * [samplingDate] - 取样日期
 /// * [ext] - 扩展属性（jsonb；报告名称级界面 ReportNameInterface 采集面落此）
@@ -55,6 +62,10 @@ abstract class Sample implements Built<Sample, SampleBuilder> {
   @BuiltValueField(wireName: r'sampleName')
   String? get sampleName;
 
+  /// 样品名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+  @BuiltValueField(wireName: r'sampleNameI18n')
+  BuiltMap<String, String>? get sampleNameI18n;
+
   /// 型号（逻辑引用 M04 检测字典型号码表，不强制）
   @BuiltValueField(wireName: r'model')
   String? get model;
@@ -62,6 +73,10 @@ abstract class Sample implements Built<Sample, SampleBuilder> {
   /// 规格（逻辑引用 M04 规格码表）
   @BuiltValueField(wireName: r'specification')
   String? get specification;
+
+  /// 规格五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'specificationI18n')
+  BuiltMap<String, String>? get specificationI18n;
 
   /// 等级（逻辑引用 M04 等级码表）
   @BuiltValueField(wireName: r'grade')
@@ -75,17 +90,33 @@ abstract class Sample implements Built<Sample, SampleBuilder> {
   @BuiltValueField(wireName: r'manufacturer')
   String? get manufacturer;
 
+  /// 生产单位五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'manufacturerI18n')
+  BuiltMap<String, String>? get manufacturerI18n;
+
   /// 结构部位
   @BuiltValueField(wireName: r'structuralPart')
   String? get structuralPart;
+
+  /// 结构部位五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'structuralPartI18n')
+  BuiltMap<String, String>? get structuralPartI18n;
 
   /// 代表数量（该样品代表的工程量，如 250 m³）
   @BuiltValueField(wireName: r'representQuantity')
   String? get representQuantity;
 
+  /// 代表数量五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'representQuantityI18n')
+  BuiltMap<String, String>? get representQuantityI18n;
+
   /// 样品数量
   @BuiltValueField(wireName: r'sampleQuantity')
   String? get sampleQuantity;
+
+  /// 样品数量五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'sampleQuantityI18n')
+  BuiltMap<String, String>? get sampleQuantityI18n;
 
   /// 批号
   @BuiltValueField(wireName: r'batchNumber')
@@ -94,6 +125,10 @@ abstract class Sample implements Built<Sample, SampleBuilder> {
   /// 供应单位
   @BuiltValueField(wireName: r'supplyUnit')
   String? get supplyUnit;
+
+  /// 供应单位五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'supplyUnitI18n')
+  BuiltMap<String, String>? get supplyUnitI18n;
 
   /// 进场日期
   @BuiltValueField(wireName: r'arrivalDate')
@@ -169,6 +204,16 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
         specifiedType: const FullType(String),
       );
     }
+    if (object.sampleNameI18n != null) {
+      yield r'sampleNameI18n';
+      yield serializers.serialize(
+        object.sampleNameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     if (object.model != null) {
       yield r'model';
       yield serializers.serialize(
@@ -181,6 +226,16 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
       yield serializers.serialize(
         object.specification,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.specificationI18n != null) {
+      yield r'specificationI18n';
+      yield serializers.serialize(
+        object.specificationI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     if (object.grade != null) {
@@ -204,11 +259,31 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
         specifiedType: const FullType(String),
       );
     }
+    if (object.manufacturerI18n != null) {
+      yield r'manufacturerI18n';
+      yield serializers.serialize(
+        object.manufacturerI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     if (object.structuralPart != null) {
       yield r'structuralPart';
       yield serializers.serialize(
         object.structuralPart,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.structuralPartI18n != null) {
+      yield r'structuralPartI18n';
+      yield serializers.serialize(
+        object.structuralPartI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     if (object.representQuantity != null) {
@@ -218,11 +293,31 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
         specifiedType: const FullType(String),
       );
     }
+    if (object.representQuantityI18n != null) {
+      yield r'representQuantityI18n';
+      yield serializers.serialize(
+        object.representQuantityI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     if (object.sampleQuantity != null) {
       yield r'sampleQuantity';
       yield serializers.serialize(
         object.sampleQuantity,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.sampleQuantityI18n != null) {
+      yield r'sampleQuantityI18n';
+      yield serializers.serialize(
+        object.sampleQuantityI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     if (object.batchNumber != null) {
@@ -237,6 +332,16 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
       yield serializers.serialize(
         object.supplyUnit,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.supplyUnitI18n != null) {
+      yield r'supplyUnitI18n';
+      yield serializers.serialize(
+        object.supplyUnitI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     if (object.arrivalDate != null) {
@@ -341,6 +446,17 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
           if (valueDes == null) continue;
           result.sampleName = valueDes;
           break;
+        case r'sampleNameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.sampleNameI18n.replace(valueDes);
+          break;
         case r'model':
           final valueDes = serializers.deserialize(
             value,
@@ -356,6 +472,17 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
           ) as String?;
           if (valueDes == null) continue;
           result.specification = valueDes;
+          break;
+        case r'specificationI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.specificationI18n.replace(valueDes);
           break;
         case r'grade':
           final valueDes = serializers.deserialize(
@@ -381,6 +508,17 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
           if (valueDes == null) continue;
           result.manufacturer = valueDes;
           break;
+        case r'manufacturerI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.manufacturerI18n.replace(valueDes);
+          break;
         case r'structuralPart':
           final valueDes = serializers.deserialize(
             value,
@@ -388,6 +526,17 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
           ) as String?;
           if (valueDes == null) continue;
           result.structuralPart = valueDes;
+          break;
+        case r'structuralPartI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.structuralPartI18n.replace(valueDes);
           break;
         case r'representQuantity':
           final valueDes = serializers.deserialize(
@@ -397,6 +546,17 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
           if (valueDes == null) continue;
           result.representQuantity = valueDes;
           break;
+        case r'representQuantityI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.representQuantityI18n.replace(valueDes);
+          break;
         case r'sampleQuantity':
           final valueDes = serializers.deserialize(
             value,
@@ -404,6 +564,17 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
           ) as String?;
           if (valueDes == null) continue;
           result.sampleQuantity = valueDes;
+          break;
+        case r'sampleQuantityI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.sampleQuantityI18n.replace(valueDes);
           break;
         case r'batchNumber':
           final valueDes = serializers.deserialize(
@@ -420,6 +591,17 @@ class _$SampleSerializer implements PrimitiveSerializer<Sample> {
           ) as String?;
           if (valueDes == null) continue;
           result.supplyUnit = valueDes;
+          break;
+        case r'supplyUnitI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.supplyUnitI18n.replace(valueDes);
           break;
         case r'arrivalDate':
           final valueDes = serializers.deserialize(

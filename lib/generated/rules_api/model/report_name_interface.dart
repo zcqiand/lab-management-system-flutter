@@ -15,7 +15,9 @@ part 'report_name_interface.g.dart';
 /// Properties:
 /// * [code] - 界面 code（主键）
 /// * [name] - 界面名称
+/// * [nameI18n] - 界面名称五语孪生（refdata-i18n ①）
 /// * [description] - 描述
+/// * [descriptionI18n] - 描述五语孪生（refdata-i18n ①）
 /// * [version] - 表单结构版本，结构迭代升级用，服务端管理，缺省 1。
 /// * [config] - 表单结构定义（Schema）：{ title?, fields[], computed?, params? }。
 /// * [createdAt] - 创建时间
@@ -31,9 +33,17 @@ abstract class ReportNameInterface
   @BuiltValueField(wireName: r'name')
   String? get name;
 
+  /// 界面名称五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'nameI18n')
+  BuiltMap<String, String>? get nameI18n;
+
   /// 描述
   @BuiltValueField(wireName: r'description')
   String? get description;
+
+  /// 描述五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'descriptionI18n')
+  BuiltMap<String, String>? get descriptionI18n;
 
   /// 表单结构版本，结构迭代升级用，服务端管理，缺省 1。
   @BuiltValueField(wireName: r'version')
@@ -92,11 +102,31 @@ class _$ReportNameInterfaceSerializer
         specifiedType: const FullType(String),
       );
     }
+    if (object.nameI18n != null) {
+      yield r'nameI18n';
+      yield serializers.serialize(
+        object.nameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     if (object.description != null) {
       yield r'description';
       yield serializers.serialize(
         object.description,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.descriptionI18n != null) {
+      yield r'descriptionI18n';
+      yield serializers.serialize(
+        object.descriptionI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     yield r'version';
@@ -166,6 +196,17 @@ class _$ReportNameInterfaceSerializer
           if (valueDes == null) continue;
           result.name = valueDes;
           break;
+        case r'nameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.nameI18n.replace(valueDes);
+          break;
         case r'description':
           final valueDes = serializers.deserialize(
             value,
@@ -173,6 +214,17 @@ class _$ReportNameInterfaceSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.description = valueDes;
+          break;
+        case r'descriptionI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.descriptionI18n.replace(valueDes);
           break;
         case r'version':
           final valueDes = serializers.deserialize(

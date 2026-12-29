@@ -15,6 +15,8 @@ class _$ReportNameStandardLink extends ReportNameStandardLink {
   final InspectionStandardRole role;
   @override
   final String? remark;
+  @override
+  final BuiltMap<String, String>? remarkI18n;
 
   factory _$ReportNameStandardLink([
     void Function(ReportNameStandardLinkBuilder)? updates,
@@ -25,6 +27,7 @@ class _$ReportNameStandardLink extends ReportNameStandardLink {
     required this.inspectionStandardCode,
     required this.role,
     this.remark,
+    this.remarkI18n,
   }) : super._();
   @override
   ReportNameStandardLink rebuild(
@@ -42,7 +45,8 @@ class _$ReportNameStandardLink extends ReportNameStandardLink {
         reportNameCode == other.reportNameCode &&
         inspectionStandardCode == other.inspectionStandardCode &&
         role == other.role &&
-        remark == other.remark;
+        remark == other.remark &&
+        remarkI18n == other.remarkI18n;
   }
 
   @override
@@ -52,6 +56,7 @@ class _$ReportNameStandardLink extends ReportNameStandardLink {
     _$hash = $jc(_$hash, inspectionStandardCode.hashCode);
     _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jc(_$hash, remark.hashCode);
+    _$hash = $jc(_$hash, remarkI18n.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -62,7 +67,8 @@ class _$ReportNameStandardLink extends ReportNameStandardLink {
           ..add('reportNameCode', reportNameCode)
           ..add('inspectionStandardCode', inspectionStandardCode)
           ..add('role', role)
-          ..add('remark', remark))
+          ..add('remark', remark)
+          ..add('remarkI18n', remarkI18n))
         .toString();
   }
 }
@@ -89,6 +95,12 @@ class ReportNameStandardLinkBuilder
   String? get remark => _$this._remark;
   set remark(String? remark) => _$this._remark = remark;
 
+  MapBuilder<String, String>? _remarkI18n;
+  MapBuilder<String, String> get remarkI18n =>
+      _$this._remarkI18n ??= MapBuilder<String, String>();
+  set remarkI18n(MapBuilder<String, String>? remarkI18n) =>
+      _$this._remarkI18n = remarkI18n;
+
   ReportNameStandardLinkBuilder() {
     ReportNameStandardLink._defaults(this);
   }
@@ -100,6 +112,7 @@ class ReportNameStandardLinkBuilder
       _inspectionStandardCode = $v.inspectionStandardCode;
       _role = $v.role;
       _remark = $v.remark;
+      _remarkI18n = $v.remarkI18n?.toBuilder();
       _$v = null;
     }
     return this;
@@ -119,26 +132,43 @@ class ReportNameStandardLinkBuilder
   ReportNameStandardLink build() => _build();
 
   _$ReportNameStandardLink _build() {
-    final _$result =
-        _$v ??
-        _$ReportNameStandardLink._(
-          reportNameCode: BuiltValueNullFieldError.checkNotNull(
-            reportNameCode,
-            r'ReportNameStandardLink',
-            'reportNameCode',
-          ),
-          inspectionStandardCode: BuiltValueNullFieldError.checkNotNull(
-            inspectionStandardCode,
-            r'ReportNameStandardLink',
-            'inspectionStandardCode',
-          ),
-          role: BuiltValueNullFieldError.checkNotNull(
-            role,
-            r'ReportNameStandardLink',
-            'role',
-          ),
-          remark: remark,
+    _$ReportNameStandardLink _$result;
+    try {
+      _$result =
+          _$v ??
+          _$ReportNameStandardLink._(
+            reportNameCode: BuiltValueNullFieldError.checkNotNull(
+              reportNameCode,
+              r'ReportNameStandardLink',
+              'reportNameCode',
+            ),
+            inspectionStandardCode: BuiltValueNullFieldError.checkNotNull(
+              inspectionStandardCode,
+              r'ReportNameStandardLink',
+              'inspectionStandardCode',
+            ),
+            role: BuiltValueNullFieldError.checkNotNull(
+              role,
+              r'ReportNameStandardLink',
+              'role',
+            ),
+            remark: remark,
+            remarkI18n: _remarkI18n?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'remarkI18n';
+        _remarkI18n?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'ReportNameStandardLink',
+          _$failedField,
+          e.toString(),
         );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

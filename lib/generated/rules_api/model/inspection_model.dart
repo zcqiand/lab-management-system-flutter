@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -14,7 +15,9 @@ part 'inspection_model.g.dart';
 /// * [code] - 型号 code（主键）
 /// * [inspectionObjectCode] - 归属检测对象 code（逻辑 FK → inspection_objects，不强制）
 /// * [name] - 型号名称
+/// * [nameI18n] - 名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
 /// * [remark] - 备注
+/// * [remarkI18n] - 备注五语孪生（refdata-i18n ①）
 /// * [sortOrder] - 排序号
 /// * [createdAt] - 创建时间
 /// * [updatedAt] - 更新时间
@@ -33,9 +36,17 @@ abstract class InspectionModel
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  /// 名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+  @BuiltValueField(wireName: r'nameI18n')
+  BuiltMap<String, String>? get nameI18n;
+
   /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
+
+  /// 备注五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'remarkI18n')
+  BuiltMap<String, String>? get remarkI18n;
 
   /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
@@ -92,11 +103,31 @@ class _$InspectionModelSerializer
       object.name,
       specifiedType: const FullType(String),
     );
+    if (object.nameI18n != null) {
+      yield r'nameI18n';
+      yield serializers.serialize(
+        object.nameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     if (object.remark != null) {
       yield r'remark';
       yield serializers.serialize(
         object.remark,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.remarkI18n != null) {
+      yield r'remarkI18n';
+      yield serializers.serialize(
+        object.remarkI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     yield r'sortOrder';
@@ -163,6 +194,17 @@ class _$InspectionModelSerializer
           ) as String;
           result.name = valueDes;
           break;
+        case r'nameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.nameI18n.replace(valueDes);
+          break;
         case r'remark':
           final valueDes = serializers.deserialize(
             value,
@@ -170,6 +212,17 @@ class _$InspectionModelSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.remark = valueDes;
+          break;
+        case r'remarkI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.remarkI18n.replace(valueDes);
           break;
         case r'sortOrder':
           final valueDes = serializers.deserialize(

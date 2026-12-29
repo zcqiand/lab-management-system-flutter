@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:lab_management_system_flutter/generated/rules_api/model/inspection_standard_status.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -14,6 +15,7 @@ part 'inspection_standard.g.dart';
 /// Properties:
 /// * [code] - 标准 code（主键）
 /// * [name] - 标准名称（含编号，如 GB/T 50081-2019）
+/// * [nameI18n] - 标准名称五语孪生（refdata-i18n ①）
 /// * [version] - 版本号
 /// * [status] - 标准状态
 /// * [sourceDocumentId] - 来源语料文档 ID（语料导入溯源；手工建为空）
@@ -31,6 +33,10 @@ abstract class InspectionStandard
   /// 标准名称（含编号，如 GB/T 50081-2019）
   @BuiltValueField(wireName: r'name')
   String get name;
+
+  /// 标准名称五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'nameI18n')
+  BuiltMap<String, String>? get nameI18n;
 
   /// 版本号
   @BuiltValueField(wireName: r'version')
@@ -97,6 +103,16 @@ class _$InspectionStandardSerializer
       object.name,
       specifiedType: const FullType(String),
     );
+    if (object.nameI18n != null) {
+      yield r'nameI18n';
+      yield serializers.serialize(
+        object.nameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     if (object.version != null) {
       yield r'version';
       yield serializers.serialize(
@@ -178,6 +194,17 @@ class _$InspectionStandardSerializer
             specifiedType: const FullType(String),
           ) as String;
           result.name = valueDes;
+          break;
+        case r'nameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.nameI18n.replace(valueDes);
           break;
         case r'version':
           final valueDes = serializers.deserialize(

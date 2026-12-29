@@ -16,7 +16,11 @@ class _$InspectionObject extends InspectionObject {
   @override
   final String sourceProjectName;
   @override
+  final BuiltMap<String, String>? sourceProjectNameI18n;
+  @override
   final String name;
+  @override
+  final BuiltMap<String, String>? nameI18n;
   @override
   final bool isOptionalForQualification;
   @override
@@ -39,7 +43,9 @@ class _$InspectionObject extends InspectionObject {
     required this.inspectionSpecialtyCode,
     required this.sourceProjectNo,
     required this.sourceProjectName,
+    this.sourceProjectNameI18n,
     required this.name,
+    this.nameI18n,
     required this.isOptionalForQualification,
     required this.isOfficial,
     required this.enabled,
@@ -63,7 +69,9 @@ class _$InspectionObject extends InspectionObject {
         inspectionSpecialtyCode == other.inspectionSpecialtyCode &&
         sourceProjectNo == other.sourceProjectNo &&
         sourceProjectName == other.sourceProjectName &&
+        sourceProjectNameI18n == other.sourceProjectNameI18n &&
         name == other.name &&
+        nameI18n == other.nameI18n &&
         isOptionalForQualification == other.isOptionalForQualification &&
         isOfficial == other.isOfficial &&
         enabled == other.enabled &&
@@ -79,7 +87,9 @@ class _$InspectionObject extends InspectionObject {
     _$hash = $jc(_$hash, inspectionSpecialtyCode.hashCode);
     _$hash = $jc(_$hash, sourceProjectNo.hashCode);
     _$hash = $jc(_$hash, sourceProjectName.hashCode);
+    _$hash = $jc(_$hash, sourceProjectNameI18n.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, nameI18n.hashCode);
     _$hash = $jc(_$hash, isOptionalForQualification.hashCode);
     _$hash = $jc(_$hash, isOfficial.hashCode);
     _$hash = $jc(_$hash, enabled.hashCode);
@@ -97,7 +107,9 @@ class _$InspectionObject extends InspectionObject {
           ..add('inspectionSpecialtyCode', inspectionSpecialtyCode)
           ..add('sourceProjectNo', sourceProjectNo)
           ..add('sourceProjectName', sourceProjectName)
+          ..add('sourceProjectNameI18n', sourceProjectNameI18n)
           ..add('name', name)
+          ..add('nameI18n', nameI18n)
           ..add('isOptionalForQualification', isOptionalForQualification)
           ..add('isOfficial', isOfficial)
           ..add('enabled', enabled)
@@ -131,9 +143,22 @@ class InspectionObjectBuilder
   set sourceProjectName(String? sourceProjectName) =>
       _$this._sourceProjectName = sourceProjectName;
 
+  MapBuilder<String, String>? _sourceProjectNameI18n;
+  MapBuilder<String, String> get sourceProjectNameI18n =>
+      _$this._sourceProjectNameI18n ??= MapBuilder<String, String>();
+  set sourceProjectNameI18n(
+    MapBuilder<String, String>? sourceProjectNameI18n,
+  ) => _$this._sourceProjectNameI18n = sourceProjectNameI18n;
+
   String? _name;
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
+
+  MapBuilder<String, String>? _nameI18n;
+  MapBuilder<String, String> get nameI18n =>
+      _$this._nameI18n ??= MapBuilder<String, String>();
+  set nameI18n(MapBuilder<String, String>? nameI18n) =>
+      _$this._nameI18n = nameI18n;
 
   bool? _isOptionalForQualification;
   bool? get isOptionalForQualification => _$this._isOptionalForQualification;
@@ -171,7 +196,9 @@ class InspectionObjectBuilder
       _inspectionSpecialtyCode = $v.inspectionSpecialtyCode;
       _sourceProjectNo = $v.sourceProjectNo;
       _sourceProjectName = $v.sourceProjectName;
+      _sourceProjectNameI18n = $v.sourceProjectNameI18n?.toBuilder();
       _name = $v.name;
+      _nameI18n = $v.nameI18n?.toBuilder();
       _isOptionalForQualification = $v.isOptionalForQualification;
       _isOfficial = $v.isOfficial;
       _enabled = $v.enabled;
@@ -197,65 +224,86 @@ class InspectionObjectBuilder
   InspectionObject build() => _build();
 
   _$InspectionObject _build() {
-    final _$result =
-        _$v ??
-        _$InspectionObject._(
-          code: BuiltValueNullFieldError.checkNotNull(
-            code,
-            r'InspectionObject',
-            'code',
-          ),
-          inspectionSpecialtyCode: BuiltValueNullFieldError.checkNotNull(
-            inspectionSpecialtyCode,
-            r'InspectionObject',
-            'inspectionSpecialtyCode',
-          ),
-          sourceProjectNo: BuiltValueNullFieldError.checkNotNull(
-            sourceProjectNo,
-            r'InspectionObject',
-            'sourceProjectNo',
-          ),
-          sourceProjectName: BuiltValueNullFieldError.checkNotNull(
-            sourceProjectName,
-            r'InspectionObject',
-            'sourceProjectName',
-          ),
-          name: BuiltValueNullFieldError.checkNotNull(
-            name,
-            r'InspectionObject',
-            'name',
-          ),
-          isOptionalForQualification: BuiltValueNullFieldError.checkNotNull(
-            isOptionalForQualification,
-            r'InspectionObject',
-            'isOptionalForQualification',
-          ),
-          isOfficial: BuiltValueNullFieldError.checkNotNull(
-            isOfficial,
-            r'InspectionObject',
-            'isOfficial',
-          ),
-          enabled: BuiltValueNullFieldError.checkNotNull(
-            enabled,
-            r'InspectionObject',
-            'enabled',
-          ),
-          sortOrder: BuiltValueNullFieldError.checkNotNull(
-            sortOrder,
-            r'InspectionObject',
-            'sortOrder',
-          ),
-          createdAt: BuiltValueNullFieldError.checkNotNull(
-            createdAt,
-            r'InspectionObject',
-            'createdAt',
-          ),
-          updatedAt: BuiltValueNullFieldError.checkNotNull(
-            updatedAt,
-            r'InspectionObject',
-            'updatedAt',
-          ),
+    _$InspectionObject _$result;
+    try {
+      _$result =
+          _$v ??
+          _$InspectionObject._(
+            code: BuiltValueNullFieldError.checkNotNull(
+              code,
+              r'InspectionObject',
+              'code',
+            ),
+            inspectionSpecialtyCode: BuiltValueNullFieldError.checkNotNull(
+              inspectionSpecialtyCode,
+              r'InspectionObject',
+              'inspectionSpecialtyCode',
+            ),
+            sourceProjectNo: BuiltValueNullFieldError.checkNotNull(
+              sourceProjectNo,
+              r'InspectionObject',
+              'sourceProjectNo',
+            ),
+            sourceProjectName: BuiltValueNullFieldError.checkNotNull(
+              sourceProjectName,
+              r'InspectionObject',
+              'sourceProjectName',
+            ),
+            sourceProjectNameI18n: _sourceProjectNameI18n?.build(),
+            name: BuiltValueNullFieldError.checkNotNull(
+              name,
+              r'InspectionObject',
+              'name',
+            ),
+            nameI18n: _nameI18n?.build(),
+            isOptionalForQualification: BuiltValueNullFieldError.checkNotNull(
+              isOptionalForQualification,
+              r'InspectionObject',
+              'isOptionalForQualification',
+            ),
+            isOfficial: BuiltValueNullFieldError.checkNotNull(
+              isOfficial,
+              r'InspectionObject',
+              'isOfficial',
+            ),
+            enabled: BuiltValueNullFieldError.checkNotNull(
+              enabled,
+              r'InspectionObject',
+              'enabled',
+            ),
+            sortOrder: BuiltValueNullFieldError.checkNotNull(
+              sortOrder,
+              r'InspectionObject',
+              'sortOrder',
+            ),
+            createdAt: BuiltValueNullFieldError.checkNotNull(
+              createdAt,
+              r'InspectionObject',
+              'createdAt',
+            ),
+            updatedAt: BuiltValueNullFieldError.checkNotNull(
+              updatedAt,
+              r'InspectionObject',
+              'updatedAt',
+            ),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'sourceProjectNameI18n';
+        _sourceProjectNameI18n?.build();
+
+        _$failedField = 'nameI18n';
+        _nameI18n?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'InspectionObject',
+          _$failedField,
+          e.toString(),
         );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

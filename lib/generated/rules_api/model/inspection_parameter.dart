@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:lab_management_system_flutter/generated/rules_api/model/inspection_parameter_source_type.dart';
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -14,7 +15,9 @@ part 'inspection_parameter.g.dart';
 /// Properties:
 /// * [code] - 参数 code（主键）
 /// * [name] - 参数名称
+/// * [nameI18n] - 参数名称五语孪生（refdata-i18n ①）
 /// * [unit] - 计量单位
+/// * [unitI18n] - 计量单位五语孪生（refdata-i18n ①）
 /// * [sourceType] - 来源类型（官方/自建）
 /// * [sortOrder] - 排序号
 /// * [createdAt] - 创建时间
@@ -30,9 +33,17 @@ abstract class InspectionParameter
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  /// 参数名称五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'nameI18n')
+  BuiltMap<String, String>? get nameI18n;
+
   /// 计量单位
   @BuiltValueField(wireName: r'unit')
   String? get unit;
+
+  /// 计量单位五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'unitI18n')
+  BuiltMap<String, String>? get unitI18n;
 
   /// 来源类型（官方/自建）
   @BuiltValueField(wireName: r'sourceType')
@@ -90,11 +101,31 @@ class _$InspectionParameterSerializer
       object.name,
       specifiedType: const FullType(String),
     );
+    if (object.nameI18n != null) {
+      yield r'nameI18n';
+      yield serializers.serialize(
+        object.nameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     if (object.unit != null) {
       yield r'unit';
       yield serializers.serialize(
         object.unit,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.unitI18n != null) {
+      yield r'unitI18n';
+      yield serializers.serialize(
+        object.unitI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     yield r'sourceType';
@@ -158,6 +189,17 @@ class _$InspectionParameterSerializer
           ) as String;
           result.name = valueDes;
           break;
+        case r'nameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.nameI18n.replace(valueDes);
+          break;
         case r'unit':
           final valueDes = serializers.deserialize(
             value,
@@ -165,6 +207,17 @@ class _$InspectionParameterSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.unit = valueDes;
+          break;
+        case r'unitI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.unitI18n.replace(valueDes);
           break;
         case r'sourceType':
           final valueDes = serializers.deserialize(

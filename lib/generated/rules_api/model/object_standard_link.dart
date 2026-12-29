@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:lab_management_system_flutter/generated/rules_api/model/inspection_standard_role.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -16,6 +17,7 @@ part 'object_standard_link.g.dart';
 /// * [inspectionStandardCode] - 检测标准 code
 /// * [role] - 标准角色
 /// * [remark] - 备注
+/// * [remarkI18n] - 备注五语孪生（refdata-i18n ①）
 @BuiltValue()
 abstract class ObjectStandardLink
     implements Built<ObjectStandardLink, ObjectStandardLinkBuilder> {
@@ -35,6 +37,10 @@ abstract class ObjectStandardLink
   /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
+
+  /// 备注五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'remarkI18n')
+  BuiltMap<String, String>? get remarkI18n;
 
   ObjectStandardLink._();
 
@@ -82,6 +88,16 @@ class _$ObjectStandardLinkSerializer
       yield serializers.serialize(
         object.remark,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.remarkI18n != null) {
+      yield r'remarkI18n';
+      yield serializers.serialize(
+        object.remarkI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
   }
@@ -139,6 +155,17 @@ class _$ObjectStandardLinkSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.remark = valueDes;
+          break;
+        case r'remarkI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.remarkI18n.replace(valueDes);
           break;
         default:
           unhandled.add(key);

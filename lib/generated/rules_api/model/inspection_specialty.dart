@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -14,6 +15,7 @@ part 'inspection_specialty.g.dart';
 /// * [code] - 专项 code（主键）
 /// * [officialNo] - 官方编号（资质认定证书附表编号等）
 /// * [name] - 专项名称
+/// * [nameI18n] - 专项名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；基行有 en，可空=未灌译文的行）
 /// * [isOfficial] - 是否官方专项
 /// * [enabled] - 是否启用
 /// * [sortOrder] - 排序号
@@ -33,6 +35,10 @@ abstract class InspectionSpecialty
   /// 专项名称
   @BuiltValueField(wireName: r'name')
   String get name;
+
+  /// 专项名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；基行有 en，可空=未灌译文的行）
+  @BuiltValueField(wireName: r'nameI18n')
+  BuiltMap<String, String>? get nameI18n;
 
   /// 是否官方专项
   @BuiltValueField(wireName: r'isOfficial')
@@ -98,6 +104,16 @@ class _$InspectionSpecialtySerializer
       object.name,
       specifiedType: const FullType(String),
     );
+    if (object.nameI18n != null) {
+      yield r'nameI18n';
+      yield serializers.serialize(
+        object.nameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     yield r'isOfficial';
     yield serializers.serialize(
       object.isOfficial,
@@ -170,6 +186,17 @@ class _$InspectionSpecialtySerializer
             specifiedType: const FullType(String),
           ) as String;
           result.name = valueDes;
+          break;
+        case r'nameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.nameI18n.replace(valueDes);
           break;
         case r'isOfficial':
           final valueDes = serializers.deserialize(

@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -13,10 +14,14 @@ part 'inspection_report_name.g.dart';
 /// Properties:
 /// * [code] - 报告名称 code（主键）
 /// * [name] - 报告名称简称
+/// * [nameI18n] - 报告名称简称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
 /// * [fullName] - 报告全称
+/// * [fullNameI18n] - 报告全称五语孪生（refdata-i18n ①）
 /// * [templatePath] - 报告模板路径
 /// * [summaryName] - 汇总表用名称
+/// * [summaryNameI18n] - 汇总表用名称五语孪生（refdata-i18n ①）
 /// * [description] - 描述
+/// * [descriptionI18n] - 描述五语孪生（refdata-i18n ①）
 /// * [sortOrder] - 排序号
 /// * [createdAt] - 创建时间
 /// * [updatedAt] - 更新时间
@@ -31,9 +36,17 @@ abstract class InspectionReportName
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  /// 报告名称简称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+  @BuiltValueField(wireName: r'nameI18n')
+  BuiltMap<String, String>? get nameI18n;
+
   /// 报告全称
   @BuiltValueField(wireName: r'fullName')
   String? get fullName;
+
+  /// 报告全称五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'fullNameI18n')
+  BuiltMap<String, String>? get fullNameI18n;
 
   /// 报告模板路径
   @BuiltValueField(wireName: r'templatePath')
@@ -43,9 +56,17 @@ abstract class InspectionReportName
   @BuiltValueField(wireName: r'summaryName')
   String? get summaryName;
 
+  /// 汇总表用名称五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'summaryNameI18n')
+  BuiltMap<String, String>? get summaryNameI18n;
+
   /// 描述
   @BuiltValueField(wireName: r'description')
   String? get description;
+
+  /// 描述五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'descriptionI18n')
+  BuiltMap<String, String>? get descriptionI18n;
 
   /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
@@ -98,11 +119,31 @@ class _$InspectionReportNameSerializer
       object.name,
       specifiedType: const FullType(String),
     );
+    if (object.nameI18n != null) {
+      yield r'nameI18n';
+      yield serializers.serialize(
+        object.nameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     if (object.fullName != null) {
       yield r'fullName';
       yield serializers.serialize(
         object.fullName,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.fullNameI18n != null) {
+      yield r'fullNameI18n';
+      yield serializers.serialize(
+        object.fullNameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     if (object.templatePath != null) {
@@ -119,11 +160,31 @@ class _$InspectionReportNameSerializer
         specifiedType: const FullType(String),
       );
     }
+    if (object.summaryNameI18n != null) {
+      yield r'summaryNameI18n';
+      yield serializers.serialize(
+        object.summaryNameI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     if (object.description != null) {
       yield r'description';
       yield serializers.serialize(
         object.description,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.descriptionI18n != null) {
+      yield r'descriptionI18n';
+      yield serializers.serialize(
+        object.descriptionI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     yield r'sortOrder';
@@ -182,6 +243,17 @@ class _$InspectionReportNameSerializer
           ) as String;
           result.name = valueDes;
           break;
+        case r'nameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.nameI18n.replace(valueDes);
+          break;
         case r'fullName':
           final valueDes = serializers.deserialize(
             value,
@@ -189,6 +261,17 @@ class _$InspectionReportNameSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.fullName = valueDes;
+          break;
+        case r'fullNameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.fullNameI18n.replace(valueDes);
           break;
         case r'templatePath':
           final valueDes = serializers.deserialize(
@@ -206,6 +289,17 @@ class _$InspectionReportNameSerializer
           if (valueDes == null) continue;
           result.summaryName = valueDes;
           break;
+        case r'summaryNameI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.summaryNameI18n.replace(valueDes);
+          break;
         case r'description':
           final valueDes = serializers.deserialize(
             value,
@@ -213,6 +307,17 @@ class _$InspectionReportNameSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.description = valueDes;
+          break;
+        case r'descriptionI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.descriptionI18n.replace(valueDes);
           break;
         case r'sortOrder':
           final valueDes = serializers.deserialize(

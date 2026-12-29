@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:lab_management_system_flutter/generated/rules_api/model/qualification_level.dart';
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -17,6 +18,7 @@ part 'object_parameter_link.g.dart';
 /// * [qualificationLevel] - 资质能力等级
 /// * [sourcePage] - 标准原文出处页码
 /// * [remark] - 备注
+/// * [remarkI18n] - 备注五语孪生（refdata-i18n ①）
 @BuiltValue()
 abstract class ObjectParameterLink
     implements Built<ObjectParameterLink, ObjectParameterLinkBuilder> {
@@ -40,6 +42,10 @@ abstract class ObjectParameterLink
   /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
+
+  /// 备注五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'remarkI18n')
+  BuiltMap<String, String>? get remarkI18n;
 
   ObjectParameterLink._();
 
@@ -97,6 +103,16 @@ class _$ObjectParameterLinkSerializer
       yield serializers.serialize(
         object.remark,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.remarkI18n != null) {
+      yield r'remarkI18n';
+      yield serializers.serialize(
+        object.remarkI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
   }
@@ -162,6 +178,17 @@ class _$ObjectParameterLinkSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.remark = valueDes;
+          break;
+        case r'remarkI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.remarkI18n.replace(valueDes);
           break;
         default:
           unhandled.add(key);

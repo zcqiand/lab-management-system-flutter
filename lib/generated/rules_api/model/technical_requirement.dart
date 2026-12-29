@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:lab_management_system_flutter/generated/rules_api/model/requirement_judgment_mode.dart';
 import 'package:lab_management_system_flutter/generated/rules_api/model/requirement_comparison.dart';
 import 'package:lab_management_system_flutter/generated/rules_api/model/requirement_verification_status.dart';
@@ -25,10 +26,12 @@ part 'technical_requirement.g.dart';
 /// * [targetValue] - 目标值（string 型要求的目标文案）
 /// * [expression] - 求值表达式（formula 型）
 /// * [unit] - 计量单位
+/// * [unitI18n] - 计量单位五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
 /// * [comparison] - 判定比较符
 /// * [judgmentMode] - 判定模式
 /// * [verificationStatus] - 核验状态
 /// * [clause] - 标准原文条款号（溯源）
+/// * [clauseI18n] - 条款号五语孪生（refdata-i18n ①）
 /// * [sourcePage] - 标准原文出处页码（溯源）
 /// * [sourceHash] - 来源语料哈希（导入版本比对）
 /// * [brand] - 适用品牌（逻辑引用 M04 品牌码表；空=不限）
@@ -37,6 +40,7 @@ part 'technical_requirement.g.dart';
 /// * [spec] - 适用规格（逻辑引用 M04 规格码表；空=不限）
 /// * [sieve] - 筛孔/筛径等附加维度（如砂筛析）
 /// * [remark] - 备注
+/// * [remarkI18n] - 备注五语孪生（refdata-i18n ①）
 /// * [sortOrder] - 排序号
 /// * [createdAt] - 创建时间
 /// * [updatedAt] - 更新时间
@@ -84,6 +88,10 @@ abstract class TechnicalRequirement
   @BuiltValueField(wireName: r'unit')
   String? get unit;
 
+  /// 计量单位五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+  @BuiltValueField(wireName: r'unitI18n')
+  BuiltMap<String, String>? get unitI18n;
+
   /// 判定比较符
   @BuiltValueField(wireName: r'comparison')
   RequirementComparison get comparison;
@@ -102,6 +110,10 @@ abstract class TechnicalRequirement
   /// 标准原文条款号（溯源）
   @BuiltValueField(wireName: r'clause')
   String? get clause;
+
+  /// 条款号五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'clauseI18n')
+  BuiltMap<String, String>? get clauseI18n;
 
   /// 标准原文出处页码（溯源）
   @BuiltValueField(wireName: r'sourcePage')
@@ -134,6 +146,10 @@ abstract class TechnicalRequirement
   /// 备注
   @BuiltValueField(wireName: r'remark')
   String? get remark;
+
+  /// 备注五语孪生（refdata-i18n ①）
+  @BuiltValueField(wireName: r'remarkI18n')
+  BuiltMap<String, String>? get remarkI18n;
 
   /// 排序号
   @BuiltValueField(wireName: r'sortOrder')
@@ -238,6 +254,16 @@ class _$TechnicalRequirementSerializer
         specifiedType: const FullType(String),
       );
     }
+    if (object.unitI18n != null) {
+      yield r'unitI18n';
+      yield serializers.serialize(
+        object.unitI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
+      );
+    }
     yield r'comparison';
     yield serializers.serialize(
       object.comparison,
@@ -258,6 +284,16 @@ class _$TechnicalRequirementSerializer
       yield serializers.serialize(
         object.clause,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.clauseI18n != null) {
+      yield r'clauseI18n';
+      yield serializers.serialize(
+        object.clauseI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     if (object.sourcePage != null) {
@@ -314,6 +350,16 @@ class _$TechnicalRequirementSerializer
       yield serializers.serialize(
         object.remark,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.remarkI18n != null) {
+      yield r'remarkI18n';
+      yield serializers.serialize(
+        object.remarkI18n,
+        specifiedType: const FullType(BuiltMap, [
+          FullType(String),
+          FullType(String),
+        ]),
       );
     }
     yield r'sortOrder';
@@ -434,6 +480,17 @@ class _$TechnicalRequirementSerializer
           if (valueDes == null) continue;
           result.unit = valueDes;
           break;
+        case r'unitI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.unitI18n.replace(valueDes);
+          break;
         case r'comparison':
           final valueDes = serializers.deserialize(
             value,
@@ -462,6 +519,17 @@ class _$TechnicalRequirementSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.clause = valueDes;
+          break;
+        case r'clauseI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.clauseI18n.replace(valueDes);
           break;
         case r'sourcePage':
           final valueDes = serializers.deserialize(
@@ -526,6 +594,17 @@ class _$TechnicalRequirementSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.remark = valueDes;
+          break;
+        case r'remarkI18n':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BuiltMap, [
+              FullType(String),
+              FullType(String),
+            ]),
+          ) as BuiltMap<String, String>?;
+          if (valueDes == null) continue;
+          result.remarkI18n.replace(valueDes);
           break;
         case r'sortOrder':
           final valueDes = serializers.deserialize(
