@@ -105,12 +105,15 @@ void main() {
   group('parameterLabel chip 文案', () {
     test('unit 非空→「name（unit）」全角括号（// fn: M03.F01.I03）', () {
       // fn: M03.F01.I03
-      expect(parameterLabel(param('P-2', '坍落度', unit: 'mm')), '坍落度（mm）');
+      expect(
+        parameterLabel(param('P-2', '坍落度', unit: 'mm'), 'zh-CN'),
+        '坍落度（mm）',
+      );
     });
 
     test('unit null→裸 name（// fn: M03.F01.I03）', () {
       // fn: M03.F01.I03
-      expect(parameterLabel(param('P-1', '抗压强度')), '抗压强度');
+      expect(parameterLabel(param('P-1', '抗压强度'), 'zh-CN'), '抗压强度');
     });
   });
 }

@@ -5,6 +5,8 @@ import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_gene
     hide standardSerializers;
 import 'package:lab_management_system_flutter/core/auth/auth_controller.dart';
 import 'package:lab_management_system_flutter/core/auth/auth_state.dart';
+import 'package:lab_management_system_flutter/core/i18n/locale_controller.dart';
+import 'package:lab_management_system_flutter/core/i18n/pick_i18n.dart';
 import 'package:lab_management_system_flutter/features/receipts/param_candidates.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/sample_manager_section.dart';
@@ -283,6 +285,8 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
     }
     final s = vm.state;
     final saving = s.saving;
+    // refdata-i18n Task 13：五语孪生取值通道（Compose/前端正典 pickI18n 同构）
+    final locale = ref.watch(localeProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(s.mode == ReceiptFormMode.edit ? '编辑接样单' : '新建接样单'),
@@ -303,7 +307,7 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
                 ),
               ),
             ),
-          Expanded(child: _buildSections(vm, s)),
+          Expanded(child: _buildSections(vm, s, locale)),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -343,7 +347,7 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
     );
   }
 
-  Widget _buildSections(ReceiptFormVm vm, ReceiptFormState s) {
+  Widget _buildSections(ReceiptFormVm vm, ReceiptFormState s, String locale) {
     final lockDropdowns = s.mode == ReceiptFormMode.edit;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -372,12 +376,17 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
               tapKey: const Key('form_report_select'),
               label: '报告名称 *',
               // 关闭态显选中 option 的 name，未知 code 回退显 code（android 同构）。
-              display: _reportNameDisplay(s),
+              display: _reportNameDisplay(s, locale),
               enabled: !lockDropdowns,
               errorText: s.errors['categoryCode'],
               options:
                   (s.sources?.reportNames ?? const <InspectionReportName>[])
-                      .map((r) => _SelectOption(r.code, r.name))
+                      .map(
+                        (r) => _SelectOption(
+                          r.code,
+                          pickI18n(r.name, r.nameI18n?.toMap(), locale),
+                        ),
+                      )
                       .toList(),
               onSelect: vm.onReportNameSelected,
             ),
@@ -458,7 +467,10 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
           ],
         ),
         // 依据与参数分区（sources 门控 + 候选墙三级塌缩，过滤引擎=纯函数）。
-        _FormSection(title: '依据与参数', children: _basisSectionChildren(vm, s)),
+        _FormSection(
+          title: '依据与参数',
+          children: _basisSectionChildren(vm, s, locale),
+        ),
         _FormSection(
           title: '备注',
           children: [
@@ -480,10 +492,12 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
   String _contractDisplay(Contract? summary) =>
       summary == null ? '' : '${summary.contractCode}　${summary.projectName}';
 
-  String _reportNameDisplay(ReceiptFormState s) {
+  String _reportNameDisplay(ReceiptFormState s, String locale) {
     final names = s.sources?.reportNames ?? const <InspectionReportName>[];
     for (final r in names) {
-      if (r.code == s.categoryCode) return r.name;
+      if (r.code == s.categoryCode) {
+        return pickI18n(r.name, r.nameI18n?.toMap(), locale);
+      }
     }
     return s.categoryCode;
   }
@@ -492,7 +506,11 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
   ///（未装载=行内 loading；失败=红条不停加载态）+ 依据/参数三 chip 组，
   /// 过滤全走 param_candidates 纯函数（三级塌缩：selectedParamCodes 并集 >
   /// 报告关联 > 全部）。
-  List<Widget> _basisSectionChildren(ReceiptFormVm vm, ReceiptFormState s) {
+  List<Widget> _basisSectionChildren(
+    ReceiptFormVm vm,
+    ReceiptFormState s,
+    String locale,
+  ) {
     final sources = s.sources;
     if (sources == null) {
       return const <Widget>[
@@ -531,7 +549,11 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
             sources.standards,
             _basisLinks.judgmentCodes,
           ))
-            _ChipItem(std.code, '${std.code} ${std.name}'),
+            // refdata-i18n Task 13：标准名五语孪生取值
+            _ChipItem(
+              std.code,
+              '${std.code} ${pickI18n(std.name, std.nameI18n?.toMap(), locale)}',
+            ),
         ],
         selected: s.judgmentBasis,
         emptyCopy: '（该报告名称未关联标准）',
@@ -544,7 +566,10 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
             sources.standards,
             _basisLinks.testingCodes,
           ))
-            _ChipItem(std.code, '${std.code} ${std.name}'),
+            _ChipItem(
+              std.code,
+              '${std.code} ${pickI18n(std.name, std.nameI18n?.toMap(), locale)}',
+            ),
         ],
         selected: s.testingBasis,
         emptyCopy: '（该报告名称未关联标准）',
@@ -564,7 +589,7 @@ class _ReceiptFormPageState extends ConsumerState<ReceiptFormPage> {
             s.selectedParamCodes,
             _basisLinks.reportParamCodes,
           ))
-            _ChipItem(p.code, parameterLabel(p)),
+            _ChipItem(p.code, parameterLabel(p, locale)),
         ],
         selected: s.testParameters,
         emptyCopy: '（无参数）',

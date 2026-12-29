@@ -1,3 +1,4 @@
+import 'package:lab_management_system_flutter/core/i18n/pick_i18n.dart';
 import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
     hide standardSerializers;
 
@@ -50,5 +51,7 @@ List<InspectionParameter> parameterCandidates(
 
 /// 检测参数 chip 文案（android BasisSectionContent 同构）：unit 非空→
 /// `name（unit）`（全角括号）；unit null→裸 name。
-String parameterLabel(InspectionParameter p) =>
-    p.unit == null ? p.name : '${p.name}（${p.unit}）';
+/// refdata-i18n Task 13：name/unit 五语孪生取值（react 检测能力列表 name+unit 双接同款）。
+String parameterLabel(InspectionParameter p, String locale) => p.unit == null
+    ? pickI18n(p.name, p.nameI18n?.toMap(), locale)
+    : '${pickI18n(p.name, p.nameI18n?.toMap(), locale)}（${pickI18n(p.unit!, p.unitI18n?.toMap(), locale)}）';

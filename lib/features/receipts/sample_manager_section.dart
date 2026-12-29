@@ -2,6 +2,8 @@ import 'package:built_collection/built_collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lab_management_system_flutter/core/i18n/locale_controller.dart';
+import 'package:lab_management_system_flutter/core/i18n/pick_i18n.dart';
 import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
     hide standardSerializers;
 import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
@@ -321,6 +323,8 @@ final sampleManagerProvider = NotifierProvider.autoDispose
 final sampleCategoryLabelProvider = FutureProvider.autoDispose
     .family<String?, String>((ref, code) async {
       final api = ref.watch(reportNamesApiProvider);
+      // refdata-i18n Task 13：报告名称五语孪生取值（locale 切换重解析，web 正典同构）
+      final locale = ref.watch(localeProvider);
       try {
         final resp = await api.reportNamesListReportNames(
           page: 1,
@@ -329,7 +333,7 @@ final sampleCategoryLabelProvider = FutureProvider.autoDispose
         if (!ref.mounted) return null;
         for (final item in resp.data?.items ?? const <InspectionReportName>[]) {
           if (item.code == code) {
-            return item.name;
+            return pickI18n(item.name, item.nameI18n?.toMap(), locale);
           }
         }
         return null;
