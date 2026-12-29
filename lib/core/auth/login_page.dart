@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../backend/known_backends.dart';
+import '../i18n/language_switcher.dart';
+import '../i18n/locale_controller.dart';
+import '../i18n/messages.dart';
 import 'providers.dart' show backendSelectionProvider, backendSelectorProvider;
 import 'auth_controller.dart';
 import 'auth_state.dart';
@@ -40,7 +43,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// 项 label；展开列注册表全项（label · baseUrl，当前项 ✓ 禁点）；busy 期
   /// 整段禁点（防 in-flight 登录被打断后旧 token 落新基址）；真切换经
   /// BackendSelection.select（清 token + 会话复位回登录页）。
-  Widget _buildBackendSwitcher(bool busy) {
+  Widget _buildBackendSwitcher(bool busy, String locale) {
     final selectedKey = ref.watch(backendSelectionProvider);
     final isProd = ref.watch(backendSelectorProvider).isProd;
     final active = KnownBackends.entryFor(selectedKey)!;
@@ -53,7 +56,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               : () => setState(
                   () => _backendMenuExpanded = !_backendMenuExpanded,
                 ),
-          child: Text('切换后端：${active.label} ▾'),
+          child: Text(
+            translate(locale, 'backend.current', {'label': active.label}),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         if (_backendMenuExpanded)
           ...KnownBackends.all.map((b) {
@@ -68,7 +75,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     }
                   : null,
               child: Text(
-                '${b.label} · ${b.baseUrl(isProd)}${isCurrent ? ' ✓' : ''}',
+                translate(locale, 'backend.option', {
+                  'label': b.label,
+                  'baseUrl': b.baseUrl(isProd),
+                  'check': isCurrent ? ' ✓' : '',
+                }),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             );
           }),
@@ -80,9 +93,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
     final submitting = authState is AuthSubmitting;
+    final locale = ref.watch(localeProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('登录 — Lab 管理系统 Flutter 端')),
+      appBar: AppBar(
+        title: Text(
+          translate(locale, 'login.title'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -104,9 +124,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                 TextField(
                   controller: _username,
-                  decoration: const InputDecoration(
-                    labelText: '用户名',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: translate(locale, 'login.username'),
+                    border: const OutlineInputBorder(),
                   ),
                   enabled: !submitting,
                 ),
@@ -114,9 +134,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 TextField(
                   controller: _password,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: '密码',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: translate(locale, 'login.password'),
+                    border: const OutlineInputBorder(),
                   ),
                   enabled: !submitting,
                 ),
@@ -127,10 +147,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       : () => ref
                             .read(authControllerProvider.notifier)
                             .login(_username.text.trim(), _password.text),
-                  child: Text(submitting ? '登录中…' : '登录'),
+                  child: Text(
+                    translate(
+                      locale,
+                      submitting ? 'login.submitting' : 'login.submit',
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 const SizedBox(height: 8),
-                _buildBackendSwitcher(submitting),
+                _buildBackendSwitcher(submitting, locale),
+                const SizedBox(height: 16),
+                const LanguageSwitcher(),
               ],
             ),
           ),

@@ -9,6 +9,9 @@ import 'core/auth/providers.dart';
 import 'core/backend/backend_selector.dart';
 import 'core/backend/known_backends.dart';
 import 'core/config/app_config.dart';
+import 'core/i18n/locale_controller.dart';
+import 'core/i18n/locale_store.dart';
+import 'core/i18n/messages.dart';
 import 'features/home/home_page.dart';
 
 Future<void> main() async {
@@ -17,10 +20,15 @@ Future<void> main() async {
   // 后端选择器 prefs 预载（API_BASE_URL dart-define 键退役，会话基址改
   // 选定项派生——main 同步装载后 override 挂进 provider 图）。
   final prefs = await SharedPreferences.getInstance();
+  final localeStore = SharedPrefsLocaleStore(prefs);
+  final savedLocale = await localeStore.read();
+  final initialLocale = isLocale(savedLocale) ? savedLocale! : kDefaultLocale;
   runApp(
     ProviderScope(
       overrides: [
         backendPrefsProvider.overrideWithValue(SharedPrefsBackendPrefs(prefs)),
+        localeStoreProvider.overrideWithValue(localeStore),
+        initialLocaleProvider.overrideWithValue(initialLocale),
       ],
       child: const LabFlutterApp(),
     ),
@@ -34,8 +42,9 @@ class LabFlutterApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authControllerProvider);
     final needsSetup = ref.watch(backendNeedsSetupProvider);
+    final locale = ref.watch(localeProvider);
     return MaterialApp(
-      title: '建筑工程实验室管理系统',
+      title: translate(locale, 'app.title'),
       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
       home: switch (authState) {
         AuthRestoring() => const _Splash(),
@@ -70,8 +79,15 @@ class _BackendConfigPageState extends ConsumerState<BackendConfigPage> {
     final selectedKey = ref.watch(backendSelectionProvider);
     final isProd = ref.watch(backendSelectorProvider).isProd;
     final picked = _picked ?? selectedKey;
+    final locale = ref.watch(localeProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('配置')),
+      appBar: AppBar(
+        title: Text(
+          translate(locale, 'config.title'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -81,7 +97,10 @@ class _BackendConfigPageState extends ConsumerState<BackendConfigPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('选择后端', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  translate(locale, 'config.pickBackend'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 ...KnownBackends.all.map((b) {
                   final isCurrent = b.key == picked;
@@ -90,7 +109,13 @@ class _BackendConfigPageState extends ConsumerState<BackendConfigPage> {
                         ? null
                         : () => setState(() => _picked = b.key),
                     child: Text(
-                      '${b.label} · ${b.baseUrl(isProd)}${isCurrent ? ' ✓' : ''}',
+                      translate(locale, 'backend.option', {
+                        'label': b.label,
+                        'baseUrl': b.baseUrl(isProd),
+                        'check': isCurrent ? ' ✓' : '',
+                      }),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   );
                 }),
@@ -104,7 +129,11 @@ class _BackendConfigPageState extends ConsumerState<BackendConfigPage> {
                         .read(backendNeedsSetupProvider.notifier)
                         .confirmConfigured();
                   },
-                  child: const Text('保存'),
+                  child: Text(
+                    translate(locale, 'config.save'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

@@ -1,31 +1,30 @@
 {
- "schema": 1,
- "project": "lab-management-system-flutter",
- "current_task": "表单镜像批+restore whoami 修复全部收官并已 push（flutter d98f40c / print 027e088 / suite gitlink 4ef2e91，2026-12-13 用户批 push）",
- "done": [
-  "Phase 0b 仓复刻（镜像登记 M00/M01/M03 + 全门绿）",
-  "REQ-2026-001 原生登录切片 GA（tag v0.2.0-20261006）",
-  "REQ-2026-002 M03.F01 接收登记全量切片 GA（tag v0.3.0-20261006；人工验收 2026-10-06 通过）",
-  "REQ-2026-011 M00 租户管理切片（bc4f0d0；136 测；gate EXIT=0）",
-  "REQ-2026-015 M01.F05.I03 SSO 授权码流（885f7ab+b5e7e56；146 测；gate EXIT=0）",
-  "REQ-2026-016 M03.F09.I03 报告预览数据面（28821a6+4536ef1；152 测）",
-  "WP 小批收官（SSO/顶栏/搜索/三态过滤/WP-E，BASE 207e53a）",
-  "表单镜像批 T1-T14：rules/print 独立基址 2aa4478..4e4692d / 登录页后端选择器+API_BASE_URL 退役 9a7a59e / 三源字典 c0a7b10 / 表单 VM 23e2b77 / 表单 UI 三分区 / create 同屏切 EDIT d59602e / 依据与参数+候选墙 b49c3ca / 样品管理 5f76fc9 / 模板数据位级移植 581c5c1 / grid manifest 29 assets 2e58fbb / 预览 VM 编排链 2b24454 / syncfusion 渲染屏 6b66fae / 树重排+锚换号 69e5617 / 跨仓 CORS+CHANGELOG 888c48d+5fba0fa（rules c60332e / print 027e088 同批各自 gate 绿）",
-  "T15 收官（本任务）：全量 gate exit 0（L0-L5 全 PASS，54 功能条目引用完整，软告警 40 既有基线面）+ live 冒烟全绿——五端口探活 / 5201 native-login 会话链 / rules 三源字典 111/727/111 非空 / print 渲染链 30 模板→schema 89 键→render 224KB %PDF-1.7 / 5208 装载+window.pdfjsLib 面 / 5208 origin CORS 双后端预检通过；冒烟过程件 _work/t15/（gitignored）",
-  "restore whoami 自愈修复（032cd62）：restore 原 const Authed() 双空身份→队列 act 三钮全灰（android 正典 AuthViewModel.restore 有 whoami 自愈，flutter 漏镜像）；4 新用例红转绿+account 两用例 meCount +1；242 测绿+gate L0-L5 绿"
- ],
- "next": "①人工 5208 复验（登录/审核按钮亮/PDF 预览 canvas）；②终审搭车 12 项归拢 follow-up 小批（优先 T8②/T9③）；③prod origin 白名单（rules/print 补 flutter prod origin）下次后端 tag deploy 前补+reconcile",
- "open_questions": [],
- "dont": [
-  "不要改 .harness/stack.json 让门变松",
-  "不要给 skip 的测试挂功能 ID",
-  "不要把 testWidgets 内直 await dio（FakeAsync 挂死，纯流测试用普通 test()）",
-  "http_mock_adapter 先注册先匹配、带体 POST 须 data: Matchers.any——UrlRequestMatcher 缺省不比 method，钉方法面必须 matchMethod: true（T8/T11 两度在案）",
-  "riverpod 3 family Notifier 同 arg 跨 scope 复用、二次挂载 build 不重跑——EEDIT 态初始化用 initState→bootstrap 驱动 + ref.read getter 规避（T8 实证指纹）",
-  "autoDispose provider 早退焚毁：关 PDF 预览回永久 spinner——订阅须上提宿主层（T12 实付指纹）"
- ],
- "last_gate_passed_at": "2026-12-13（032cd62 全量 gate exit 0：L0-L5 全 PASS / L2 web release 111s / L4 测试 42s / 54 功能条目 / 软告警 40 既有基线）",
- "last_slice": "SDD 表单镜像批 T15 收官（207e53a..5fba0fa）+ restore whoami 修复（af5824f..032cd62）",
- "pending": "GA 候选批待人工验收：REQ-2026-011 / 015 / 016（旧账不变）；表单镜像批 GA 面待人工 5208 抽查后另批",
- "updated": "2026-12-13"
+  "schema": 1,
+  "project": "lab-management-system-flutter",
+  "current_task": "六语登录镜像波（2026-12-26）：按用户需求在 saas+lab 案例仓增加英/日/简/繁/德/西六语，登录页选语言、持久化，且保持界面不变形",
+  "done": [
+    "零依赖 Dart i18n 内核 lib/core/i18n/{messages,locale_store,locale_controller,language_switcher}.dart（zh-CN 默认 + zh-TW/en/ja/de/es；lab.locale 落 SharedPreferences 复用既有依赖；translate 占位符与回退）",
+    "登录页挂载 LanguageSwitcher（DropdownButton isExpanded，置于后端切换器之后不挤动既有菜单）；标题/字段/按钮/后端切换器当前项+注册表选项全量 t() 化，长文案 ellipsis；BackendConfigPage 标题/选择后端/保存同步六语；main 预载持久化 locale",
+    "TDD：test/core/i18n/i18n_test.dart 5 例 + test/core/auth/login_i18n_test.dart 4 例 + test/core/backend/backend_config_i18n_test.dart 1 例（共 10 例，含六语逐一切换无布局溢出异常）；全量 gate L0-L5 exit 0（2026-12-26）",
+    "CHANGELOG [Unreleased] 增记六语登录镜像波 + 兄弟仓同步清单（Web 八仓先行；saas-flutter 同批）",
+    "现状注记：SSO 入口已退役（2026-12-13 用户令①），本波不做 SSO locale 随行"
+  ],
+  "next": "①人工 5208 复验（登录/审核按钮亮/PDF 预览 canvas）；②终审搭车 12 项归拢 follow-up 小批（优先 T8②/T9③）；③prod origin 白名单（rules/print 补 flutter prod origin）下次后端 tag deploy 前补+reconcile；④其余 UI 栈（swift/miniprogram/android/harmonyos/react-native）六语另批；跨仓共享 i18n SSOT 升格 shared 需人批；Phase 2 参考数据翻译挂账",
+  "open_questions": [
+    "六仓 i18n 内核为同构复制（各仓零依赖），是否升格为 shared 生成物需人裁"
+  ],
+  "dont": [
+    "不要改 .harness/stack.json 让门变松",
+    "不要给 skip 的测试挂功能 ID",
+    "不要把 testWidgets 内直 await dio（FakeAsync 挂死，纯流测试用普通 test()）",
+    "http_mock_adapter 先注册先匹配、带体 POST 须 data: Matchers.any——UrlRequestMatcher 缺省不比 method，钉方法面必须 matchMethod: true（T8/T11 两度在案）",
+    "riverpod 3 family Notifier 同 arg 跨 scope 复用、二次挂载 build 不重跑——EEDIT 态初始化用 initState→bootstrap 驱动 + ref.read getter 规避（T8 实证指纹）",
+    "autoDispose provider 早退焚毁：关 PDF 预览回永久 spinner——订阅须上提宿主层（T12 实付指纹）",
+    "i18n 语言选择器放后端切换器之后，别上移挤动既有后端菜单测试点击位置",
+    "Phase 1 只译 UI chrome，禁把测试/演示数据或后端契约字面量硬翻"
+  ],
+  "last_gate_passed_at": "2026-12-26（六语登录镜像波 L0-L5 全绿 exit 0：54 功能条目引用完整，软告警 40 既有基线）",
+  "last_slice": "六语登录镜像波：Dart i18n 内核 + 登录/配置页六语 + locale 持久化，gate 全绿（接续 2026-12-13 restore whoami 修复）",
+  "pending": "GA 候选批待人工验收：REQ-2026-011 / 015 / 016（旧账不变）；表单镜像批 GA 面待人工 5208 抽查后另批；剩余 UI 栈六语另批",
+  "updated": "2026-12-26"
 }
