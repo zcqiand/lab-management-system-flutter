@@ -47,8 +47,9 @@ class _FakePrintChain implements PrintChain {
   @override
   Future<Uint8List> render(
     String templateCode,
-    Map<String, String> fields,
-  ) async {
+    Map<String, String> fields, {
+    required String locale,
+  }) async {
     calls.add('render');
     return Uint8List.fromList(const [0x25, 0x50, 0x44, 0x46]);
   }
@@ -110,6 +111,7 @@ void main() {
             (const [TemplateParameter('IP-1', '细度')], const <TechReq>[]),
         printApi: () => print,
         manifestsLoad: () async => manifests,
+        localeRead: () => 'zh-CN',
       ),
     );
   }

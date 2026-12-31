@@ -7,6 +7,9 @@ import 'package:lab_management_system_flutter/core/api/session_guard.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
 import 'package:lab_management_system_flutter/core/auth/token_store.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
+import 'package:lab_management_system_flutter/features/report_preview/pdf_preview_vm.dart';
+import 'package:lab_management_system_flutter/generated/lab_shared_generated.dart'
+    hide AuthState;
 
 import '../../fakes/in_memory_token_store.dart';
 
@@ -18,12 +21,15 @@ import '../../fakes/in_memory_token_store.dart';
 class _Probe extends Interceptor {
   final List<Uri> uris = <Uri>[];
   String? lastAuthHeader;
+  String? acceptLanguage;
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     uris.add(options.uri);
     final h = options.headers['Authorization'];
     if (h is String) lastAuthHeader = h;
+    final al = options.headers['Accept-Language'];
+    if (al is String) acceptLanguage = al;
     handler.next(options);
   }
 }
@@ -244,5 +250,49 @@ void main() {
     expect(rig.rulesProbe.lastAuthHeader, 'Bearer jwt-access-2');
     expect(rig.printProbe.lastAuthHeader, 'Bearer jwt-access-2');
     expect(fired, 0);
+  });
+
+  test('print dio render 带 Accept-Language 头，templates/schema 两步不带（// fn: M03.F09.I03）', () async {
+    final rig = _Rig();
+    addTearDown(rig.dispose);
+    final chain = DioPrintChain(PrintApi(rig.printDio, standardSerializers));
+    rig.printAdapter.onGet(
+      '/api/print/templates',
+      (server) => server.reply(200, <Map<String, dynamic>>[
+        {
+          'code': 'RNTEST',
+          'fileName': '101_水泥检测报告.pdf',
+          'name': '水泥检测报告',
+          'version': 1,
+        },
+      ]),
+    );
+    rig.printAdapter.onGet(
+      '/api/print/templates/RNTEST/schema',
+      (server) => server.reply(200, {
+        'code': 'RNTEST',
+        'fieldKeys': <dynamic>['a'],
+      }),
+    );
+    rig.printAdapter.onPost(
+      '/api/print/render',
+      (server) => server.reply(200, '%PDF-fixture'),
+      data: Matchers.any,
+    );
+
+    await chain.templates();
+    await chain.schema('RNTEST');
+    expect(
+      rig.printProbe.acceptLanguage,
+      isNull,
+      reason: 'templates/schema 两步不带 Accept-Language 头',
+    );
+
+    await chain.render('RNTEST', {'a': 'b'}, locale: 'en');
+    expect(
+      rig.printProbe.acceptLanguage,
+      'en',
+      reason: 'render 步带 Accept-Language: <locale>，print 侧按头选模板语种',
+    );
   });
 }

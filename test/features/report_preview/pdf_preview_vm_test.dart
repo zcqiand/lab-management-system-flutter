@@ -9,6 +9,7 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:lab_management_system_flutter/core/api/session_guard.dart';
 import 'package:lab_management_system_flutter/core/auth/providers.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
+import 'package:lab_management_system_flutter/features/report_preview/org_info.dart';
 import 'package:lab_management_system_flutter/features/report_preview/pdf_preview_vm.dart';
 import 'package:lab_management_system_flutter/features/report_preview/report_template_data.dart';
 import 'package:lab_management_system_flutter/features/report_preview/report_template_seed.dart';
@@ -45,6 +46,7 @@ const _target = PdfPreviewTarget(receiptId: 'r-9', categoryCode: 'RN-101');
 class _FakePrintChain implements PrintChain {
   _FakePrintChain({
     this.manifest = const [PrintTemplateItem('RNTEST', '101_水泥检测报告.pdf')],
+    this.schemaKeys = const ['ypbh', 'c_ypmc', 'schema_only_key'],
     this.templatesError,
     this.renderError,
   });
@@ -53,11 +55,13 @@ class _FakePrintChain implements PrintChain {
   final Object? templatesError;
   final Object? renderError;
 
-  /// schema 键面（fake 全用例共用：含 flat 缺键样本 schema_only_key）。
-  List<String> get schemaKeys => const ['ypbh', 'c_ypmc', 'schema_only_key'];
+  /// schema 键面（fake 全用例共用默认键面：含 flat 缺键样本 schema_only_key；
+  /// locale 用例注入 `jgmc` 断言机构栏六语译名进 render 载荷）。
+  final List<String> schemaKeys;
 
   final List<String> calls = <String>[];
   Map<String, String>? renderedFields;
+  String? renderedLocale;
 
   @override
   Future<List<PrintTemplateItem>> templates() async {
@@ -77,10 +81,12 @@ class _FakePrintChain implements PrintChain {
   @override
   Future<Uint8List> render(
     String templateCode,
-    Map<String, String> fields,
-  ) async {
+    Map<String, String> fields, {
+    required String locale,
+  }) async {
     calls.add('render');
     renderedFields = Map<String, String>.of(fields);
+    renderedLocale = locale;
     final e = renderError;
     if (e != null) throw e;
     return Uint8List.fromList(const [0x25, 0x50, 0x44, 0x46]);
@@ -122,7 +128,8 @@ void main() {
         sampleJson(id: id, overrides: overrides),
       )!;
 
-  /// 组 VM：receipt 固定 RN-101；各缝 fake，print 用注入的 fake。
+  /// 组 VM：receipt 固定 RN-101；各缝 fake，print 用注入的 fake；locale 缝
+  /// 缺省 zh-CN（kDefaultLocale 同值）。
   PdfPreviewVm buildVm({
     required PrintChain print,
     List<ReportNameRow> names = _baseNames,
@@ -131,6 +138,7 @@ void main() {
     Future<List<TestRecord>> Function(String sampleId)? recordsLoad,
     Map<String, GridManifest> manifests = _defaultManifests,
     Object? samplesError,
+    String Function()? localeRead,
   }) {
     return PdfPreviewVm(
       PdfPreviewSeams(
@@ -146,6 +154,7 @@ void main() {
         seedLoad: () async => (const <TemplateParameter>[], const <TechReq>[]),
         printApi: () => print,
         manifestsLoad: () async => manifests,
+        localeRead: localeRead ?? (() => 'zh-CN'),
       ),
     );
   }
@@ -379,7 +388,7 @@ void main() {
       data: Matchers.any,
     );
     await expectLater(
-      chain.render('RNTEST', {'a': 'b'}),
+      chain.render('RNTEST', {'a': 'b'}, locale: 'en'),
       throwsA(isA<PrintServiceUnreachable>()),
     );
 
@@ -392,12 +401,69 @@ void main() {
       (server) => server.reply(200, '%PDF-fixture'),
       data: Matchers.any,
     );
-    final bytes = await chain.render('RNTEST', {'a': 'b'});
+    final bytes = await chain.render('RNTEST', {'a': 'b'}, locale: 'en');
     expect(
       bytes,
       Uint8List.fromList(utf8.encode(jsonEncode('%PDF-fixture'))),
       reason: 'reply 体 JSON 编码面（adapter 指纹）：引号包裹文本落字节',
     );
+  });
+
+  test('locale 链 en：localeRead 缝入 render locale，机构栏 jgmc=kOrgInfo[en].orgName（// fn: M03.F09.I03）', () async {
+    // fn: M03.F09.I03
+    resetCaches();
+    final print = _FakePrintChain(schemaKeys: const ['jgmc', 'ypbh']);
+    final vm = buildVm(print: print, localeRead: () => 'en');
+
+    await vm.load(_target);
+
+    final s = vm.state.value;
+    expect(s, isA<PdfPreviewReady>());
+    expect(print.renderedLocale, 'en', reason: 'localeRead 缝值透传进 print render');
+    expect(
+      print.renderedFields!['jgmc'],
+      kOrgInfo['en']!.orgName,
+      reason: 'assembleReport 机构栏按 UI locale 取六语译名',
+    );
+    expect(print.renderedFields!['jgmc'], 'China Building Testing Center');
+  });
+
+  test(
+    'locale 链 zh-CN：机构栏 jgmc=kOrgInfo[zh-CN].orgName 中文机构名（// fn: M03.F09.I03）',
+    () async {
+      // fn: M03.F09.I03
+      resetCaches();
+      final print = _FakePrintChain(schemaKeys: const ['jgmc']);
+      final vm = buildVm(print: print, localeRead: () => 'zh-CN');
+
+      await vm.load(_target);
+
+      final s = vm.state.value;
+      expect(s, isA<PdfPreviewReady>());
+      expect(print.renderedLocale, 'zh-CN');
+      expect(print.renderedFields!['jgmc'], kOrgInfo['zh-CN']!.orgName);
+      expect(print.renderedFields!['jgmc'], '中国建筑检测中心');
+    },
+  );
+
+  test('未知 locale：orgInfoFor 抛 StateError，fail-fast 禁兜底，print 零调用（// fn: M03.F09.I03）', () async {
+    // fn: M03.F09.I03
+    expect(() => orgInfoFor('xx'), throwsStateError);
+
+    resetCaches();
+    final print = _FakePrintChain(schemaKeys: const ['jgmc']);
+    final vm = buildVm(print: print, localeRead: () => 'xx');
+
+    await vm.load(_target);
+
+    final s = vm.state.value;
+    expect(s, isA<PdfPreviewError>());
+    expect(
+      (s as PdfPreviewError).message,
+      contains('未知语种机构信息'),
+      reason: 'fail-fast：未知 locale 原样上浮，不兜底回退语种',
+    );
+    expect(print.calls, isEmpty, reason: '未知 locale 在 print 链之前抛出');
   });
 
   test(

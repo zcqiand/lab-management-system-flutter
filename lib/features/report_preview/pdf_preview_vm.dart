@@ -8,7 +8,9 @@ import 'package:one_of/any_of.dart';
 
 import 'package:lab_management_system_flutter/generated/rules_api/lab_rules_generated.dart'
     hide standardSerializers;
+import 'package:lab_management_system_flutter/core/i18n/locale_controller.dart';
 import 'package:lab_management_system_flutter/features/receipts/receipt_providers.dart';
+import 'package:lab_management_system_flutter/features/report_preview/org_info.dart';
 import 'package:lab_management_system_flutter/features/report_preview/report_template_data.dart';
 import 'package:lab_management_system_flutter/features/report_preview/report_template_seed.dart';
 import 'package:lab_management_system_flutter/features/report_preview/template_registry.dart';
@@ -66,8 +68,13 @@ abstract interface class PrintChain {
   /// 模板字段键面（GET /api/print/templates/{code}/schema 的 fieldKeys）。
   Future<List<String>> schema(String templateCode);
 
-  /// 成品 PDF 字节（POST /api/print/render，fields 全集覆盖）。
-  Future<Uint8List> render(String templateCode, Map<String, String> fields);
+  /// 成品 PDF 字节（POST /api/print/render，fields 全集覆盖；locale 随
+  /// Accept-Language 头上浮，print 侧按头选模板语种——2026-12-31 六语化批）。
+  Future<Uint8List> render(
+    String templateCode,
+    Map<String, String> fields, {
+    required String locale,
+  });
 }
 
 /// 5xx 起算线（react assertPrintOk `res.status >= 500` 同构）。
@@ -99,26 +106,34 @@ class DioPrintChain implements PrintChain {
   });
 
   @override
-  Future<Uint8List> render(String templateCode, Map<String, String> fields) =>
-      _guard(() async {
-        final request = PrintRenderRequest(
-          (b) => b
-            ..templateCode = templateCode
-            ..fields = MapBuilder<String, PrintRenderRequestFieldsValue>({
-              for (final e in fields.entries)
-                e.key: PrintRenderRequestFieldsValue(
-                  (vb) => vb.anyOf =
-                      AnyOf3<
-                        String,
-                        double,
-                        BuiltList<PrintRenderRequestFieldsValueAnyOfInner>
-                      >(values: {0: e.value}),
-                ),
-            }),
-        );
-        final res = await _api.printRenderPrint(printRenderRequest: request);
-        return res.data ?? Uint8List(0);
-      });
+  Future<Uint8List> render(
+    String templateCode,
+    Map<String, String> fields, {
+    required String locale,
+  }) => _guard(() async {
+    final request = PrintRenderRequest(
+      (b) => b
+        ..templateCode = templateCode
+        ..fields = MapBuilder<String, PrintRenderRequestFieldsValue>({
+          for (final e in fields.entries)
+            e.key: PrintRenderRequestFieldsValue(
+              (vb) => vb.anyOf =
+                  AnyOf3<
+                    String,
+                    double,
+                    BuiltList<PrintRenderRequestFieldsValueAnyOfInner>
+                  >(values: {0: e.value}),
+            ),
+        }),
+    );
+    final res = await _api.printRenderPrint(
+      printRenderRequest: request,
+      // Accept-Language 随 render 步上浮（templates/schema 两步不带），
+      // print 侧按头选模板语种。
+      headers: {'Accept-Language': locale},
+    );
+    return res.data ?? Uint8List(0);
+  });
 
   /// 传输层异常归一 PrintServiceUnreachable；print 语义错误原样穿透（seam
   /// 边界同款）。
@@ -188,15 +203,16 @@ String? _parseErrorMessage(Object? data) {
 Future<(String, Uint8List)> renderReportPdfWithCode(
   PrintChain printApi,
   String basename,
-  Map<String, String> flat,
-) async {
+  Map<String, String> flat, {
+  required String locale,
+}) async {
   final manifest = await printApi.templates();
   final templateCode =
       resolveTemplateCode('$basename.docx', manifest) ??
       (throw PrintError('模板未登记'));
   final fieldKeys = await printApi.schema(templateCode);
   final fields = <String, String>{for (final k in fieldKeys) k: flat[k] ?? ''};
-  final bytes = await printApi.render(templateCode, fields);
+  final bytes = await printApi.render(templateCode, fields, locale: locale);
   return (templateCode, bytes);
 }
 
@@ -243,6 +259,7 @@ class PdfPreviewSeams {
     required this.seedLoad,
     required this.printApi,
     required this.manifestsLoad,
+    required this.localeRead,
   });
 
   final Future<SampleReceipt> Function(String receiptId) receiptLoad;
@@ -253,6 +270,10 @@ class PdfPreviewSeams {
   final Future<(List<TemplateParameter>, List<TechReq>)> Function() seedLoad;
   final PrintChain Function() printApi;
   final Future<Map<String, GridManifest>> Function() manifestsLoad;
+
+  /// UI locale 读数（六语枚举串；六语化批新缝——机构栏译名 + render
+  /// Accept-Language 头共用单源）。
+  final String Function() localeRead;
 }
 
 /// 报告 PDF 预览 VM（android ReportPdfPreviewViewModel 位级同构；Task 12 渲染屏
@@ -276,6 +297,9 @@ class PdfPreviewVm {
     state.value = const PdfPreviewLoading();
     samples.value = const [];
     try {
+      // UI locale 读数（六语化批：机构栏译名 + render Accept-Language 头共
+      // 用单源；未知 locale fail-fast 抛 StateError，禁兜底——ADR-0019 同族）。
+      final locale = _seams.localeRead();
       // 并发四取（android coroutineScope+async 同构：四 future 先起，任一失败
       // 整体抛出 fail-fast）。
       final fReceipt = _seams.receiptLoad(target.receiptId);
@@ -322,6 +346,7 @@ class PdfPreviewVm {
           receipt: receipt,
           samples: displaySamples,
           records: records,
+          org: orgInfoFor(locale),
         ),
       );
       final flat = flattenForDocx(
@@ -336,6 +361,7 @@ class PdfPreviewVm {
         _seams.printApi(),
         basename,
         flat,
+        locale: locale,
       );
       state.value = PdfPreviewReady(
         pdfBytes: bytes,
@@ -493,6 +519,7 @@ final pdfPreviewVmProvider = Provider<PdfPreviewVm>((ref) {
       },
       printApi: () => DioPrintChain(ref.read(printApiProvider)),
       manifestsLoad: loadGridManifestsFromAssets,
+      localeRead: () => ref.read(localeProvider),
     ),
   );
 });
