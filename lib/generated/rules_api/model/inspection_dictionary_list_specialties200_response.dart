@@ -14,8 +14,8 @@ part 'inspection_dictionary_list_specialties200_response.g.dart';
 ///
 /// Properties:
 /// * [items]
-/// * [page] - 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
-/// * [pageSize] - 当前实现仅回显，不切片。
+/// * [page] - 通用分页参数；具体语义以各 op 级 @doc 为准。
+/// * [pageSize] - 通用分页参数；具体语义以各 op 级 @doc 为准。
 /// * [total]
 @BuiltValue()
 abstract class InspectionDictionaryListSpecialties200Response
@@ -27,11 +27,11 @@ abstract class InspectionDictionaryListSpecialties200Response
   @BuiltValueField(wireName: r'items')
   BuiltList<InspectionSpecialty> get items;
 
-  /// 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+  /// 通用分页参数；具体语义以各 op 级 @doc 为准。
   @BuiltValueField(wireName: r'page')
   int get page;
 
-  /// 当前实现仅回显，不切片。
+  /// 通用分页参数；具体语义以各 op 级 @doc 为准。
   @BuiltValueField(wireName: r'pageSize')
   int get pageSize;
 
